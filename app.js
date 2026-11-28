@@ -9,7 +9,7 @@
 
   var LIQUID_GLASS_URL = 'https://cdn.jsdelivr.net/npm/@ybouane/liquidglass@1.0.3/dist/index.js';
   // Bump when desktop.js or desktop.css change, so browsers fetch the new copies.
-  var DESKTOP_VERSION = '?v=20261128s';
+  var DESKTOP_VERSION = '?v=20261128t';
   var KEYS = {
     theme: 'sahurhub.theme', favorites: 'sahurhub.favorites', recent: 'sahurhub.recent',
     openMode: 'sahurhub.openMode', glass: 'sahurhub.glass', snow: 'sahurhub.snow'
@@ -18,10 +18,12 @@
   // asked); a saved auto/light/dark choice now falls back to DEFAULT_THEME.
   // DEFAULT_THEME is used until the visitor picks one (keep in step with the head script in index.html).
   var DEFAULT_THEME = 'dots';
+  // Christmas, Saturn and Neo Tokyo are text-art scenes drawn by scenes.js / saturn.js.
   var THEMES = [
     { id: 'christmas', label: 'Christmas' },
     { id: 'dots', label: 'Dots' },
-    { id: 'saturn', label: 'Saturn' }
+    { id: 'saturn', label: 'Saturn' },
+    { id: 'tokyo', label: 'Neo Tokyo' }
   ];
   // Christmas snow amount (Settings > Theme, when Christmas is picked).
   var SNOW_LEVELS = [
@@ -550,14 +552,15 @@
         [0.5, 0.48, 0.4, [80, 60, 220, 0.3]]
       ]
     },
-    // Deep Christmas-tree green, a little lighter near the top.
+    // Christmas night sky (scenes.js draws the snowy scene on top).
     christmas: {
-      base: ['#10402f', '#0b3124'],
-      blobs: [
-        [0.5, 0.04, 0.65, [48, 122, 86, 0.3]],
-        [0.06, 0.96, 0.5, [5, 30, 21, 0.45]],
-        [0.94, 0.96, 0.5, [5, 30, 21, 0.45]]
-      ]
+      base: ['#0b0a1d', '#2a2444'],
+      blobs: []
+    },
+    // Neo Tokyo night sky (scenes.js draws the rainy city on top).
+    tokyo: {
+      base: ['#080a1c', '#2c1a48'],
+      blobs: []
     },
     // Dots: flat charcoal with a soft grid of small grey dots (user's reference picture, 2026-11-22).
     dots: {
@@ -629,7 +632,7 @@
     return THEMES.some(function (t) { return t.id === saved; }) ? saved : DEFAULT_THEME;
   }
 
-  var SKINS = { christmas: '#0e3a2a', dots: '#161618', saturn: '#06070e' }; // skin -> browser bar colour
+  var SKINS = { christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c' }; // skin -> browser bar colour
 
   function currentSkin() { return document.documentElement.getAttribute('data-skin') || null; }
   function isChristmas() { return currentSkin() === 'christmas'; }
@@ -683,12 +686,15 @@
   // Older name, still used by Desktop Mode.
   function setTheme(next, originEl) { setThemeChoice(next, originEl); }
 
-  // Saturn theme: saturn.js draws an animated Saturn behind the page (a still one with
-  // reduced motion). Like the snow, it stops while Desktop Mode is open.
-  function updateSaturn() {
-    if (!window.SahurHubSaturn) return;
-    if (currentSkin() === 'saturn' && !state.desktopOpen) window.SahurHubSaturn.start(wallpaper, { still: reduceMotion() });
-    else window.SahurHubSaturn.stop();
+  // Scene themes (Christmas, Saturn, Neo Tokyo): scenes.js draws a moving text-art picture
+  // behind the page (a still one with reduced motion). Like the snow, it stops while
+  // Desktop Mode is open (Desktop Mode shows a still copy as its wallpaper).
+  function updateScene() {
+    var S = window.SahurHubScenes;
+    if (!S) return;
+    var skin = currentSkin();
+    if (skin && S.has(skin) && !state.desktopOpen) S.start(skin, wallpaper, { still: reduceMotion() });
+    else S.stop();
   }
 
   // ---------------------------------------------------------------------------
@@ -722,9 +728,10 @@
     var sub = views.home.querySelector('.subtitle');
     if (homeSubtitle === null) homeSubtitle = sub.textContent;
     sub.textContent = on ? christmasLine() : homeSubtitle;
-    if (on) buildLights(); else if (lightsEl) { lightsEl.remove(); lightsEl = null; }
+    // The old string of lights along the top is gone: the Christmas scene has its own.
+    if (lightsEl) { lightsEl.remove(); lightsEl = null; }
+    updateScene();
     updateSnow();
-    updateSaturn();
   }
 
   // A string of twinkling lights hanging across the top of the screen.
@@ -855,9 +862,9 @@
         list[i] = f = newFlake(w, h, false);
       }
       if (f.x < -10) f.x = w + 10; else if (f.x > w + 10) f.x = -10;
-      var s = f.r * 4;
+      // Text-art snow (matches the Christmas scene): small flakes are dots, big ones stars.
       ctx.globalAlpha = f.a;
-      ctx.drawImage(snow.sprite, f.x - s / 2, f.y - s / 2, s, s);
+      ctx.fillText(f.r < 1.9 ? '.' : f.r < 2.9 ? '+' : '*', f.x, f.y);
     }
   }
 
@@ -868,6 +875,10 @@
     snow.last = now;
     snow.t += dt;
     snow.ctx.clearRect(0, 0, snow.w, snow.h);
+    snow.ctx.font = '13px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+    snow.ctx.textAlign = 'center';
+    snow.ctx.textBaseline = 'middle';
+    snow.ctx.fillStyle = '#eef2ff';
     var fade = Math.exp(-2.6 * dt); // pushed flakes settle back to normal in about a second
     snow.pvx *= Math.exp(-8 * dt);
     snow.pvy *= Math.exp(-8 * dt);
@@ -932,10 +943,10 @@
       snow.canvas = document.createElement('canvas');
       snow.canvas.id = 'snow';
       snow.canvas.setAttribute('aria-hidden', 'true');
-      // Right after the wallpaper, so the snow falls behind the page.
-      wallpaper.after(snow.canvas);
+      // Right after the wallpaper (and the Christmas scene, if it's there), so the snow
+      // falls in front of the scene but behind the page.
+      (document.getElementById('scene') || wallpaper).after(snow.canvas);
       snow.ctx = snow.canvas.getContext('2d');
-      snow.sprite = snow.sprite || snowSprite();
     }
     sizeSnow();
     snow.last = 0;
@@ -966,7 +977,8 @@
         '<div class="theme-grid" role="radiogroup" aria-labelledby="set-theme">' +
           THEMES.map(function (t) {
             return '<button class="theme-opt" type="button" role="radio" data-set-theme="' + t.id + '" aria-checked="' + (t.id === theme) + '">' +
-              '<span class="theme-swatch swatch-' + t.id + '" aria-hidden="true"></span>' +
+              // a live mini copy of the real theme (scenes.js draws it)
+              '<canvas class="theme-swatch swatch-' + t.id + '" data-preview="' + t.id + '" aria-hidden="true"></canvas>' +
               '<span class="theme-name">' + escapeHtml(t.label) + '</span></button>';
           }).join('') +
         '</div>' +
@@ -1020,6 +1032,7 @@
     sheet.style.removeProperty('translate');
     sheetBody.innerHTML = settingsHtml();
     showSheet();
+    if (window.SahurHubScenes) window.SahurHubScenes.previews(sheetBody, { still: reduceMotion() });
   }
 
   // ---------------------------------------------------------------------------
@@ -2167,6 +2180,7 @@
     state.settingsOpen = false;
     state.statsOpen = false;
     stopStatsRefresh();
+    if (window.SahurHubScenes) window.SahurHubScenes.stopPreviews(); // the Settings theme previews
     sheet.classList.remove('open');
     scrim.classList.remove('open');
     sheet.inert = true;
@@ -2288,14 +2302,14 @@
     if (chatModule) chatModule.close();
     if (browseModule && browseModule.isOpen()) browseModule.close();
     state.desktopOpen = true;
-    updateSnow(); // no snow or moving Saturn behind Desktop Mode (saves battery)
-    updateSaturn();
+    updateSnow(); // no snow or moving scene behind Desktop Mode (saves battery)
+    updateScene();
     app.inert = true;
     desktopModule.open({
       onExit: function () {
         state.desktopOpen = false;
+        updateScene();
         updateSnow();
-        updateSaturn();
         app.inert = false;
         refreshGlass();
         desktopBtn.focus({ preventScroll: true });
@@ -2578,7 +2592,11 @@
     drawDotGrid: drawDotGrid,
     dotGrid: WALLPAPERS.dots.dots,
     setTheme: setTheme,
-    drawSaturnStill: function (ctx, w, h) { if (window.SahurHubSaturn) window.SahurHubSaturn.drawStill(ctx, w, h); },
+    // Desktop Mode wallpaper for the scene themes; false if the current theme has no scene.
+    drawSceneStill: function (ctx, w, h) {
+      var skin = currentSkin();
+      return !!(window.SahurHubScenes && skin && window.SahurHubScenes.has(skin) && window.SahurHubScenes.drawStill(skin, ctx, w, h));
+    },
     themes: THEMES,
     getTheme: themeChoice,
     setThemeChoice: setThemeChoice,

@@ -241,14 +241,8 @@ function drawWallpaper() {
     return;
   }
 
-  // Saturn theme: deep space with one still frame of the main page's Saturn.
-  if (H.skin && H.skin() === 'saturn') {
-    const base = ctx.createLinearGradient(0, 0, w, h);
-    base.addColorStop(0, '#06070e');
-    base.addColorStop(1, '#030308');
-    ctx.fillStyle = base;
-    ctx.fillRect(0, 0, w, h);
-    if (H.drawSaturnStill) H.drawSaturnStill(ctx, w, h);
+  // Scene themes (Christmas, Saturn, Neo Tokyo): one still frame of the main page's picture.
+  if (H.drawSceneStill && H.drawSceneStill(ctx, w, h)) {
     if (lg) lg.markChanged(wallpaper);
     return;
   }

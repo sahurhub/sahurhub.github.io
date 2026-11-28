@@ -1485,7 +1485,8 @@ html.lg-ready #sheet::after {
   text-transform: uppercase;
   color: var(--label-2);
 }
-.theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.theme-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 420px) { .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .theme-opt,
 .glass-opt {
   border-radius: 18px;
@@ -1498,34 +1499,21 @@ html.lg-ready #sheet::after {
 .glass-opt[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--accent); background: var(--fill-strong); }
 .theme-opt:active,
 .glass-opt:active { transform: scale(0.95); }
+/* Each swatch is a <canvas> showing a live mini copy of the real theme (scenes.js). The
+   background colours below only show for a moment before it draws. */
 .theme-swatch {
   position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: inset 0 0 0 1px rgba(128, 128, 140, 0.25);
 }
-.swatch-christmas {
-  background:
-    radial-gradient(circle, #fff 0 1.3px, transparent 1.9px) 3px 2px / 17px 15px,
-    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.5px) 11px 9px / 23px 19px,
-    radial-gradient(60% 60% at 50% 0%, rgba(60, 140, 100, 0.7), transparent),
-    linear-gradient(160deg, #124a36, #0b3124);
-}
-.swatch-dots {
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.3) 0 1px, transparent 1.6px) 4px 4px / 9px 9px,
-    #161618;
-}
-/* A tiny Saturn: tilted ring, banded planet, a few stars. */
-.swatch-saturn {
-  background:
-    radial-gradient(ellipse 47% 12% at 50% 56%, transparent 0 60%, rgba(228, 208, 165, 0.9) 64% 76%, rgba(228, 208, 165, 0.35) 79%, transparent 83%),
-    radial-gradient(circle at 42% 44%, #f0d79c 0, #d4a65c 14%, #9a6a34 21%, transparent 22.5%),
-    radial-gradient(circle, rgba(220, 225, 255, 0.55) 0 0.8px, transparent 1.3px) 5px 3px / 15px 12px,
-    linear-gradient(160deg, #0a0c18, #030308);
-}
+.swatch-christmas { background: #1a1433; }
+.swatch-dots { background: #161618; }
+.swatch-saturn { background: #06070e; }
+.swatch-tokyo { background: #141233; }
 .theme-name { font-size: 13.5px; font-weight: 650; }
 .glass-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .glass-opt { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; text-align: left; }
@@ -1882,24 +1870,25 @@ body.ready #nextup { translate: 0 0; }
    A dark theme with festive colors. app.js adds the falling snow (#snow),
    the string lights (#xmas-lights) and the "days to go" line. */
 
+/* 2026-11-28: night colours to match the text-art snowy scene (scenes.js). */
 :root[data-skin="christmas"] {
-  --bg: #0e3a2a;
-  --label-2: rgba(226, 242, 234, 0.68);
-  --label-3: rgba(226, 242, 234, 0.36);
+  --bg: #0d0b1f;
+  --label-2: rgba(232, 230, 248, 0.66);
+  --label-3: rgba(232, 230, 248, 0.34);
   --accent: #ff4553;
   --heart: #ff4d6d;
   --mark: rgba(255, 69, 83, 0.3);
-  --card: rgba(30, 82, 61, 0.62);
-  --card-border: rgba(255, 255, 255, 0.1);
-  --fill: rgba(150, 210, 180, 0.12);
-  --fill-strong: rgba(150, 210, 180, 0.2);
-  --edge: rgba(14, 58, 42, 0.9);
+  --card: rgba(22, 20, 44, 0.86);
+  --card-border: rgba(255, 255, 255, 0.09);
+  --fill: rgba(200, 195, 255, 0.09);
+  --fill-strong: rgba(200, 195, 255, 0.16);
+  --edge: rgba(13, 11, 31, 0.9);
   --pill: #e5303d;
   --pill-text: #ffffff;
-  --glass-simple: rgba(22, 70, 51, 0.82);
-  --glass-simple-edge: rgba(255, 255, 255, 0.12);
-  --panel-solid: rgba(16, 56, 41, 0.97);
-  --sheet-tint: rgba(14, 50, 37, 0.6);
+  --glass-simple: rgba(20, 18, 40, 0.88);
+  --glass-simple-edge: rgba(255, 255, 255, 0.1);
+  --panel-solid: rgba(16, 14, 34, 0.97);
+  --sheet-tint: rgba(13, 11, 31, 0.6);
 }
 
 /* ---------- Dots theme (Settings > Theme) ----------
@@ -1967,8 +1956,40 @@ body.ready #nextup { translate: 0 0; }
 :root[data-skin="saturn"] .ch-app .ch-jump,
 :root[data-skin="saturn"] .ch-app .ch-send { color: #1a1206; }
 
-/* Falling snow and the Saturn picture: just above the wallpaper, behind everything else on the page. */
-#saturn,
+/* ---------- Neo Tokyo theme (Settings > Theme) ----------
+   A rainy night city in text art (scenes.js draws it on #scene), deep indigo panels
+   and a neon pink accent. Added 2026-11-28 from the user's reference picture. */
+:root[data-skin="tokyo"] {
+  --bg: #0b0a1f;
+  --label: #f3f0ff;
+  --label-2: rgba(230, 225, 255, 0.64);
+  --label-3: rgba(230, 225, 255, 0.34);
+  --separator: rgba(255, 255, 255, 0.08);
+  --accent: #ff5fb0;
+  --mark: rgba(255, 95, 176, 0.24);
+  --card: rgba(18, 16, 40, 0.86);
+  --card-border: rgba(255, 255, 255, 0.09);
+  --fill: rgba(190, 170, 255, 0.09);
+  --fill-strong: rgba(190, 170, 255, 0.16);
+  --edge: rgba(11, 10, 31, 0.9);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 26px 56px rgba(0, 0, 0, 0.65), 0 8px 18px rgba(0, 0, 0, 0.45);
+  --glass-fallback: rgba(22, 20, 46, 0.7);
+  --glass-simple: rgba(17, 15, 38, 0.88);
+  --glass-simple-edge: rgba(255, 255, 255, 0.1);
+  --panel-solid: rgba(14, 12, 32, 0.97);
+  --sheet-tint: rgba(11, 10, 31, 0.6);
+  --pill: #ff5fb0;
+  --pill-text: #1a0612;
+}
+:root[data-skin="tokyo"] .btn-primary,
+:root[data-skin="tokyo"] .badge-new,
+:root[data-skin="tokyo"] .ch-app .ch-btn-primary,
+:root[data-skin="tokyo"] .ch-app .ch-jump,
+:root[data-skin="tokyo"] .ch-app .ch-send { color: #1a0612; }
+
+/* Falling snow and the scene pictures: just above the wallpaper, behind everything else on the page. */
+#scene,
 #snow {
   position: fixed;
   inset: 0;

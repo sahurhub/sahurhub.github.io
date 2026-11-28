@@ -14,7 +14,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261128s">
+  <link rel="stylesheet" href="styles.css?v=20261128t">
   <script>
     // Pick the theme and glass style before the page draws, so it never flashes
     // the wrong look. Both are chosen in Settings (the gear button).
@@ -33,7 +33,7 @@
       try { theme = localStorage.getItem('sahurhub.theme'); glass = localStorage.getItem('sahurhub.glass'); } catch (e) {}
       // No theme picked yet (or an old Auto / Light / Dark choice, removed 2026-11-28): Dots is
       // the default (keep in step with DEFAULT_THEME in app.js).
-      if (theme !== 'christmas' && theme !== 'dots' && theme !== 'saturn') theme = 'dots';
+      if (theme !== 'christmas' && theme !== 'dots' && theme !== 'saturn' && theme !== 'tokyo') theme = 'dots';
       var root = document.documentElement;
       // Every theme is a dark theme with its own colours (data-skin).
       root.setAttribute('data-theme', 'dark');
@@ -239,7 +239,8 @@
   <script src="countdown.js"></script>
   <script src="stats.js?v=20261114d"></script>
   <script src="presence.js?v=20261122p"></script>
-  <script src="saturn.js?v=20261128s"></script>
-  <script src="app.js?v=20261128s"></script>
+  <script src="scenes.js?v=20261128t"></script>
+  <script src="saturn.js?v=20261128t"></script>
+  <script src="app.js?v=20261128t"></script>
 </body>
 </html>

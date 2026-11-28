@@ -1,18 +1,17 @@
 // Saturn theme (Settings > Theme): an animated Saturn drawn out of text characters,
-// sitting behind the page like the Christmas snow. app.js starts and stops it
-// (SahurHubSaturn.start / stop); Desktop Mode draws one still frame with drawStill.
+// sitting behind the page. It registers with SahurHubScenes (scenes.js, loaded first),
+// which runs it on the page, in the Settings preview and in Desktop Mode.
 // Spin and ring tilt are fixed (the user chose spin 10 and tilt 20, not adjustable).
 (function () {
   'use strict';
+  if (!window.SahurHubScenes) return;
 
-  var FONT_PX = 11;
-  var FONT = FONT_PX + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+  var FONT_PX = window.SahurHubScenes.FONT_PX;
+  var FONT = window.SahurHubScenes.FONT;
   var RAMP = ' .,:;-=+*#%@';
   var NL = 12;                       // brightness levels per colour
   var TILT = 20 * Math.PI / 180;     // ring tilt (fixed)
   var SPIN = 10 * 0.3;               // animation time per second (spin 10, fixed)
-  var LOW_END = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-  var FPS = LOW_END ? 20 : 30;
 
   // Sunlight from the upper left, a little in front.
   var LIGHT = (function () { var v = [-0.55, -0.38, 0.74], m = Math.hypot(v[0], v[1], v[2]); return [v[0] / m, v[1] / m, v[2] / m]; })();
@@ -170,74 +169,15 @@
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // The moving background on the main page
-  // ---------------------------------------------------------------------------
-  var live = { canvas: null, ctx: null, scene: null, frame: 0, last: 0, acc: 0, t: 4, still: false };
-
-  function size() {
-    if (!live.canvas) return;
-    var w = window.innerWidth, h = window.innerHeight;
-    var dpr = LOW_END ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
-    live.canvas.width = Math.max(1, Math.round(w * dpr));
-    live.canvas.height = Math.max(1, Math.round(h * dpr));
-    live.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    live.scene = buildScene(live.ctx, w, h);
-    draw();
+  // Deep-space background, then stars and Saturn. t is in seconds; the spin is fixed.
+  function draw(ctx, scene, t) {
+    var bg = ctx.createLinearGradient(0, 0, scene.w, scene.h);
+    bg.addColorStop(0, '#06070e');
+    bg.addColorStop(1, '#030308');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, scene.w, scene.h);
+    render(ctx, scene, 4 + t * SPIN);
   }
 
-  function draw() {
-    live.ctx.clearRect(0, 0, live.scene.w, live.scene.h);
-    render(live.ctx, live.scene, live.t);
-  }
-
-  function loop(now) {
-    live.frame = requestAnimationFrame(loop);
-    var dt = live.last ? Math.min(0.1, (now - live.last) / 1000) : 0;
-    live.last = now;
-    live.t += dt * SPIN;
-    live.acc += dt;
-    if (live.acc < 1 / FPS) return;
-    live.acc = 0;
-    draw();
-  }
-
-  var resizeTimer = 0;
-  function onResize() { clearTimeout(resizeTimer); resizeTimer = setTimeout(size, 120); }
-
-  // afterEl: the wallpaper canvas (Saturn goes right after it, behind the page).
-  // still: draw one frame and don't animate (reduced motion).
-  function start(afterEl, opts) {
-    var still = !!(opts && opts.still);
-    if (live.canvas) {
-      if (still === live.still) return;
-      stop();
-    }
-    live.still = still;
-    live.canvas = document.createElement('canvas');
-    live.canvas.id = 'saturn';
-    live.canvas.setAttribute('aria-hidden', 'true');
-    if (afterEl && afterEl.after) afterEl.after(live.canvas); else document.body.prepend(live.canvas);
-    live.ctx = live.canvas.getContext('2d');
-    size();
-    window.addEventListener('resize', onResize);
-    if (!still) { live.last = 0; live.acc = 0; live.frame = requestAnimationFrame(loop); }
-  }
-
-  function stop() {
-    if (live.frame) cancelAnimationFrame(live.frame);
-    live.frame = 0;
-    window.removeEventListener('resize', onResize);
-    if (live.canvas) live.canvas.remove();
-    live.canvas = null;
-    live.ctx = null;
-    live.scene = null;
-  }
-
-  // One still frame onto someone else's canvas (Desktop Mode's wallpaper).
-  function drawStill(ctx, w, h) {
-    render(ctx, buildScene(ctx, w, h), 4);
-  }
-
-  window.SahurHubSaturn = { start: start, stop: stop, drawStill: drawStill, running: function () { return !!live.canvas; } };
+  window.SahurHubScenes.register('saturn', { build: buildScene, draw: draw, fps: 30 });
 })();

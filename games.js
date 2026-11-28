@@ -171,5 +171,20 @@ window.SAHURHUB_GAMES = [
     url: "games/drift/",
     cover: "covers/drift.jpg",
     isNew: true
+  },
+  {
+    // Gridline Karting. The files are in games/gridline-karting/ in this repository. Solo play needs no
+    // account; online rooms and leaderboards use SahurHub Chat accounts through
+    // karting-79-72-86-205.nip.io (user service gridline, port 10014).
+    id: "gridline-karting",
+    title: "Gridline Karting",
+    category: "Racing",
+    tags: ["karting", "go kart", "go-kart", "kart", "racing", "indoor", "outdoor", "time trial", "ghost", "championship", "pit stop", "rain", "multiplayer", "online", "rooms", "chat", "3d"],
+    description: "Realistic go-karting with petrol karts outdoors, electric karts indoors and a hybrid kart that does both. Race the AI, chase your ghost in Time Trial, run a championship or race your friends online.",
+    icon: "car",
+    colors: ["#c8f031", "#15181c"],
+    url: "games/gridline-karting/",
+    cover: "covers/gridline-karting.jpg",
+    isNew: true
   }
 ];

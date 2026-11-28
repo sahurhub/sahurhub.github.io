@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gridline Karting</title>
+<meta name="description" content="Realistic go-karting: petrol karts outdoors, electric karts indoors and a hybrid kart that does both. Race the AI, chase your ghost, run a championship or race friends online.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315181c'/%3E%3Cpath d='M12 44h40M16 20h10v10H16zM26 30h10v10H26zM36 20h10v10H36z' stroke='%23c8f031' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.2.5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.2.5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.2.5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.2.5/800-italic.css">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs"
+  }
+}
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="visor"></div>
+<div id="hud" hidden></div>
+<div id="ui"></div>
+<div id="toasts"></div>
+<noscript>Gridline Karting needs JavaScript.</noscript>
+<script type="module" src="src/main.js?v=1"></script>
+</body>
+</html>

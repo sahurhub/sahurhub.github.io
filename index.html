@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SahurHub</title>
   <meta name="description" content="SahurHub: all my opsecs in one place.">
-  <meta name="theme-color" content="#eef1fb">
+  <meta name="theme-color" content="#161618">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="SahurHub">
   <meta property="og:description" content="All my opsecs in one place.">
@@ -14,7 +14,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261126f">
+  <link rel="stylesheet" href="styles.css?v=20261128s">
   <script>
     // Pick the theme and glass style before the page draws, so it never flashes
     // the wrong look. Both are chosen in Settings (the gear button).
@@ -31,14 +31,13 @@
         }
       } catch (e) {}
       try { theme = localStorage.getItem('sahurhub.theme'); glass = localStorage.getItem('sahurhub.glass'); } catch (e) {}
-      // No theme picked yet: Dots is the default (keep in step with DEFAULT_THEME in app.js).
-      if (theme !== 'auto' && theme !== 'light' && theme !== 'dark' && theme !== 'christmas' && theme !== 'dots') theme = 'dots';
+      // No theme picked yet (or an old Auto / Light / Dark choice, removed 2026-11-28): Dots is
+      // the default (keep in step with DEFAULT_THEME in app.js).
+      if (theme !== 'christmas' && theme !== 'dots' && theme !== 'saturn') theme = 'dots';
       var root = document.documentElement;
-      // Christmas and Dots are dark themes with their own colours (data-skin).
-      var skin = theme === 'christmas' || theme === 'dots' ? theme : null;
-      var dark = !!skin || (theme === 'light' || theme === 'dark' ? theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
-      root.setAttribute('data-theme', dark ? 'dark' : 'light');
-      if (skin) root.setAttribute('data-skin', skin);
+      // Every theme is a dark theme with its own colours (data-skin).
+      root.setAttribute('data-theme', 'dark');
+      root.setAttribute('data-skin', theme);
       root.setAttribute('data-glass', glass === 'liquid' ? 'liquid' : 'simple');
       if (glass === 'liquid') {
         // Liquid glass needs this library; Simple glass never downloads it.
@@ -240,6 +239,7 @@
   <script src="countdown.js"></script>
   <script src="stats.js?v=20261114d"></script>
   <script src="presence.js?v=20261122p"></script>
-  <script src="app.js?v=20261126f"></script>
+  <script src="saturn.js?v=20261128s"></script>
+  <script src="app.js?v=20261128s"></script>
 </body>
 </html>

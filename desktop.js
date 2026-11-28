@@ -241,6 +241,18 @@ function drawWallpaper() {
     return;
   }
 
+  // Saturn theme: deep space with one still frame of the main page's Saturn.
+  if (H.skin && H.skin() === 'saturn') {
+    const base = ctx.createLinearGradient(0, 0, w, h);
+    base.addColorStop(0, '#06070e');
+    base.addColorStop(1, '#030308');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+    if (H.drawSaturnStill) H.drawSaturnStill(ctx, w, h);
+    if (lg) lg.markChanged(wallpaper);
+    return;
+  }
+
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   const skyStops = dark
     ? [[0, '#070b24'], [0.42, '#22185a'], [0.72, '#4d2462'], [1, '#160c26']]
@@ -1317,7 +1329,6 @@ const MENUS = {
     { label: 'Close Window', disabled: !activeWin, action: () => closeWindow(activeWin) }
   ],
   view: () => [
-    { label: 'Dark Mode', checked: H.isDark(), action: () => H.toggleTheme() },
     { label: 'Dock Magnification', checked: settings.magnify, action: () => setSetting('magnify', !settings.magnify) }
   ],
   window: () => {

@@ -9,20 +9,19 @@
 
   var LIQUID_GLASS_URL = 'https://cdn.jsdelivr.net/npm/@ybouane/liquidglass@1.0.3/dist/index.js';
   // Bump when desktop.js or desktop.css change, so browsers fetch the new copies.
-  var DESKTOP_VERSION = '?v=20261122d';
+  var DESKTOP_VERSION = '?v=20261128s';
   var KEYS = {
     theme: 'sahurhub.theme', favorites: 'sahurhub.favorites', recent: 'sahurhub.recent',
     openMode: 'sahurhub.openMode', glass: 'sahurhub.glass', snow: 'sahurhub.snow'
   };
-  // Settings (the gear button). "auto" follows the device's light/dark setting.
+  // Settings (the gear button). The Auto, Light and Dark themes were removed on 2026-11-28 (the user
+  // asked); a saved auto/light/dark choice now falls back to DEFAULT_THEME.
   // DEFAULT_THEME is used until the visitor picks one (keep in step with the head script in index.html).
   var DEFAULT_THEME = 'dots';
   var THEMES = [
-    { id: 'auto', label: 'Auto' },
-    { id: 'light', label: 'Light' },
-    { id: 'dark', label: 'Dark' },
     { id: 'christmas', label: 'Christmas' },
-    { id: 'dots', label: 'Dots' }
+    { id: 'dots', label: 'Dots' },
+    { id: 'saturn', label: 'Saturn' }
   ];
   // Christmas snow amount (Settings > Theme, when Christmas is picked).
   var SNOW_LEVELS = [
@@ -565,6 +564,14 @@
       base: ['#161618', '#121214'],
       blobs: [],
       dots: { gap: 24, r: 1.35, color: 'rgba(255, 255, 255, 0.15)' }
+    },
+    // Saturn: deep space. saturn.js draws the planet and stars on its own canvas on top.
+    saturn: {
+      base: ['#06070e', '#030308'],
+      blobs: [
+        [0.12, 0.15, 0.6, [40, 60, 150, 0.12]],
+        [0.88, 0.88, 0.55, [130, 80, 40, 0.08]]
+      ]
     }
   };
 
@@ -612,9 +619,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Theme (auto / light / dark / christmas), with a circular reveal
+  // Theme (christmas / dots / saturn), with a circular reveal
   // ---------------------------------------------------------------------------
-  // Christmas and Dots are the dark theme plus data-skin="christmas" / "dots", so
+  // Every theme is the dark theme plus data-skin="christmas" / "dots" / "saturn", so
   // everything that checks for dark mode keeps working.
 
   function themeChoice() {
@@ -622,15 +629,14 @@
     return THEMES.some(function (t) { return t.id === saved; }) ? saved : DEFAULT_THEME;
   }
 
-  var SKINS = { christmas: '#0e3a2a', dots: '#161618' }; // skin -> browser bar colour
+  var SKINS = { christmas: '#0e3a2a', dots: '#161618', saturn: '#06070e' }; // skin -> browser bar colour
 
   function currentSkin() { return document.documentElement.getAttribute('data-skin') || null; }
   function isChristmas() { return currentSkin() === 'christmas'; }
 
   function themeLook(choice) {
-    var skin = SKINS[choice] ? choice : null;
-    var dark = !!skin || (choice === 'auto' ? darkQuery.matches : choice === 'dark');
-    return { dark: dark, skin: skin, christmas: skin === 'christmas' };
+    var skin = SKINS[choice] ? choice : SKINS[DEFAULT_THEME] ? DEFAULT_THEME : null;
+    return { dark: true, skin: skin, christmas: skin === 'christmas' };
   }
 
   function applyThemeAttrs(choice) {
@@ -674,14 +680,15 @@
     }).catch(function () {});
   }
 
-  // Older name, still used by Desktop Mode (light / dark buttons and menu).
+  // Older name, still used by Desktop Mode.
   function setTheme(next, originEl) { setThemeChoice(next, originEl); }
-  function toggleTheme(originEl) { setThemeChoice(isDark() ? 'light' : 'dark', originEl); }
 
-  function followSystemTheme() {
-    if (themeChoice() !== 'auto') return; // the visitor picked one themselves
-    applyThemeAttrs('auto');
-    onThemeChanged();
+  // Saturn theme: saturn.js draws an animated Saturn behind the page (a still one with
+  // reduced motion). Like the snow, it stops while Desktop Mode is open.
+  function updateSaturn() {
+    if (!window.SahurHubSaturn) return;
+    if (currentSkin() === 'saturn' && !state.desktopOpen) window.SahurHubSaturn.start(wallpaper, { still: reduceMotion() });
+    else window.SahurHubSaturn.stop();
   }
 
   // ---------------------------------------------------------------------------
@@ -717,6 +724,7 @@
     sub.textContent = on ? christmasLine() : homeSubtitle;
     if (on) buildLights(); else if (lightsEl) { lightsEl.remove(); lightsEl = null; }
     updateSnow();
+    updateSaturn();
   }
 
   // A string of twinkling lights hanging across the top of the screen.
@@ -2280,12 +2288,14 @@
     if (chatModule) chatModule.close();
     if (browseModule && browseModule.isOpen()) browseModule.close();
     state.desktopOpen = true;
-    updateSnow(); // no snow behind Desktop Mode (saves battery)
+    updateSnow(); // no snow or moving Saturn behind Desktop Mode (saves battery)
+    updateSaturn();
     app.inert = true;
     desktopModule.open({
       onExit: function () {
         state.desktopOpen = false;
         updateSnow();
+        updateSaturn();
         app.inert = false;
         refreshGlass();
         desktopBtn.focus({ preventScroll: true });
@@ -2568,7 +2578,7 @@
     drawDotGrid: drawDotGrid,
     dotGrid: WALLPAPERS.dots.dots,
     setTheme: setTheme,
-    toggleTheme: toggleTheme,
+    drawSaturnStill: function (ctx, w, h) { if (window.SahurHubSaturn) window.SahurHubSaturn.drawStill(ctx, w, h); },
     themes: THEMES,
     getTheme: themeChoice,
     setThemeChoice: setThemeChoice,
@@ -2828,7 +2838,6 @@
       }
     });
 
-    if (darkQuery.addEventListener) darkQuery.addEventListener('change', followSystemTheme);
     setupKeyboardOffset();
   }
 

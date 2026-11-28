@@ -11,7 +11,11 @@ import { KartVisual } from '../karts/kart-visual.js';
 import { paintColors } from '../shared/cosmetics.js';
 import * as screens from '../ui/screens/index.js';
 import { createAI } from '../ai/ai-driver.js';
+import { aiItemPolicy } from '../items/item-system.js';
 import { SpectatorCam, MODE_NAMES } from '../camera/spectator-camera.js';
+
+// how well bots in party races drive (the same computer drivers as single player)
+const BOT_SKILL = 'normal';
 
 // INPUT: the player is pressing something (the server uses it for the AFK check)
 const FL = { RESPAWN: 1, DRIFT: 2, BOOST: 4, AIR: 8, SPIN: 16, SHIELD: 32, RAINBOW: 64, TRAIL: 128, INPUT: 256 };
@@ -35,13 +39,14 @@ export class Online {
     on('spectate', (m) => this.onSpectate(m));
     on('raceStart', (m) => this.onRaceStart(m));
     on('snap', (m) => this.onSnap(m));
-    on('roulette', () => { const me = this.meRacer(); if (me) { me.roulette = TU.roulette; } });
-    on('item', (m) => { const me = this.meRacer(); if (me) { me.roulette = 0; me.item = m.item; me.itemCharges = m.charges || 1; this.raceEvent('itemGot', me, { item: m.item }); } });
+    // m.bot: the message is for one of the bots this game drives
+    on('roulette', (m) => { const me = this.localRacer(m); if (me) { me.roulette = TU.roulette; } });
+    on('item', (m) => { const me = this.localRacer(m); if (me) { me.roulette = 0; me.item = m.item; me.itemCharges = m.charges || 1; this.raceEvent('itemGot', me, { item: m.item }); } });
     on('box', (m) => this.onBox(m));
     on('fx', (m) => this.onFx(m));
     on('hit', (m) => this.onHit(m));
     on('shieldPop', (m) => { const r = this.racerOf(m.u); if (r) { r.kart.shield = false; this.raceEvent('shieldPop', r, { kind: m.kind, by: this.racerOf(m.by) }); } });
-    on('frozen', (m) => { const r = this.racerOf(m.u); if (r) { if (r.isPlayer) { r.kart.slowT = TU.freezeTime; r.kart.slowMul = TU.freezeMul; r.kart.drift.on = false; } r.kart.frozenT = TU.freezeTime; this.raceEvent('frozen', r, { by: this.racerOf(m.by) }); } });
+    on('frozen', (m) => { const r = this.racerOf(m.u); if (r) { if (r.isPlayer || r.data.mine) { r.kart.slowT = TU.freezeTime; r.kart.slowMul = TU.freezeMul; r.kart.drift.on = false; } r.kart.frozenT = TU.freezeTime; this.raceEvent('frozen', r, { by: this.racerOf(m.by) }); } });
     on('hazard', (m) => this.onHazard(m));
     on('boom', (m) => this.raceEvent('rocketBoom', null, { x: m.x, y: m.y, z: m.z }));
     on('overtake', () => { const me = this.meRacer(); if (me) { me.ov = me.ov || { count: 0 }; me.ov.count++; this.raceEvent('overtake', me, {}); } });
@@ -161,6 +166,13 @@ export class Online {
 
   meRacer() { const race = this.game.race; return race && race.online ? race.player : null; }
   racerOf(uid) { const race = this.game.race; return race && race.online ? race.racers.find((r) => r.data.uid === uid) : null; }
+  // the racer a message is for: my kart, or (m.bot) one of the bots my game drives
+  localRacer(m) {
+    if (m && m.bot != null) { const r = this.racerOf(m.bot); return r && r.data.mine ? r : null; }
+    return this.meRacer();
+  }
+  // the karts this game drives: mine and my bots
+  localRacers() { const race = this.game.race; return race && race.online ? race.racers.filter((r) => r.isPlayer || r.data.mine) : []; }
   raceEvent(type, racer, extra) { const race = this.game.race; if (race) race.emit(type, racer, extra); }
 
   // ---------------------------------------------------------------- watching a race
@@ -249,13 +261,19 @@ export class Online {
       const pl = m.players.find((x) => x.uid === uid);
       const def = KART_BY_ID[pl.kart] || KART_BY_ID.starter;
       const paint = paintColors(pl.look && pl.look.paint, def);
+      // bots: the party leader's game drives them (like single player computer racers) and
+      // reports where they are; everyone else sees them like any other player
+      const mine = !!pl.bot && pl.host === meId;
       return {
-        kart: pl.kart, name: pl.name, isPlayer: uid === meId, remote: uid !== meId,
-        data: { uid, paint, cosmetics: lookCosmetics(pl.look) },
+        kart: pl.kart, name: pl.name, isPlayer: uid === meId, remote: uid !== meId && !mine,
+        controller: mine ? createAI(BOT_SKILL) : undefined,
+        data: { uid, paint, cosmetics: lookCosmetics(pl.look), bot: !!pl.bot, mine },
       };
     });
     const race = await this.game.startRace({ map: m.map, racers, laps: 3, items: false, countdown: 99, online: true });
     race.online = true;
+    // my bots use their items like single player computer racers do
+    for (const r of race.racers) if (r.data.mine && r.controller && r.controller.ai) r.controller.ai.itemPolicy = aiItemPolicy;
     race.items = this.items = new OnlineItems(race, this);
     this.game.itemVis = null;
     const { ItemVisuals } = await import('../items/item-visuals.js');
@@ -319,12 +337,13 @@ export class Online {
     const r = this.racerOf(m.u);
     if (!r) return;
     const k = r.kart;
-    const mine = r.isPlayer;
+    const mine = r.isPlayer || r.data.mine; // my kart or one of my bots: this game moves it
     if (m.item === 'mystery') {
       this.raceEvent('mystery', r, { effect: m.effect });
       if (m.effect === 'rainbow') { k.rainbowT = TU.rainbowTime; if (mine) { k.invulnT = TU.rainbowTime; giveBoost(k, TU.rainbowMul, TU.rainbowTime, 'rainbow'); } }
       if (m.effect === 'bubbleBoost') { k.shield = true; if (mine) giveBoost(k, TU.speedMul, TU.speedTime, 'item'); }
-      if (m.effect === 'snowGlobe' && !mine) { const me = this.meRacer(); if (me) { me.kart.slowT = TU.snowGlobeTime; me.kart.slowMul = TU.snowGlobeMul; me.kart.frozenT = TU.snowGlobeTime; } }
+      // a snow globe slows everyone else: my kart and my bots (not the one who used it)
+      if (m.effect === 'snowGlobe') for (const o of this.localRacers()) { if (o === r) continue; o.kart.slowT = TU.snowGlobeTime; o.kart.slowMul = TU.snowGlobeMul; o.kart.frozenT = TU.snowGlobeTime; }
       return;
     }
     this.raceEvent('itemUse', r, { item: m.item });
@@ -339,7 +358,7 @@ export class Online {
   onHit(m) {
     const r = this.racerOf(m.u);
     if (!r) return;
-    if (r.isPlayer) { spinOut(r.kart, m.kind === 'rocket' ? TU.rocketSpin : TU.stickySpin, Math.random() < 0.5 ? 1 : -1); r.kart.invulnT = 1.2; }
+    if (r.isPlayer || r.data.mine) { spinOut(r.kart, m.kind === 'rocket' ? TU.rocketSpin : TU.stickySpin, Math.random() < 0.5 ? 1 : -1); r.kart.invulnT = 1.2; }
     else r.kart.spinT = 1.0;
     this.raceEvent('itemHit', r, { kind: m.kind, by: this.racerOf(m.by) });
   }
@@ -381,7 +400,7 @@ export class Online {
   }
 
   onCorrect(m) {
-    const me = this.meRacer();
+    const me = this.localRacer(m); // my kart, or one of my bots
     if (!me) return;
     const k = me.kart;
     k.x = k.px = m.x; k.y = k.py = m.y + 0.2; k.z = k.pz = m.z;
@@ -495,18 +514,24 @@ export class Online {
       k.speed = b.sp; k.vx = b.vx; k.vz = b.vz;
       applyFlags(k, b.fl, b.d);
     }
-    // my kart's state to the server, 20 times a second
+    // my kart's state (and my bots') to the server, 20 times a second
     this.sendAcc += dt;
-    if (me && this.sendAcc >= 0.05) {
-      this.sendAcc = 0;
-      const k = me.kart;
-      let fl = flagsOf(k);
-      if (this.respawnFlagT > 0) fl |= FL.RESPAWN;
-      this.net.send('k', { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), yaw: +k.yaw.toFixed(3), vx: +k.vx.toFixed(2), vz: +k.vz.toFixed(2), sp: +k.speed.toFixed(1), fl, d: k.drift.on ? k.drift.dir * (2 + Math.round((k.drift.ang || 0) * 57.3)) : 0 }); // d: drift side and angle in degrees (+2)
+    const send = this.sendAcc >= 0.05;
+    if (send) this.sendAcc = 0;
+    for (const r of this.localRacers()) {
+      const k = r.kart;
+      if (send) {
+        let fl = flagsOf(k);
+        if (r.respawnFlagT > 0) fl |= FL.RESPAWN;
+        if (r.data.mine) fl |= FL.INPUT; // bots are never AFK
+        const msg = { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), yaw: +k.yaw.toFixed(3), vx: +k.vx.toFixed(2), vz: +k.vz.toFixed(2), sp: +k.speed.toFixed(1), fl, d: k.drift.on ? k.drift.dir * (2 + Math.round((k.drift.ang || 0) * 57.3)) : 0 }; // d: drift side and angle in degrees (+2)
+        if (r.data.mine) msg.bot = r.data.uid;
+        this.net.send('k', msg);
+      }
+      if (r.respawnFlagT > 0) r.respawnFlagT -= dt;
+      if (k.events.some((e) => e.type === 'rescue')) r.respawnFlagT = 0.8;
+      if (r.roulette > 0) r.roulette -= dt;
     }
-    if (this.respawnFlagT > 0) this.respawnFlagT -= dt;
-    if (me && me.kart.events.some((e) => e.type === 'rescue')) this.respawnFlagT = 0.8;
-    if (me && me.roulette > 0) me.roulette -= dt;
   }
 }
 
@@ -536,24 +561,29 @@ class OnlineItems {
       for (const r of race.racers) { const rk = r.kart; if (rk.trailT > 0) rk.trailT -= dt; if (rk.rainbowT > 0) rk.rainbowT -= dt; if (rk.frozenT > 0) rk.frozenT -= dt; }
       return;
     }
-    const k = me.kart;
-    // drive through a box: ask the server for it (it checks we really were there)
-    for (const b of this.boxes) {
-      if (!b.active || b.pending) continue;
-      if ((b.x - k.x) ** 2 + (b.z - k.z) ** 2 < TU.boxRadius ** 2 && Math.abs(b.y - 1.1 - k.y) < 2.2) {
-        b.pending = true; b.active = false;
-        this.online.net.send('box', { id: b.id });
-        setTimeout(() => { b.pending = false; }, 1500);
+    // my kart and the bots my game drives (they pick up and use items the same way)
+    const locals = this.online.localRacers();
+    for (const r of locals) {
+      const k = r.kart;
+      const tag = r.data.mine ? { bot: r.data.uid } : {};
+      // drive through a box: ask the server for it (it checks we really were there)
+      for (const b of this.boxes) {
+        if (!b.active || b.pending) continue;
+        if ((b.x - k.x) ** 2 + (b.z - k.z) ** 2 < TU.boxRadius ** 2 && Math.abs(b.y - 1.1 - k.y) < 2.2) {
+          b.pending = true; b.active = false;
+          this.online.net.send('box', { id: b.id, ...tag });
+          setTimeout(() => { b.pending = false; }, 1500);
+        }
       }
+      // use the item: the server says what happens
+      const btn = !!k.input.item;
+      if (btn && !r.prevItemBtn && r.item && !r.finished) {
+        this.online.net.send('use', tag);
+        r.itemCharges--;
+        if (r.itemCharges <= 0) r.item = null;
+      }
+      r.prevItemBtn = btn;
     }
-    // use the item: the server says what happens
-    const btn = !!k.input.item;
-    if (btn && !this.prevBtn && me.item && !me.finished) {
-      this.online.net.send('use');
-      me.itemCharges--;
-      if (me.itemCharges <= 0) me.item = null;
-    }
-    this.prevBtn = btn;
     // turbo trails left by anyone glow and boost whoever rides them
     const t = race.time;
     for (const r of race.racers) {
@@ -566,9 +596,11 @@ class OnlineItems {
       if (rk.frozenT > 0) rk.frozenT -= dt;
     }
     this.trail = this.trail.filter((s) => t - s.t < TU.trailSegLife);
-    if (k.grounded && k.padCool <= 0) {
+    for (const r of locals) {
+      const k = r.kart;
+      if (!k.grounded || k.padCool > 0) continue;
       for (const s of this.trail) {
-        if (s.owner === me.index && t - s.t < 0.35) continue;
+        if (s.owner === r.index && t - s.t < 0.35) continue;
         if ((k.x - s.x) ** 2 + (k.z - s.z) ** 2 < 2.2) { giveBoost(k, 1.26, TU.trailBoost, 'trailride'); k.padCool = 0.3; break; }
       }
     }

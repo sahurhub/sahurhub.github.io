@@ -136,8 +136,11 @@ export function PartyLobby(ui, params) {
       const secs = p.startsAt ? Math.max(0, Math.ceil((p.startsAt - online.net.serverNow()) / 1000)) : 0;
       codeChip.append(h('span', {}, 'PUBLIC RACE'), h('b', {}, p.startsAt ? ` starts in ${secs}s` : ' waiting for players...'));
     }
+    // bots: computer racers filling free seats (party races only; the leader's game drives them)
+    const botRoom = Math.max(0, MAX_RACERS - p.members.length);
+    const bots = p.public ? 0 : Math.min(p.bots || 0, botRoom);
     list.innerHTML = '';
-    list.append(h('div', { class: 'pm-head' }, `Racers ${p.members.length}/${MAX_RACERS}`));
+    list.append(h('div', { class: 'pm-head' }, `Racers ${p.members.length}/${MAX_RACERS}` + (bots ? ` + ${botLabel(bots)}` : '')));
     for (const m of p.members) {
       const kd = KART_BY_ID[m.kart];
       list.append(h('div', { class: 'pm' + (m.uid === online.me.uid ? ' me' : '') },
@@ -148,6 +151,7 @@ export function PartyLobby(ui, params) {
     }
     settings.innerHTML = '';
     settings.append(h('div', { class: 'ps-row' }, h('b', {}, 'Map: '), leader && !p.public ? mapSelect(p.map) : h('span', {}, mapName(p.map))),
+      p.public ? '' : h('div', { class: 'ps-row' }, h('b', {}, 'Bots: '), leader ? botSelect(bots, botRoom) : h('span', {}, bots ? botLabel(bots) : 'No bots')),
       h('div', { class: 'ps-row' }, h('b', {}, 'Mode: '), leader && !p.public ? modeSelect(p.mode) : h('span', {}, p.mode === 'noitems' ? 'No items' : 'Race (with items)')));
     actions.innerHTML = '';
     actions.append(
@@ -162,6 +166,14 @@ export function PartyLobby(ui, params) {
     const opened = app.profile.get().maps;
     for (const m of MAP_INFO) if (opened.includes(m.id)) s.append(h('option', { value: m.id, selected: m.id === cur ? true : null }, m.name));
     s.addEventListener('change', () => online.settings({ map: s.value }).catch((e) => ui.toast(e.message, 'bad')));
+    return s;
+  };
+  // how many bots race with the party (up to the free seats)
+  const botLabel = (n) => n + (n === 1 ? ' bot' : ' bots');
+  const botSelect = (cur, max) => {
+    const s = h('select', { class: 'field small' });
+    for (let n = 0; n <= max; n++) s.append(h('option', { value: String(n), selected: n === cur ? true : null }, n === 0 ? 'No bots' : botLabel(n)));
+    s.addEventListener('change', () => online.settings({ bots: Number(s.value) }).catch((e) => ui.toast(e.message, 'bad')));
     return s;
   };
   const modeSelect = (cur) => {

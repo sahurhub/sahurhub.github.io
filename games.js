@@ -186,5 +186,20 @@ window.SAHURHUB_GAMES = [
     url: "games/gridline-karting/",
     cover: "covers/gridline-karting.jpg",
     isNew: true
+  },
+  {
+    // Pizza Place Simulator. The files are in games/pizza-place/ in this repository. Offline (solo) play
+    // needs no account; online play uses SahurHub Chat accounts through pizzaplace-79-72-86-205.nip.io
+    // (user service pizzaplace, port 10016). Source: Claude Work\pizza-place.
+    id: "pizza-place",
+    title: "Pizza Place Simulator",
+    category: "Simulator",
+    tags: ["pizza", "restaurant", "cooking", "cook", "cashier", "delivery", "job", "work", "roleplay", "house", "build", "multiplayer", "online", "3d"],
+    description: "Work in a busy pizza restaurant with friends: take orders, bake and box pizzas, drive deliveries across town and keep the kitchen stocked. Get paid for the work you do and decorate your own house.",
+    icon: "star",
+    colors: ["#e2483d", "#ffcc3f"],
+    url: "games/pizza-place/",
+    cover: "covers/pizza-place.jpg",
+    isNew: true
   }
 ];

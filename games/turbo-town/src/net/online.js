@@ -514,24 +514,28 @@ export class Online {
       k.speed = b.sp; k.vx = b.vx; k.vz = b.vz;
       applyFlags(k, b.fl, b.d);
     }
-    // my kart's state (and my bots') to the server, 20 times a second
+    // my kart's state to the server, 20 times a second, and all my bots together in one
+    // message (one message per bot would trip the server's flood guard with many bots)
     this.sendAcc += dt;
     const send = this.sendAcc >= 0.05;
     if (send) this.sendAcc = 0;
+    const botRows = [];
     for (const r of this.localRacers()) {
       const k = r.kart;
       if (send) {
         let fl = flagsOf(k);
         if (r.respawnFlagT > 0) fl |= FL.RESPAWN;
         if (r.data.mine) fl |= FL.INPUT; // bots are never AFK
-        const msg = { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), yaw: +k.yaw.toFixed(3), vx: +k.vx.toFixed(2), vz: +k.vz.toFixed(2), sp: +k.speed.toFixed(1), fl, d: k.drift.on ? k.drift.dir * (2 + Math.round((k.drift.ang || 0) * 57.3)) : 0 }; // d: drift side and angle in degrees (+2)
-        if (r.data.mine) msg.bot = r.data.uid;
-        this.net.send('k', msg);
+        const d = k.drift.on ? k.drift.dir * (2 + Math.round((k.drift.ang || 0) * 57.3)) : 0; // d: drift side and angle in degrees (+2)
+        const s = { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), yaw: +k.yaw.toFixed(3), vx: +k.vx.toFixed(2), vz: +k.vz.toFixed(2), sp: +k.speed.toFixed(1), fl, d };
+        if (r.data.mine) botRows.push([r.data.uid, s.x, s.y, s.z, s.yaw, s.vx, s.vz, s.sp, s.fl, s.d]);
+        else this.net.send('k', s);
       }
       if (r.respawnFlagT > 0) r.respawnFlagT -= dt;
       if (k.events.some((e) => e.type === 'rescue')) r.respawnFlagT = 0.8;
       if (r.roulette > 0) r.roulette -= dt;
     }
+    if (botRows.length) this.net.send('kb', { b: botRows });
   }
 }
 

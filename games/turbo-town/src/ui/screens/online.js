@@ -233,7 +233,7 @@ export function OnlineResults(ui, params) {
       rw ? h('div', { class: 'reward panel' }, h('h3', { html: icon('coin') + ' Rewards (saved to your account)' }),
         ...rw.lines.map((l) => h('div', { class: 'rw-line' }, h('span', {}, l.label), h('b', {}, '+' + l.coins))),
         h('div', { class: 'rw-line total' }, h('span', {}, 'Total coins'), h('b', {}, String(rw.coins))),
-        h('div', { class: 'rw-line' }, h('span', {}, 'XP'), h('b', {}, String(rw.xp))),
+        h('div', { class: 'rw-line' }, h('span', {}, rw.xpBoost ? `XP (XP Boost x${rw.xpBoost})` : 'XP'), h('b', {}, String(rw.xp))),
         rw.levelUp ? h('div', { class: 'levelup' }, 'LEVEL UP! You are now level ' + rw.levelUp) : null) : h('div', { class: 'panel' }, h('p', {}, 'No rewards this time.'))),
     actions);
   refresh();

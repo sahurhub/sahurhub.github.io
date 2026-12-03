@@ -3,6 +3,8 @@
 import { h, btn, header, icon } from '../ui.js';
 import { levelFromXp } from '../../shared/rules.js';
 import { KARTS } from '../../shared/karts.js';
+import { EVENTS, EVENT_IDS, EVENT_MINUTES } from '../../shared/events.js';
+import { live } from '../../events/live.js';
 
 export function Admin(ui) {
   const app = ui.app, prof = app.profile;
@@ -10,6 +12,52 @@ export function Admin(ui) {
   const run = async (fn) => {
     try { const out = await fn(); if (out && out.what) say(out.what + (out.name && out.uid ? ' for ' + out.name : '')); return out; } catch (e) { say(e.message, 'bad'); return null; }
   };
+
+  // ---- admin abuse events: everyone online gets them (the server checks you are an admin)
+  const cards = EVENT_IDS.map((id) => eventCard(id));
+  const evTimer = setInterval(() => cards.forEach((c) => c.update()), 1000);
+  function eventCard(id) {
+    const d = EVENTS[id];
+    const gift = d.type === 'gift';
+    const opt = (v, label, sel) => h('option', { value: v, selected: sel ? true : null }, label);
+    const valueSel = d.values ? h('select', { class: 'field small', title: gift ? 'How many coins' : 'How big' },
+      ...d.values.map((v, i) => opt(v, gift ? v.toLocaleString('en-GB') + ' coins' : 'x' + v, gift ? v === 500 : i === 0))) : null;
+    const minSel = gift ? null : h('select', { class: 'field small', title: 'How long' }, ...EVENT_MINUTES.map((m) => opt(m, m + ' min', m === 10)));
+    const status = h('span', { class: 'ev-status' });
+    const stopBtn = btn({ label: 'Stop', cls: 'small ghost', onClick: () => run(() => prof.adminEvent('stop', { id })).then((o) => { if (o) say(d.name + ' stopped'); update(); }) });
+    const goBtn = btn({
+      label: gift ? 'Drop' : 'Start', cls: 'small', color: d.color,
+      onClick: () => {
+        if (gift) {
+          const coins = Number(valueSel.value);
+          ui.modal({
+            title: 'Gift Drop?',
+            text: `Everyone online right now gets ${coins.toLocaleString('en-GB')} coins. This cannot be undone.`,
+            buttons: [{ label: 'Drop the coins', cls: 'small', onClick: () => run(() => prof.adminEvent('gift', { coins })).then((o) => { if (o) say(`${coins.toLocaleString('en-GB')} coins dropped for ${o.players} player${o.players === 1 ? '' : 's'}`); }) },
+              { label: 'Cancel', cls: 'small ghost' }],
+          });
+          return;
+        }
+        run(() => prof.adminEvent('start', { id, minutes: Number(minSel.value), value: valueSel ? Number(valueSel.value) : null }))
+          .then((o) => { if (o) say(d.name + ' started'); update(); });
+      },
+    });
+    const el = h('div', { class: 'ev-card', style: { '--ev': d.color } },
+      h('div', { class: 'ev-card-head' }, h('b', {}, d.name), status),
+      h('p', { class: 'muted' }, d.desc + (id === 'coinRain' && prof.dev ? ' (needs the real server)' : '')),
+      h('div', { class: 'row wrap' }, valueSel, minSel, goBtn, gift ? null : stopBtn));
+    function update() {
+      const e = live.active()[id];
+      el.classList.toggle('on', !!e);
+      if (gift) return;
+      const left = e ? Math.max(0, Math.ceil((e.until - live.now()) / 1000)) : 0;
+      status.textContent = e ? `ON - ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : '';
+      stopBtn.style.display = e ? '' : 'none';
+      goBtn.querySelector('.btn-label').textContent = e ? 'Restart' : 'Start';
+    }
+    update();
+    return { el, update };
+  }
 
   // ---- you
   const meBox = h('div', { class: 'admin-summary' });
@@ -68,6 +116,10 @@ export function Admin(ui) {
 
   const el = h('div', { class: 'menu-full admin' }, header(ui, 'Admin'),
     h('div', { class: 'panel' },
+      h('h3', {}, 'Admin abuse events'),
+      h('p', { class: 'muted' }, 'Everyone online sees a big ADMIN ABUSE banner and a timer, and the event runs for everyone until its time is up. Race events never change Time Trials. Starting a running event again restarts its timer.'),
+      h('div', { class: 'ev-cards' }, ...cards.map((c) => c.el))),
+    h('div', { class: 'panel' },
       h('h3', {}, 'Your account'), meBox,
       h('div', { class: 'row wrap' },
         btn({ label: 'Unlock everything', sub: 'All karts, maps, cups and styles', icon: 'star', color: '#ffb02e', onClick: () => forMe('unlockAll') }),
@@ -86,7 +138,7 @@ export function Admin(ui) {
       h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('h3', {}, 'Server'), btn({ label: 'Refresh', icon: 'restart', cls: 'small ghost', onClick: loadServer })),
       serverBox));
   loadServer();
-  return { el };
+  return { el, leave() { clearInterval(evTimer); } };
 }
 
 function summary(p, name) {

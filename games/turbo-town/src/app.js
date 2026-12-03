@@ -10,6 +10,7 @@ import * as screens from './ui/screens/index.js';
 import { makeRng } from './core/noise.js';
 import { saveSettings } from './save/settings.js';
 import { AdminQuick } from './ui/admin-quick.js';
+import { live } from './events/live.js';
 
 const TIPS = [
   'Keep turning for a moment at speed and your kart slides into a drift. Drifting turns tighter, so it gets you round sharp corners.',
@@ -43,6 +44,9 @@ export class App {
     game.on('raceEvent', (e) => this.onRaceEvent(e));
     game.on('introDone', () => { this.game.hud.show(true); });
     game.hud.onButton = (b) => this.hudButton(b);
+    // admin abuse events change races for everyone (never Time Trials; Turbo City only gets
+    // Moon Gravity): see shared/events.js raceMods
+    game.eventMods = (race) => live.mods({ tt: race.noEvents, roam: race.roam });
     game.hud.setSound(game.settings.sfx !== false);
     this.loading = document.getElementById('loading');
   }
@@ -51,6 +55,7 @@ export class App {
   tick(dt) {
     const g = this.game;
     if (this.online) this.online.tick(dt);
+    if (this.coinRain) this.coinRain.tick(dt); // Coin Rain in Turbo City (admin abuse event)
     // public chat: bottom left while racing, bottom right everywhere else (when signed in)
     if (this.gchat) {
       const racing = g.view === 'race' && g.race && (!g.race.practice || g.race.roam) && !this.ui.current && !g.intro;
@@ -139,6 +144,7 @@ export class App {
     this.resultsShown = false;
     this.game.paused = false;
     const race = await this.game.startRace({ map: cfg.map, racers, laps: LAPS, items: cfg.mode !== 'tt' && cfg.items !== false });
+    race.noEvents = cfg.mode === 'tt'; // Time Trials stay fair: no admin abuse race events
     this.active = cfg;
     // time trials: race your best ghost
     this.recorder = this.game.recorder = cfg.mode === 'tt' ? new GhostRecorder() : null;

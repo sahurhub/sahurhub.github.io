@@ -13,6 +13,8 @@ import { Online } from './net/online.js';
 import { SignIn } from './ui/screens/online.js';
 import { GlobalChat } from './ui/global-chat.js';
 import { setResultSfx } from './ui/screens/race.js';
+import { LiveEventsUI } from './ui/live-events.js';
+import { CoinRain } from './events/coin-rain.js';
 import { FLAGS } from './config.js';
 
 const settings = loadSettings();
@@ -33,6 +35,7 @@ async function boot() {
   setResultSfx((name) => game.sfx.play(name));
   fill.style.width = '100%';
   if (testMode) {
+    app.events = new LiveEventsUI(app, null); // admin abuse events (local ones in test mode)
     app.profile = new DevProfile();
     if (FLAGS.map) await app.startRace({ mode: 'single', map: FLAGS.map, kart: FLAGS.kart || undefined, aiCount: Number(params.get('ai') ?? 7), difficulty: 'normal' });
     else app.menu();
@@ -46,6 +49,10 @@ async function boot() {
 async function onlineBoot(app, game, ui) {
   const net = new Net();
   app.net = net;
+  // admin abuse events: the banner and timers, and Coin Rain in Turbo City (listening before
+  // the sign-in, because the server sends the running events straight after it)
+  app.events = new LiveEventsUI(app, net);
+  app.coinRain = new CoinRain(app, net);
   game.setView('showroom');
   game.showroom.showParade([{ kart: 'speedster' }, { kart: 'breeze' }, { kart: 'hauler' }, { kart: 'frost' }]);
   const go = async () => {

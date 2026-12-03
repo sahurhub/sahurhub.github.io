@@ -311,6 +311,15 @@ export class Hud {
     const g = this.mapCtx;
     g.clearRect(0, 0, MAP_W, MAP_W);
     g.drawImage(this.mapBg, 0, 0);
+    // Coin Rain (admin abuse event): the coins as small gold squares, big coins bigger
+    if (this.mapDots) {
+      for (const [cx, cz, big] of this.mapDots) {
+        const [x, z] = this.mapTf(cx, cz);
+        const s = big ? 5 : 3.5;
+        g.fillStyle = '#2b2560'; g.fillRect(x - s / 2 - 1, z - s / 2 - 1, s + 2, s + 2);
+        g.fillStyle = '#ffd23f'; g.fillRect(x - s / 2, z - s / 2, s, s);
+      }
+    }
     // the other drivers: round tokens in their kart colour with their first letter
     g.font = '8px "Bungee", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';

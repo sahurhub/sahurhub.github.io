@@ -52,6 +52,7 @@ export function createKart(def, opts = {}) {
     respawnT: 0, rescue: false, lastGood: null, inWater: false,
     speed: 0, yawRate: 0, lateral: 0, offroad: false, wallT: 0,
     speedScale: opts.speedScale ?? 1, frozen: true, time: 0,
+    evSpeed: 1, evGrav: 1,                        // admin abuse events: Speed Madness, Moon Gravity
     radius: RADIUS, near: {}, events: [],
   };
 }
@@ -167,7 +168,8 @@ function groundStep(k, world, dt, sp, pressed, control) {
   let vl = k.vx * rx + k.vy * ry + k.vz * rz;
 
   // ------------------------------------------------ engine
-  let top = P.top * sp.speed * k.speedScale;
+  const evSpeed = k.evSpeed || 1; // Speed Madness (admin abuse event)
+  let top = P.top * sp.speed * k.speedScale * evSpeed;
   if (k.slowT > 0) top *= k.slowMul;
   if (k.drift.on) top *= 0.97; // drifting costs a little speed and never gives a boost
   const boosting = k.boostT > 0;
@@ -177,7 +179,7 @@ function groundStep(k, world, dt, sp, pressed, control) {
     // boosts ignore most of the off-road penalty (that is what makes shortcuts work)
     // boost speed is only half tied to the kart's own top speed, so slower karts that
     // drift a lot can keep up with the fast ones
-    const btop = Math.max(top, (P.top + BOOST_BASE) * 0.5 * k.speedScale * k.boostMul * (sp.offroad ? 0.9 : 1) * (k.slowT > 0 ? k.slowMul : 1));
+    const btop = Math.max(top, (P.top + BOOST_BASE) * 0.5 * k.speedScale * evSpeed * k.boostMul * (sp.offroad ? 0.9 : 1) * (k.slowT > 0 ? k.slowMul : 1));
     if (vf < btop) vf = Math.min(btop, vf + 48 * dt);
     top = btop;
   } else if (thr > 0) {
@@ -301,7 +303,7 @@ function endDrift(k) {
 function airStep(k, dt, pressed, control) {
   const P = k.p, inp = k.input;
   k.airT += dt;
-  k.vy -= GRAVITY * dt;
+  k.vy -= GRAVITY * (k.evGrav || 1) * dt; // Moon Gravity (admin abuse event) makes jumps floaty
   if (control) k.yaw += -k.steer * P.turn * 0.5 * dt; // air control
   const drag = Math.exp(-0.05 * dt);
   k.vx *= drag; k.vz *= drag;

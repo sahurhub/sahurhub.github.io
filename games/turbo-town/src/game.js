@@ -187,6 +187,8 @@ export class Game {
       if (this.intro.t >= this.intro.d) { this.intro = null; this.emit('introDone'); }
     }
     if (race && this.map && !this.paused && !this.intro) {
+      // admin abuse events running now (Speed Madness, Moon Gravity, Item Frenzy, Rainbow Rush)
+      if (this.eventMods) race.mods = this.eventMods(race);
       this.acc += dt;
       let steps = 0;
       while (this.acc >= PHYSICS_DT && steps < 5) {

@@ -4,6 +4,7 @@ import { createKart, stepKart, collideKarts, giveBoost } from '../physics/kart-p
 import { Progress } from '../shared/track-math.js';
 import { OVERTAKE_COOLDOWN, OVERTAKE_MAX } from '../shared/rules.js';
 import { ItemSystem, aiItemPolicy } from '../items/item-system.js';
+import { NO_MODS } from '../shared/events.js';
 
 export const COUNTDOWN = 3.0; // seconds of 3-2-1 before GO
 
@@ -40,6 +41,10 @@ export class Race {
     });
     this.player = this.racers.find((r) => r.isPlayer) || null;
     this.hazards = [];
+    // admin abuse events: what they change right now ({ speed, grav, frenzy, rainbow }),
+    // set by the game before every step (see Game.eventMods). Time Trials never get any.
+    this.mods = NO_MODS;
+    this.noEvents = false;
     // items (not in Time Trials or no-item races)
     this.items = opts.items === false ? null : new ItemSystem(this);
     if (this.items) for (const r of this.racers) if (r.controller && r.controller.ai) r.controller.ai.itemPolicy = aiItemPolicy;
@@ -67,8 +72,10 @@ export class Race {
     if (this.state === 'racing' || this.state === 'finished') this.time += dt;
     this.world.updateMovers(this.time);
     for (const r of this.racers) if (r.controller && !r.remote) r.controller(r, this, dt);
+    const mods = this.mods || NO_MODS;
     for (const r of this.racers) {
       if (r.remote) continue; // other players' karts are moved by the network code
+      r.kart.evSpeed = mods.speed; r.kart.evGrav = mods.grav; // Speed Madness, Moon Gravity
       const ev = r.kart.events, from = ev.length;
       stepKart(r.kart, this.world, dt);
       for (let i = from; i < ev.length; i++) {

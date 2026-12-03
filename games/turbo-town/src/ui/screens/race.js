@@ -43,7 +43,7 @@ function rewardBox(out) {
       return h('div', { class: 'rw-line' }, h('span', {}, l.label), v);
     }),
     h('div', { class: 'rw-line total' }, h('span', {}, 'Total coins'), total),
-    h('div', { class: 'rw-line' }, h('span', {}, 'XP'), xp),
+    h('div', { class: 'rw-line' }, h('span', {}, out.xpBoost ? `XP (XP Boost x${out.xpBoost})` : 'XP'), xp),
     out.levelUp ? h('div', { class: 'levelup' }, 'LEVEL UP! You are now level ' + out.levelUp) : null,
     out.unlocks && out.unlocks.length ? h('div', { class: 'unlocks' }, h('b', {}, 'New to try: '), out.unlocks.map((u) => u.name).join(', ')) : null,
     out.error ? h('p', { class: 'lockline' }, 'Rewards could not be saved: ' + out.error) : null,

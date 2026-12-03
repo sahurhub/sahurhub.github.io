@@ -601,3 +601,52 @@ kbd { font-size: 10px; padding: 6px 8px 5px; border: 3px solid var(--ink); borde
 .hud-speed b { font-size: clamp(22px, 4.2vh, 38px); font-weight: 400; min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
 .hud-speed span { font-size: 10px; }
 @media (max-width: 640px) { .hud-speed { bottom: 26px; } .hud-speed b { font-size: 20px; } }
+
+/* ---------------------------------------------------------------- admin abuse events
+   timers at the top of the screen (menus and races), the big ADMIN ABUSE! banner, the
+   event lines in the chat and the Events cards in the Admin panel */
+.ev-bar { position: fixed; z-index: 58; top: 8px; left: 0; right: 0; margin: 0 auto; width: fit-content; display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 6px; max-width: min(760px, 92vw); pointer-events: none; }
+.ev-bar.hidden { display: none; }
+.ev-pill { display: flex; align-items: center; gap: 7px; padding: 5px 10px 4px 8px; font-family: var(--pixel); font-size: 12px; line-height: 1.2; color: #fff;
+  background: rgba(43, 37, 96, 0.9); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
+.ev-pill i { width: 12px; height: 12px; background: var(--ev); border: 2px solid #fff; animation: ev-blink 1.2s steps(2) infinite; }
+.ev-pill b { color: var(--ev); font-weight: 400; text-shadow: 1px 1px 0 var(--ink); }
+.ev-pill span { color: #fff; min-width: 3.2em; text-align: right; }
+@keyframes ev-blink { 50% { opacity: 0.35; } }
+/* with timers up, the other messages at the top move down a little */
+body.ev-on .toasts { top: 52px; }
+body.ev-on .hud-notices { top: 52px; }
+body.ev-on .hud-item { top: 54px; }
+body.ev-on .hud-toasts { top: 194px; }
+.ev-banner { position: fixed; z-index: 70; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(0.6); opacity: 0; pointer-events: none; text-align: center;
+  width: min(620px, 92vw); padding: 14px 18px 16px; background: rgba(43, 37, 96, 0.94); border: 5px solid var(--ink); box-shadow: 0 0 0 4px var(--ev, #ffd23f), 8px 10px 0 4px var(--ink);
+  transition: opacity 0.35s, transform 0.35s cubic-bezier(.2, 1.6, .4, 1); }
+.ev-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.ev-b-top { font-family: var(--pixel); font-size: clamp(30px, 6.5vh, 58px); line-height: 1.05; color: #ffd23f; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+  text-shadow: 0 5px 0 rgba(0, 0, 0, 0.35); animation: ev-shake 0.5s ease-in-out 3; }
+.ev-b-title { margin-top: 6px; font-family: var(--pixel); font-size: clamp(18px, 3.6vh, 30px); color: var(--ev, #fff); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.ev-b-sub { margin-top: 6px; font-size: 16px; font-weight: 700; color: #fff; }
+.ev-b-who { margin-top: 4px; font-size: 13px; font-weight: 600; color: #d8d4ff; }
+@keyframes ev-shake { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-3deg) scale(1.06); } 75% { transform: rotate(3deg) scale(1.06); } }
+.gchat-line.sys.ev { color: #c2410c; font-style: normal; font-weight: 800; }
+.gchat.race .gchat-line.sys.ev { color: #ffd23f; }
+.ev-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ev-card { padding: 8px 10px; background: #f3f1fa; border: 3px solid var(--ink); border-left: 10px solid var(--ev); }
+.ev-card.on { background: #fff8d6; }
+.ev-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ev-card-head b { font-family: var(--pixel); font-weight: 400; font-size: 15px; }
+.ev-status { font-family: var(--pixel); font-size: 11px; color: #0f8f50; }
+.ev-card p { margin: 4px 0; font-size: 13px; }
+.ev-card .row.wrap { margin: 4px 0 0; gap: 6px; align-items: center; }
+.ev-card select.field { padding: 4px 6px; font-size: 14px; }
+@media (max-width: 640px) {
+  .ev-pill { font-size: 9px; padding: 4px 7px 3px 6px; gap: 5px; }
+  .ev-pill i { width: 9px; height: 9px; }
+  .ev-bar { top: 6px; gap: 4px; max-width: calc(100vw - 12px); }
+  /* phones: the menus move down under the timers (--ev-h is the timers' height) */
+  body.ev-on #ui { top: calc(var(--ev-h, 24px) + 10px); }
+  body.ev-on .hud-notices { top: calc(var(--ev-h, 30px) + 54px); }
+  body.ev-on .hud-item { top: calc(var(--ev-h, 30px) + 14px); }
+  body.ev-on .hud-toasts { top: calc(var(--ev-h, 30px) + 116px); }
+}

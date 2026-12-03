@@ -135,6 +135,13 @@ export class GlobalChat {
 
   add(m, old = false) {
     if (!m) return;
+    // a line from the game itself (m.sys), e.g. "ADMIN ABUSE! Joe started Coin Rush x2..."
+    if (m.sys) {
+      const line = el('div', 'gchat-line sys' + (m.sys === 'event' ? ' ev' : ''), m.text);
+      line.dataset.at = old ? 0 : Date.now();
+      this.push(line);
+      return;
+    }
     const line = el('div', 'gchat-line' + (m.from === this.me.uid ? ' me' : ''));
     line.append(el('b', null, m.name + ': '), el('span', null, m.text));
     line.dataset.at = old ? 0 : Date.now();

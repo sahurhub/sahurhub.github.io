@@ -4,6 +4,7 @@
 import { ITEMS, ITEM_TUNING as TU, rollItem, MYSTERY_EFFECTS } from '../shared/items.js';
 import { pointAt, wrapS, angleDiff } from '../shared/track-math.js';
 import { giveBoost, spinOut } from '../physics/kart-physics.js';
+import { EV, rollFrenzyItem } from '../shared/events.js';
 
 export class ItemSystem {
   constructor(race, rnd = Math.random) {
@@ -38,8 +39,10 @@ export class ItemSystem {
   step(dt) {
     const race = this.race;
     const t = race.time;
+    const mods = race.mods || {}; // admin abuse events: Item Frenzy, Rainbow Rush
     // boxes come back after a while
     for (const b of this.boxes) if (!b.active && t >= b.t) { b.active = true; this.emit('boxBack', null, { box: b.id }); }
+    if (mods.rainbow) this.rainbowRush();
     for (const r of race.racers) {
       const k = r.kart;
       // timers
@@ -60,11 +63,12 @@ export class ItemSystem {
           if (!b.active) continue;
           const dx = b.x - k.x, dz = b.z - k.z, dy = b.y - 1.1 - k.y;
           if (dx * dx + dz * dz < TU.boxRadius * TU.boxRadius && Math.abs(dy) < 2.2) {
-            b.active = false; b.t = t + TU.boxRespawn;
+            // Item Frenzy: the box is back almost at once and gives the best items
+            b.active = false; b.t = t + (mods.frenzy ? EV.frenzyRespawn : TU.boxRespawn);
             this.emit('boxHit', r, { box: b.id });
             if (!r.item && r.roulette <= 0 && !r.finished) {
               r.roulette = TU.roulette;
-              r.rouletteItem = rollItem(r.place, race.racers.length, this.rnd);
+              r.rouletteItem = mods.frenzy ? rollFrenzyItem(this.rnd) : rollItem(r.place, race.racers.length, this.rnd);
               this.emit('roulette', r, { item: r.rouletteItem });
             }
           }
@@ -144,6 +148,23 @@ export class ItemSystem {
     else if (fx === 'tripleBurst') { r.item = 'speed'; r.itemCharges = 3; }
     else {
       for (const o of this.race.racers) if (o !== r && !o.finished) { o.kart.slowT = TU.snowGlobeTime; o.kart.slowMul = TU.snowGlobeMul; o.kart.frozenT = TU.snowGlobeTime; }
+    }
+  }
+
+  // Rainbow Rush (admin abuse event): every EV.rainbowEvery seconds of race time everyone
+  // still racing goes rainbow together (the same as the Mystery Box rainbow)
+  rainbowRush() {
+    const race = this.race;
+    if (race.state !== 'racing' && race.state !== 'finished') return;
+    const slot = Math.floor(race.time / EV.rainbowEvery);
+    if (slot < 1 || slot === this.rainbowSlot) return;
+    this.rainbowSlot = slot;
+    for (const r of race.racers) {
+      if (r.finished) continue;
+      const k = r.kart;
+      k.rainbowT = TU.rainbowTime; k.invulnT = TU.rainbowTime;
+      giveBoost(k, TU.rainbowMul, TU.rainbowTime, 'rainbow');
+      this.emit('mystery', r, { effect: 'rainbow', ev: true });
     }
   }
 

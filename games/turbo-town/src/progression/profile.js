@@ -10,6 +10,8 @@ import { raceRewards, trophyFor, nextCup } from '../shared/rewards.js';
 import { unlockedAt, newUnlocks, paintColors } from '../shared/cosmetics.js';
 import { FLAGS } from '../config.js';
 import { adminApply } from '../shared/admin.js';
+import { EVENTS, TIMED_IDS, boostRewards } from '../shared/events.js';
+import { live } from '../events/live.js';
 
 class BaseProfile {
   get level() { return this.get().level || levelFromXp(this.get().xp).level; }
@@ -48,6 +50,8 @@ export class ServerProfile extends BaseProfile {
     return out;
   }
   async adminKick(uid) { return this.net.request('adminKick', { uid }); }
+  // admin abuse events: start / stop one, or a Gift Drop (the server tells everyone)
+  async adminEvent(op, o = {}) { return this.net.request('adminEvent', { op, ...o }); }
   get() { return this.data; }
   async refresh() { this.data = await this.net.request('profile'); return this.data; }
   async select(kart) { this.data = await this.net.request('select', { kart }); }
@@ -110,6 +114,26 @@ export class DevProfile extends BaseProfile {
     return { uid: 0, name: this.data.name, what, profile: this.data };
   }
   async adminKick() { throw new Error('Only on the real server.'); }
+  // admin abuse events on this PC only (test mode): the same screens and race effects,
+  // but nobody else sees them and there is no Coin Rain (that needs the server)
+  async adminEvent(op, o = {}) {
+    const now = Date.now();
+    if (op === 'gift') {
+      const coins = Math.floor(Number(o.coins) || 0);
+      this.data.coins += coins; this.save();
+      live.gift({ by: 'You', coins, total: this.data.coins, at: now });
+      return { players: 1, coins };
+    }
+    const d = EVENTS[o.id];
+    if (!d || !TIMED_IDS.includes(o.id)) throw new Error('Unknown event.');
+    let list = live.list.filter((e) => e.id !== o.id && e.until > now);
+    if (op === 'start') {
+      const value = d.values ? (d.values.includes(Number(o.value)) ? Number(o.value) : d.values[0]) : null;
+      list.push({ id: o.id, value, at: now, until: now + Math.max(1, Number(o.minutes) || 5) * 60000, by: 'You' });
+    }
+    live.set(list);
+    return { ok: true };
+  }
   async select(kart) { if (kart && this.hasKart(kart)) this.data.kart = kart; this.save(); }
   async buyKart(id) {
     if (!this.canBuyKart(id)) throw new Error('Not enough coins or level too low.');
@@ -119,16 +143,20 @@ export class DevProfile extends BaseProfile {
   async setStyle(style) { Object.assign(this.data, Object.fromEntries(Object.entries(style).filter(([, v]) => v != null))); this.save(); }
   async startRace(cfg) {
     if (cfg.mode === 'gp' && cfg.race === 0) this.data.gpRun = { cup: cfg.cup, race: 0 };
-    this.lapsPaid = 0;
+    this.lapsPaid = 0; this.lapBonus = 0;
     return 'dev-' + Date.now();
   }
   async lapDone(ticket, lap) {
     if (lap !== (this.lapsPaid || 0) + 1 || lap > LAPS) return { coins: 0, total: this.data.coins, lap: this.lapsPaid || 0 };
     this.lapsPaid = lap;
-    this.data.coins += LAP_COINS; this.save();
-    return { coins: LAP_COINS, total: this.data.coins, lap };
+    const coins = LAP_COINS * live.muls().coin; // Coin Rush
+    this.lapBonus = (this.lapBonus || 0) + coins - LAP_COINS;
+    this.data.coins += coins; this.save();
+    return { coins, total: this.data.coins, lap };
   }
   pay(rw, extra = {}) {
+    rw = boostRewards(rw, live.muls(), this.lapBonus || 0); // Coin Rush / XP Boost
+    this.lapBonus = 0;
     const before = this.level;
     this.data.coins += rw.coins - (rw.prepaid || 0); this.data.xp += rw.xp;
     this.data.recent = [...rw.lines.map((l) => l.label + ' +' + l.coins), ...this.data.recent].slice(0, 12);

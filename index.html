@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SahurHub</title>
   <meta name="description" content="SahurHub: all my opsecs in one place.">
-  <meta name="theme-color" content="#161618">
+  <meta name="theme-color" content="#0b0a1d">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="SahurHub">
   <meta property="og:description" content="All my opsecs in one place.">
@@ -20,10 +20,10 @@
     // the wrong look. Both are chosen in Settings (the gear button).
     (function () {
       var theme = null, glass = null;
-      // One-time reset: everyone goes back to the default theme (Dots) once, even if they had
+      // One-time reset: everyone goes to the default theme (Christmas) once, even if they had
       // picked another theme. After that, whatever they pick is kept. To do it again some day,
       // change THEME_RESET to a new value.
-      var THEME_RESET = 'dots-20261122';
+      var THEME_RESET = 'christmas-20261203';
       try {
         if (localStorage.getItem('sahurhub.themeReset') !== THEME_RESET) {
           localStorage.removeItem('sahurhub.theme');
@@ -31,9 +31,9 @@
         }
       } catch (e) {}
       try { theme = localStorage.getItem('sahurhub.theme'); glass = localStorage.getItem('sahurhub.glass'); } catch (e) {}
-      // No theme picked yet (or an old Auto / Light / Dark choice, removed 2026-11-28): Dots is
-      // the default (keep in step with DEFAULT_THEME in app.js).
-      if (theme !== 'christmas' && theme !== 'dots' && theme !== 'saturn' && theme !== 'tokyo') theme = 'dots';
+      // No theme picked yet (or an old Auto / Light / Dark choice, removed 2026-11-28): Christmas
+      // is the default (keep in step with DEFAULT_THEME in app.js).
+      if (theme !== 'christmas' && theme !== 'dots' && theme !== 'saturn' && theme !== 'tokyo') theme = 'christmas';
       var root = document.documentElement;
       // Every theme is a dark theme with its own colours (data-skin).
       root.setAttribute('data-theme', 'dark');
@@ -241,6 +241,6 @@
   <script src="presence.js?v=20261122p"></script>
   <script src="scenes.js?v=20261128t"></script>
   <script src="saturn.js?v=20261128t"></script>
-  <script src="app.js?v=20261128t"></script>
+  <script src="app.js?v=20261203c"></script>
 </body>
 </html>

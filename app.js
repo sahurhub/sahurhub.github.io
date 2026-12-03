@@ -17,7 +17,7 @@
   // Settings (the gear button). The Auto, Light and Dark themes were removed on 2026-11-28 (the user
   // asked); a saved auto/light/dark choice now falls back to DEFAULT_THEME.
   // DEFAULT_THEME is used until the visitor picks one (keep in step with the head script in index.html).
-  var DEFAULT_THEME = 'dots';
+  var DEFAULT_THEME = 'christmas';
   // Christmas, Saturn and Neo Tokyo are text-art scenes drawn by scenes.js / saturn.js.
   var THEMES = [
     { id: 'christmas', label: 'Christmas' },

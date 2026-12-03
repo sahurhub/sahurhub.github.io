@@ -1265,7 +1265,8 @@
         '<div class="miles">' + badges + '</div>' +
       '</section>' +
       '<p class="stats-note">Time counts while SahurHub, or an opsec opened in about:blank or SahurHub mode, is on screen. ' +
-        'Opsecs opened in a normal new tab only count as plays. Stats are saved on this device only.</p>' +
+        'Opsecs opened in a normal new tab only count as plays. Stats are saved on this device. ' +
+        'If you’re signed in to SahurHub Chat, your time from before 3 December 2026 is also sent once for the Leaderboards.</p>' +
       '<button class="btn btn-tinted stats-reset" type="button" data-stats-reset>Reset stats</button>';
   }
 
@@ -1452,7 +1453,8 @@
       '</section>' +
       '<section class="set-group lb-account" id="lb-account"></section>' +
       '<p class="stats-note">Time counts while SahurHub or an opsec is open on your screen and you’re signed in. ' +
-        'Counting started on 3 December 2026. Opsecs opened in a normal new tab don’t count.</p>';
+        'Time from before 3 December 2026 comes from Stats on your device (the one with the most time, if you use a few) and counts for All time. ' +
+        'Opsecs opened in a normal new tab don’t count.</p>';
   }
 
   function lbColor(c) { return LB_COLOR_RE.test(String(c || '')) ? String(c) : '#7b8794'; }
@@ -1612,6 +1614,39 @@
     lb.timer = 0;
   }
 
+  // Time from before the leaderboards started (3 December 2026) was only counted by Stats on
+  // each device. A signed-in device sends those totals once, so the all-time boards start from
+  // everyone's real time. The server checks them against the daily totals and leaves out days
+  // it counted itself; an account keeps its biggest import, so sending from several devices
+  // never adds up. Resolves true if the boards changed.
+  var LB_IMPORTED_KEY = 'sahurhub.lbImported';
+  var lbImporting = null;
+  function lbImportStats() {
+    if (lbImporting) return lbImporting;
+    var auth = lbAuth();
+    if (!auth || !window.SahurHubStats || storage.getRaw(LB_IMPORTED_KEY) === '1') return Promise.resolve(false);
+    var s = window.SahurHubStats.load();
+    var games = {};
+    Object.keys(s.games).forEach(function (id) {
+      var ms = s.games[id] && s.games[id].ms;
+      if (ms > 0 && LB_GAME_RE.test(id)) games[id] = Math.floor(ms);
+    });
+    var days = {};
+    Object.keys(s.days).forEach(function (k) { if (s.days[k] > 0) days[k] = Math.floor(s.days[k]); });
+    // Nothing counted on this device: nothing to send.
+    if (!(s.site > 0) && !Object.keys(games).length) { storage.setRaw(LB_IMPORTED_KEY, '1'); return Promise.resolve(false); }
+    lbImporting = lbPost('/api/leaderboard/import', { token: auth.token, device: auth.device, site: Math.floor(s.site), games: games, days: days })
+      .then(function (d) { storage.setRaw(LB_IMPORTED_KEY, '1'); return !!(d && d.changed); })
+      .catch(function (err) {
+        // A bad request won't get better, so don't send it again. Anything else (offline,
+        // signed out, maintenance) tries again next time.
+        if (err && err.status === 400) storage.setRaw(LB_IMPORTED_KEY, '1');
+        return false;
+      })
+      .then(function (changed) { lbImporting = null; return changed; });
+    return lbImporting;
+  }
+
   function openLeaderboard() {
     lastFocus = document.activeElement;
     state.sheetGame = null;
@@ -1635,6 +1670,16 @@
     syncLbAccount();
     showSheet();
     loadLeaderboard(false);
+    // Past Stats not sent yet (say, signed in to the chat since this page opened): send them,
+    // then show the boards again with them in.
+    lbImportStats().then(function (changed) {
+      if (!changed || !state.leaderboardOpen) return;
+      // Every all-time list changed. Keep the one on screen until the new one comes.
+      var current = lb.cache[lbKey()];
+      lb.cache = {};
+      if (current) lb.cache[lbKey()] = current;
+      loadLeaderboard(true);
+    });
     // Fresh numbers every 30 seconds while it is open (not while the tab is in the background).
     lb.timer = setInterval(function () {
       if (state.leaderboardOpen && document.visibilityState === 'visible') loadLeaderboard(true);
@@ -2761,7 +2806,7 @@
     date: '3 December 2026',
     items: [
       { icon: 'trophy', color: '#ff9f0a', title: 'New: Leaderboards', text: 'Press Leaderboards at the top of SahurHub (where Desktop used to be) to see who has spent the most time on SahurHub, in opsecs, and in total. Switch between all time and this week, or pick one opsec to see its own board.' },
-      { icon: 'clock', color: '#30b0ff', title: 'What counts', text: 'Time counts while SahurHub or an opsec is open on your screen and you’re signed in to SahurHub Chat. Counting started on 3 December 2026. Rather not be listed? Switch off “Show me on the leaderboards” and you won’t appear on any board.' },
+      { icon: 'clock', color: '#30b0ff', title: 'What counts', text: 'Time counts while SahurHub or an opsec is open on your screen and you’re signed in to SahurHub Chat. Your time from before then comes from your Stats, so it counts too. Rather not be listed? Switch off “Show me on the leaderboards” and you won’t appear on any board.' },
       { icon: 'monitor', color: '#8e8e93', title: 'Desktop Mode has been removed', text: 'Desktop Mode is gone to make room for Leaderboards. Everything else works just like before.' }
     ]
   };
@@ -3293,6 +3338,8 @@
     // Chat button can show unread messages.
     if (storage.getRaw(CHAT_SESSION_KEY)) {
       idle(function () { loadChat().catch(function () {}); }, { timeout: 4000 });
+      // Signed in: send this device's past Stats for the Leaderboards (once per device).
+      idle(function () { lbImportStats(); }, { timeout: 8000 });
     }
   }
 

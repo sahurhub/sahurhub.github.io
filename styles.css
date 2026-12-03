@@ -50,7 +50,7 @@
   --kb: 0px;
   --bar-bottom: calc(14px + var(--safe-bottom) + var(--kb));
   --corner-right: max(16px, calc((100vw - 1240px) / 2 + 24px));
-  --desktop-w: 116px;
+  --lb-w: 150px; /* Leaderboards button (where Desktop Mode's button was until 2026-12-03) */
   --chat-w: 92px;
   --browse-w: 108px;
   --stats-w: 96px;
@@ -59,8 +59,13 @@
 
   color-scheme: light;
 }
+/* "Leaderboards" is a long word, so that button goes icon-only a bit sooner than the others,
+   which keeps room for the "Next up" pill on the left. */
+@media (max-width: 860px) {
+  :root { --lb-w: 44px; }
+}
 @media (max-width: 520px) {
-  :root { --desktop-w: 44px; --browse-w: 44px; --chat-w: 44px; --stats-w: 44px; --top-gap: 6px; }
+  :root { --browse-w: 44px; --chat-w: 44px; --stats-w: 44px; --top-gap: 6px; }
 }
 
 :root[data-theme="dark"] {
@@ -859,7 +864,7 @@ html.lg-ready .glass > canvas:first-child { animation: glassIn 0.6s var(--ease-o
 
 .glass-circle { display: grid; place-items: center; }
 
-/* Top-right buttons: Desktop Mode and light/dark. */
+/* Top-right buttons. From the right: Settings, Leaderboards, Browse, Chat, Stats, Player Count. */
 .glass-top { top: calc(var(--safe-top) + 12px); translate: 0 -90px; }
 body.ready .glass-top { translate: 0 0; }
 
@@ -871,31 +876,33 @@ body.ready .glass-top { translate: 0 0; }
 .settings-icon { width: 23px; height: 23px; transition: transform 0.8s var(--spring); }
 @media (hover: hover) { #settings-btn:hover .settings-icon { transform: rotate(60deg); } }
 
-#desktop-btn {
+/* Leaderboards button (left of Settings, added 2026-12-03 where Desktop Mode's button was).
+   Opens the Leaderboards in the sheet. */
+#leaderboard-btn {
   right: calc(var(--corner-right) + 44px + var(--top-gap));
-  width: var(--desktop-w);
+  width: var(--lb-w);
   height: 44px;
   padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 15px;
   font-weight: 650;
   letter-spacing: -0.015em;
   white-space: nowrap;
 }
-#desktop-btn [data-icon] { width: 21px; height: 21px; }
-#desktop-btn.is-loading [data-icon] { animation: pulse 0.9s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.35; transform: scale(0.88); } }
-@media (max-width: 520px) {
-  #desktop-btn { padding: 0; }
-  #desktop-btn .desktop-label { display: none; }
+#leaderboard-btn [data-icon] { width: 21px; height: 21px; }
+@media (max-width: 860px) {
+  #leaderboard-btn { padding: 0; }
+  #leaderboard-btn .lb-btn-label { display: none; }
 }
+/* The loading pulse on the Chat and Browse buttons. */
+@keyframes pulse { 50% { opacity: 0.35; transform: scale(0.88); } }
 
 /* Stats button (left of Chat) */
 #stats-btn {
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + var(--browse-w) + var(--chat-w) + 4 * var(--top-gap));
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + var(--browse-w) + var(--chat-w) + 4 * var(--top-gap));
   width: var(--stats-w);
   height: 44px;
   padding: 0 4px;
@@ -920,7 +927,7 @@ body.ready .glass-top { translate: 0 0; }
   position: fixed;
   z-index: 30;
   top: calc(var(--safe-top) + 62px);
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + var(--browse-w) + var(--chat-w) + 4 * var(--top-gap) + var(--stats-w) / 2);
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + var(--browse-w) + var(--chat-w) + 4 * var(--top-gap) + var(--stats-w) / 2);
   transform: translateX(50%);
   display: flex;
   align-items: center;
@@ -942,12 +949,12 @@ body.ready #streak-chip { translate: 0 0; transition-delay: 0.1s, 0s; }
 .streak-fire { font-size: 13px; line-height: 1; }
 
 /* Coins (only for people signed in to SahurHub Chat), centered under the Chat button
-   (under Desktop on phones, where Chat sits too close to the Streak text). Opens the Shop tab. */
+   (under Leaderboards on phones, where Chat sits too close to the Streak text). Opens the Shop tab. */
 #coin-chip {
   position: fixed;
   z-index: 30;
   top: calc(var(--safe-top) + 62px);
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + var(--browse-w) + 3 * var(--top-gap) + var(--chat-w) / 2);
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + var(--browse-w) + 3 * var(--top-gap) + var(--chat-w) / 2);
   transform: translateX(50%);
   display: flex;
   align-items: center;
@@ -970,7 +977,7 @@ body.ready #coin-chip { translate: 0 0; transition-delay: 0.15s, 0s; }
 .coin-ico { display: block; width: 15px; height: 15px; }
 .coin-ico svg { display: block; width: 100%; height: 100%; }
 @media (max-width: 520px) {
-  #coin-chip { right: calc(var(--corner-right) + 44px + var(--top-gap) + var(--desktop-w) / 2); }
+  #coin-chip { right: calc(var(--corner-right) + 44px + var(--top-gap) + var(--lb-w) / 2); }
 }
 /* Patch notes: pop up once after each update (app.js PATCH) */
 #patch { position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center; padding: max(16px, var(--safe-top)) 16px max(16px, var(--safe-bottom)); }
@@ -1015,7 +1022,7 @@ body.ready #coin-chip { translate: 0 0; transition-delay: 0.15s, 0s; }
 /* "Player Count" pill (left of Stats): an empty glass shape with the text on top,
    like the "next up" pill, so the number can change without redrawing the glass. */
 #players-glass {
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + var(--browse-w) + var(--chat-w) + var(--stats-w) + 5 * var(--top-gap));
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + var(--browse-w) + var(--chat-w) + var(--stats-w) + 5 * var(--top-gap));
   width: var(--players-w);
   height: 44px;
   pointer-events: none;
@@ -1024,7 +1031,7 @@ body.ready #coin-chip { translate: 0 0; transition-delay: 0.15s, 0s; }
   position: fixed;
   z-index: 31;
   top: calc(var(--safe-top) + 12px);
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + var(--browse-w) + var(--chat-w) + var(--stats-w) + 5 * var(--top-gap));
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + var(--browse-w) + var(--chat-w) + var(--stats-w) + 5 * var(--top-gap));
   width: var(--players-w);
   height: 44px;
   border-radius: 22px;
@@ -1069,7 +1076,7 @@ body.ready #players { translate: 0 0; }
   #players-glass { top: -200px; }
   #players {
     top: calc(var(--safe-top) + 62px);
-    right: calc(var(--corner-right) + 44px + var(--desktop-w) + var(--browse-w) + var(--chat-w) + var(--stats-w) + 4 * var(--top-gap) + 18px);
+    right: calc(var(--corner-right) + 44px + var(--lb-w) + var(--browse-w) + var(--chat-w) + var(--stats-w) + 4 * var(--top-gap) + 18px);
     width: auto;
     height: 26px;
     padding: 0 4px;
@@ -1088,9 +1095,9 @@ body.ready #players { translate: 0 0; }
   #content { padding-top: calc(var(--safe-top) + 98px); }
 }
 
-/* Chat button (left of Desktop): a plain button on top of an empty glass shape. */
+/* Chat button (left of Browse): a plain button on top of an empty glass shape. */
 #chat-glass {
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + var(--browse-w) + 3 * var(--top-gap));
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + var(--browse-w) + 3 * var(--top-gap));
   width: var(--chat-w);
   height: 44px;
   pointer-events: none;
@@ -1100,7 +1107,7 @@ body.ready #players { translate: 0 0; }
   position: fixed;
   z-index: 31;
   top: calc(var(--safe-top) + 12px);
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + var(--browse-w) + 3 * var(--top-gap));
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + var(--browse-w) + 3 * var(--top-gap));
   width: var(--chat-w);
   height: 44px;
   border-radius: 22px;
@@ -1144,10 +1151,10 @@ body.ready #chat-btn { translate: 0 0; }
   #chat-btn .chat-label { display: none; }
 }
 
-/* Browse button (between Chat and Desktop, added 2026-11-23): a plain button on an empty
+/* Browse button (between Chat and Leaderboards, added 2026-11-23): a plain button on an empty
    glass shape, like Chat. Opens the Browse menu (browse.js, browse.css). */
 #browse-glass {
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + 2 * var(--top-gap));
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + 2 * var(--top-gap));
   width: var(--browse-w);
   height: 44px;
   pointer-events: none;
@@ -1157,7 +1164,7 @@ body.ready #chat-btn { translate: 0 0; }
   position: fixed;
   z-index: 31;
   top: calc(var(--safe-top) + 12px);
-  right: calc(var(--corner-right) + 44px + var(--desktop-w) + 2 * var(--top-gap));
+  right: calc(var(--corner-right) + 44px + var(--lb-w) + 2 * var(--top-gap));
   width: var(--browse-w);
   height: 44px;
   border-radius: 22px;
@@ -1649,6 +1656,167 @@ html.lg-ready #sheet::after {
   .stat-value { font-size: 18px; }
 }
 
+/* ---------- Leaderboards (shown in the sheet, added 2026-12-03) ----------
+   Only theme colours are used here, so it fits all four themes. */
+
+#sheet.is-leaderboard .sheet-body { padding-bottom: 26px; }
+/* Read out by screen readers but not shown (spoken commas and "Rank" in the rows). */
+.lb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.lb-controls { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.lb-pick { position: relative; }
+.lb-select {
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 0 42px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--label);
+  background: var(--fill);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.lb-select option { color: var(--label); background: var(--bg); }
+/* The arrow on the opsec picker (drawn here so it takes the theme's text colour). */
+.lb-pick::after {
+  content: "";
+  position: absolute;
+  right: 19px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--label-2);
+  border-bottom: 2px solid var(--label-2);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+@media (hover: hover) { .lb-select:hover { background: var(--fill-strong); } }
+.lb-desc { margin: 10px 4px 0; font-size: 13.5px; line-height: 1.4; color: var(--label-2); }
+.lb-heading { outline-offset: 2px; }
+.lb-heading:focus:not(:focus-visible) { outline: none; }
+
+.lb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lb-list:empty { display: none; }
+.lb-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 8px 14px 8px 9px;
+  border-radius: 16px;
+  background: var(--fill);
+}
+.lb-rank {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-2);
+}
+/* First, second and third: gold, silver and bronze. */
+.lb-row.is-top .lb-rank { font-weight: 800; color: #1a1206; }
+.lb-row.is-top1 .lb-rank { background: linear-gradient(135deg, #ffe58a, #f2b200); box-shadow: 0 3px 10px rgba(242, 178, 0, 0.35); }
+.lb-row.is-top2 .lb-rank { background: linear-gradient(135deg, #f4f6fa, #aab1bd); box-shadow: 0 3px 10px rgba(170, 177, 189, 0.3); }
+.lb-row.is-top3 .lb-rank { background: linear-gradient(135deg, #f3b98a, #b8692e); box-shadow: 0 3px 10px rgba(184, 105, 46, 0.32); }
+.lb-row.is-top1 { background: color-mix(in srgb, #f2b200 11%, var(--fill)); }
+.lb-row.is-top2 { background: color-mix(in srgb, #aab1bd 9%, var(--fill)); }
+.lb-row.is-top3 { background: color-mix(in srgb, #b8692e 10%, var(--fill)); }
+/* The signed-in person's own row. */
+.lb-row.is-me { background: color-mix(in srgb, var(--accent) 15%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
+.lb-av {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--av);
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1;
+}
+.lb-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.lb-who { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lb-name { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 15px; font-weight: 650; }
+/* unicode-bidi keeps right-to-left names from flipping the rest of the row. */
+.lb-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate; }
+.lb-handle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate; font-size: 12.5px; color: var(--label-2); }
+.lb-me-tag {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--pill-text);
+  background: var(--pill);
+}
+.lb-time { font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+/* Loading, empty, error and "may be out of date" messages (empty when there's nothing to say). */
+.lb-msg { margin: 0; font-size: 14px; line-height: 1.45; color: var(--label-2); text-align: center; }
+.lb-msg:not(:empty) { padding: 16px 14px; border-radius: 16px; background: var(--fill); }
+.lb-list:not(:empty) + .lb-msg:not(:empty) { margin-top: 8px; padding: 10px 14px; background: none; font-size: 13px; }
+.lb-msg.is-loading { animation: lbPulse 1.4s ease-in-out infinite; }
+@keyframes lbPulse { 50% { opacity: 0.55; } }
+.lb-retry { display: flex; margin: 10px auto 0; }
+
+/* "You" under the list, when you aren't in the top 50 (or are hidden). */
+.lb-you {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.lb-you p { margin: 0; line-height: 1.45; color: var(--label-2); }
+.lb-you-label { font-weight: 800; }
+.lb-you-rank { color: var(--label-2); font-weight: 650; font-variant-numeric: tabular-nums; }
+.lb-you-time { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* "Show me on the leaderboards", or how to get on them. */
+.lb-label { display: block; margin: 0 4px 8px; font-size: 14px; font-weight: 650; }
+.lb-signin-text { margin: 0 4px; font-size: 14px; line-height: 1.45; color: var(--label-2); }
+.lb-signin { width: 100%; margin-top: 12px; }
+.seg-btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.seg-btn[aria-disabled="true"]:active { transform: none; }
+
+@media (max-width: 400px) {
+  .lb-row { grid-template-columns: 26px 32px minmax(0, 1fr) auto; gap: 8px; padding: 7px 11px 7px 7px; }
+  .lb-rank { width: 26px; height: 26px; font-size: 12px; }
+  .lb-av { width: 32px; height: 32px; font-size: 14px; }
+  .lb-name { font-size: 14.5px; }
+  .lb-time { font-size: 13.5px; }
+}
+
 /* ---------- Toast ---------- */
 
 #toast {
@@ -1702,7 +1870,7 @@ html.lg-ready #sheet::after {
   left: var(--nu-left);
   top: calc(var(--safe-top) + 12px);
   height: 44px;
-  max-width: calc(100vw - var(--nu-left) - var(--corner-right) - 44px - var(--desktop-w) - var(--browse-w) - var(--chat-w) - var(--stats-w) - var(--players-w) - 5 * var(--top-gap) - 10px);
+  max-width: calc(100vw - var(--nu-left) - var(--corner-right) - 44px - var(--lb-w) - var(--browse-w) - var(--chat-w) - var(--stats-w) - var(--players-w) - 5 * var(--top-gap) - 10px);
   padding: 0 16px 0 14px;
   border-radius: 22px;
   overflow: hidden;

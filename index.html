@@ -14,8 +14,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="maintenance.js?v=20261203m"></script>
-  <link rel="stylesheet" href="styles.css?v=20261203m">
+  <script src="maintenance.js?v=20261203q"></script>
+  <link rel="stylesheet" href="styles.css?v=20261203q">
   <script>
     // Pick the theme and glass style before the page draws, so it never flashes
     // the wrong look. Both are chosen in Settings (the gear button).
@@ -151,8 +151,10 @@
 
     <canvas id="scrim" aria-hidden="true"></canvas>
 
-    <button class="glass glass-top" id="desktop-btn" type="button" aria-label="Open Desktop Mode" title="Desktop Mode">
-      <span data-icon="desktop"></span><span class="desktop-label">Desktop</span>
+    <!-- Leaderboards button (most time on SahurHub, in opsecs and in total; app.js shows the
+         lists in the sheet and the SahurHub Chat server works them out) -->
+    <button class="glass glass-top" id="leaderboard-btn" type="button" aria-label="Leaderboards" title="Leaderboards">
+      <span data-icon="trophy"></span><span class="lb-btn-label">Leaderboards</span>
     </button>
 
     <!-- Stats button (time on SahurHub and in each opsec; stats.js counts it) -->
@@ -182,7 +184,7 @@
       <span data-icon="chat"></span><span class="chat-label">Chat</span><span class="chat-badge" hidden></span>
     </button>
 
-    <!-- Browse button (between Chat and Desktop): opens the Browse menu (browse.js and browse.css) -->
+    <!-- Browse button (between Chat and Leaderboards): opens the Browse menu (browse.js and browse.css) -->
     <div class="glass glass-top" id="browse-glass" aria-hidden="true"></div>
     <button id="browse-btn" type="button" aria-label="Open Browse" aria-pressed="false" title="Browse">
       <span data-icon="globe"></span><span class="browse-label">Browse</span>
@@ -229,8 +231,6 @@
     </div>
   </div>
 
-  <div id="desktop" hidden aria-label="Desktop Mode"></div>
-
   <!-- Browse menu (filled in by browse.js) -->
   <div id="browse" hidden></div>
 
@@ -242,6 +242,6 @@
   <script src="presence.js?v=20261122p"></script>
   <script src="scenes.js?v=20261128t"></script>
   <script src="saturn.js?v=20261128t"></script>
-  <script src="app.js?v=20261203m"></script>
+  <script src="app.js?v=20261203q"></script>
 </body>
 </html>

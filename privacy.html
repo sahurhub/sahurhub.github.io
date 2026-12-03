@@ -5,11 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy - SahurHub</title>
   <meta name="description" content="What SahurHub stores, why, and how to get it deleted.">
-  <meta name="theme-color" content="#0d0b1f">
+  <meta name="theme-color" content="#0b0a1d">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="legal.css?v=20261203">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261203q">
+  <link rel="stylesheet" href="legal.css?v=20261203t">
+  <script>
+    // Pick the theme before the page draws, the same way as index.html (keep the two in
+    // step), so this page always matches the rest of SahurHub.
+    (function () {
+      var theme = null;
+      // The same one-time reset as index.html: change THEME_RESET there and here together.
+      var THEME_RESET = 'christmas-20261203';
+      try {
+        if (localStorage.getItem('sahurhub.themeReset') !== THEME_RESET) {
+          localStorage.removeItem('sahurhub.theme');
+          localStorage.setItem('sahurhub.themeReset', THEME_RESET);
+        }
+      } catch (e) {}
+      try { theme = localStorage.getItem('sahurhub.theme'); } catch (e) {}
+      // No theme picked yet (or an old one): Christmas is the default, like DEFAULT_THEME in app.js.
+      if (theme !== 'christmas' && theme !== 'dots' && theme !== 'saturn' && theme !== 'tokyo') theme = 'christmas';
+      var root = document.documentElement;
+      root.setAttribute('data-theme', 'dark');
+      root.setAttribute('data-skin', theme);
+      // The browser bar colour for each theme (SKINS in app.js).
+      var bar = { christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c' };
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', bar[theme]);
+    })();
+  </script>
 </head>
 <body>
+<div id="wallpaper" aria-hidden="true"></div>
 <main>
   <nav><a href="./">Back to SahurHub</a><a href="terms.html">Terms of Service</a></nav>
   <h1>Privacy Policy</h1>
@@ -21,6 +50,7 @@
       <li>You can use a lot of SahurHub without an account. Chat, Browse and some online opsecs need one.</li>
       <li>We never ask for your real name, email address, phone number or birthday.</li>
       <li>We don't sell your information, and SahurHub itself has no ads or tracking scripts. Some opsecs made by other people do have ads.</li>
+      <li>While you're signed in, we count how long SahurHub and each opsec are open on your screen and show it on public leaderboards. You can hide yourself from them.</li>
       <li>Chat messages are deleted after about 90 days.</li>
       <li>You can ask for your account to be deleted.</li>
     </ul>
@@ -42,6 +72,7 @@
 
   <h2>The player count</h2>
   <p>While SahurHub is open, your browser sends our server a random code every 30 seconds or so, and which opsec you are playing. That is how we show how many people are online. It is kept in memory only and forgotten a few minutes after you leave.</p>
+  <p>If you're signed in to SahurHub Chat, the same message also carries your sign-in. That is how your coins and your leaderboard times are counted (see Leaderboards below).</p>
 
   <h2>If you make a SahurHub Chat account</h2>
   <p>We store:</p>
@@ -52,6 +83,7 @@
     <li>the kind of device you sign in on (such as "Chrome on Windows") and its random code;</li>
     <li>your messages, direct messages, roles and any reports you send;</li>
     <li>your coins, streak and shop items;</li>
+    <li>how long SahurHub and each opsec were open on your screen each day while you were signed in, and whether you've hidden yourself from the leaderboards;</li>
     <li>any timeouts or bans.</li>
   </ul>
   <p>Please don't share your full name, address, school, phone number or passwords in chat or on your profile.</p>
@@ -63,6 +95,11 @@
     <li>Messages are <strong>not</strong> end-to-end encrypted. Whoever runs the server could technically read what is stored on it.</li>
   </ul>
 
+  <h2>Leaderboards</h2>
+  <p>While you're signed in to SahurHub Chat, our server counts how long SahurHub and each opsec are open on your screen. It only records the total time for each day, not what you do.</p>
+  <p>These times make up the leaderboards on SahurHub: time on SahurHub, time in opsecs, and the total. The leaderboards are public, so anyone can see your username, display name, picture and times on them.</p>
+  <p>You can hide yourself in Leaderboards. Your time is still counted, it just isn't shown, and you can show it again whenever you like.</p>
+
   <h2>Online opsecs</h2>
   <p>Online opsecs that use your chat account save things like your progress, money, unlocks, scores and lap times with your account. Your name and scores can appear on leaderboards, and other players can see your name and anything you type in an opsec's chat.</p>
 
@@ -73,7 +110,7 @@
   <p>Any website's server has to receive your IP address to reply to you. We don't save it with your account. The server's technical logs can include an IP address when something goes wrong, and they record chat sign-ins by username and kind of device. Older log entries are cleared by the server as the logs fill up.</p>
 
   <h2>Why we are allowed to use this</h2>
-  <p>We use account and progress information to give you the service you asked for. We use logs, reports and bans because we have a legitimate interest in keeping SahurHub safe and working.</p>
+  <p>We use account and progress information to give you the service you asked for. We use logs, reports and bans because we have a legitimate interest in keeping SahurHub safe and working. We show leaderboard times because we have a legitimate interest in running leaderboards for fun, and you can hide yourself from them.</p>
 
   <h2>Other services involved</h2>
   <ul>
@@ -89,10 +126,12 @@
     <li><strong>Chat messages:</strong> about 90 days.</li>
     <li><strong>Handled reports:</strong> about 90 days after they were made.</li>
     <li><strong>Accounts and opsec progress:</strong> until you ask us to delete them, or SahurHub closes.</li>
+    <li><strong>Leaderboard times:</strong> a total for each day. Daily totals older than about 5 weeks are combined into one total. They are kept until your account is deleted.</li>
     <li><strong>Backups:</strong> nightly copies of the chat are kept for about a week. A few extra copies made before big updates are kept longer, so deleted information can stay in those until they are removed.</li>
   </ul>
 
   <h2>Your choices and rights</h2>
+  <p>You can hide yourself from the leaderboards at any time in Leaderboards on SahurHub. Your time is still counted, but your name, picture and times are no longer shown to other people.</p>
   <p>You can ask to see the information we hold about you, have it corrected, have it deleted, or object to how we use it. Send a direct message to <strong>@joe</strong> on SahurHub Chat from your account, so we know it's you. We aim to answer within one month. Deleting is done by hand, so it isn't instant.</p>
   <p>If you can't use the chat, you can open an issue on <a href="https://github.com/sahurhub/sahurhub.github.io/issues" rel="noopener">our GitHub page</a>. Issues are public, so don't put private information in one; just ask us to get in touch.</p>
   <p>If you're in the UK and unhappy with our answer, you can complain to the <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">Information Commissioner's Office</a>.</p>
@@ -108,5 +147,18 @@
 
   <footer>SahurHub &middot; <a href="terms.html">Terms of Service</a></footer>
 </main>
+<script src="scenes.js?v=20261128t"></script>
+<script src="saturn.js?v=20261128t"></script>
+<script>
+  // The theme's moving picture behind the page (Christmas, Saturn and Neo Tokyo), like on the
+  // hub, and a still one when the device asks for less motion. Dots has no picture: legal.css
+  // draws its dots.
+  (function () {
+    var S = window.SahurHubScenes;
+    var skin = document.documentElement.getAttribute('data-skin');
+    var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (S && skin && S.has(skin)) S.start(skin, document.getElementById('wallpaper'), { still: still });
+  })();
+</script>
 </body>
 </html>

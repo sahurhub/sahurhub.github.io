@@ -5,11 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terms of Service - SahurHub</title>
   <meta name="description" content="The rules for using SahurHub, its chat, Browse and opsecs.">
-  <meta name="theme-color" content="#0d0b1f">
+  <meta name="theme-color" content="#0b0a1d">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="legal.css?v=20261203">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261203q">
+  <link rel="stylesheet" href="legal.css?v=20261203t">
+  <script>
+    // Pick the theme before the page draws, the same way as index.html (keep the two in
+    // step), so this page always matches the rest of SahurHub.
+    (function () {
+      var theme = null;
+      // The same one-time reset as index.html: change THEME_RESET there and here together.
+      var THEME_RESET = 'christmas-20261203';
+      try {
+        if (localStorage.getItem('sahurhub.themeReset') !== THEME_RESET) {
+          localStorage.removeItem('sahurhub.theme');
+          localStorage.setItem('sahurhub.themeReset', THEME_RESET);
+        }
+      } catch (e) {}
+      try { theme = localStorage.getItem('sahurhub.theme'); } catch (e) {}
+      // No theme picked yet (or an old one): Christmas is the default, like DEFAULT_THEME in app.js.
+      if (theme !== 'christmas' && theme !== 'dots' && theme !== 'saturn' && theme !== 'tokyo') theme = 'christmas';
+      var root = document.documentElement;
+      root.setAttribute('data-theme', 'dark');
+      root.setAttribute('data-skin', theme);
+      // The browser bar colour for each theme (SKINS in app.js).
+      var bar = { christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c' };
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', bar[theme]);
+    })();
+  </script>
 </head>
 <body>
+<div id="wallpaper" aria-hidden="true"></div>
 <main>
   <nav><a href="./">Back to SahurHub</a><a href="privacy.html">Privacy Policy</a></nav>
   <h1>Terms of Service</h1>
@@ -103,5 +132,18 @@
 
   <footer>SahurHub &middot; <a href="privacy.html">Privacy Policy</a></footer>
 </main>
+<script src="scenes.js?v=20261128t"></script>
+<script src="saturn.js?v=20261128t"></script>
+<script>
+  // The theme's moving picture behind the page (Christmas, Saturn and Neo Tokyo), like on the
+  // hub, and a still one when the device asks for less motion. Dots has no picture: legal.css
+  // draws its dots.
+  (function () {
+    var S = window.SahurHubScenes;
+    var skin = document.documentElement.getAttribute('data-skin');
+    var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (S && skin && S.has(skin)) S.start(skin, document.getElementById('wallpaper'), { still: still });
+  })();
+</script>
 </body>
 </html>

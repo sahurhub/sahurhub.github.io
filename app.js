@@ -8,8 +8,6 @@
   'use strict';
 
   var LIQUID_GLASS_URL = 'https://cdn.jsdelivr.net/npm/@ybouane/liquidglass@1.0.3/dist/index.js';
-  // Bump when desktop.js or desktop.css change, so browsers fetch the new copies.
-  var DESKTOP_VERSION = '?v=20261128t';
   var KEYS = {
     theme: 'sahurhub.theme', favorites: 'sahurhub.favorites', recent: 'sahurhub.recent',
     openMode: 'sahurhub.openMode', glass: 'sahurhub.glass', snow: 'sahurhub.snow'
@@ -162,7 +160,8 @@
     gear: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3.2l1.4.2.5 2.1 1.6.7 1.9-1.1 1.9 1.9-1.1 1.9.7 1.6 2.1.5.2 1.4-.2 1.4-2.1.5-.7 1.6 1.1 1.9-1.9 1.9-1.9-1.1-1.6.7-.5 2.1-1.4.2-1.4-.2-.5-2.1-1.6-.7-1.9 1.1-1.9-1.9 1.1-1.9-.7-1.6-2.1-.5L3.2 12l.2-1.4 2.1-.5.7-1.6-1.1-1.9 1.9-1.9 1.9 1.1 1.6-.7.5-2.1ZM12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 1 0 0-6.4Z"/>',
     play: '<path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.3-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6Z" fill="currentColor" stroke="none"/>',
     chevron: '<path d="m9 5.5 6.5 6.5L9 18.5"/>',
-    desktop: '<rect x="2.8" y="4" width="18.4" height="12.6" rx="2.6"/><path d="M8.6 20.2h6.8M12 16.6v3.6M7.6 13.2h8.8"/>',
+    // Leaderboards button: a cup with two handles on a small stand.
+    trophy: '<path d="M7.2 4h9.6v5.2a4.8 4.8 0 0 1-9.6 0Z"/><path d="M7.2 6h-2a1.6 1.6 0 0 0-1.6 1.6c0 2.3 1.8 4 4.2 4M16.8 6h2a1.6 1.6 0 0 1 1.6 1.6c0 2.3-1.8 4-4.2 4"/><path d="M12 14v3M8.4 20.4h7.2M9.7 20.4c.2-2 1-3.4 2.3-3.4s2.1 1.4 2.3 3.4"/>',
     chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z"/><path d="M8.2 9.4h7.6M8.2 12.6h4.6"/>',
     globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4Z"/>',
     controller: '<path d="M7.5 7.5h9a4.6 4.6 0 0 1 4.5 5.6l-.7 3.4a2.4 2.4 0 0 1-4.1 1.1L14.4 15.7H9.6l-1.8 1.9a2.4 2.4 0 0 1-4.1-1.1L3 13.1a4.6 4.6 0 0 1 4.5-5.6Z"/><path d="M8 10.4v3.2M6.4 12h3.2"/>'
@@ -269,12 +268,12 @@
     query: '',
     searchOpen: false,
     sheetGame: null,
-    desktopOpen: false,
     favorites: storage.get(KEYS.favorites, []).filter(function (id) { return BY_ID[id]; }),
     recent: storage.get(KEYS.recent, []).filter(function (r) { return r && BY_ID[r.id]; }),
     openMode: storage.get(KEYS.openMode, 'blank'),
     settingsOpen: false,
     statsOpen: false,
+    leaderboardOpen: false,
     // Simple glass is the default; the head script in index.html reads the same key.
     glass: storage.getRaw(KEYS.glass) === 'liquid' ? 'liquid' : 'simple',
     snowLevel: snowLevelFrom(storage.getRaw(KEYS.snow))
@@ -296,7 +295,7 @@
   var settingsBtn = $('settings-btn');
   var statsBtn = $('stats-btn');
   var streakChip = $('streak-chip');
-  var desktopBtn = $('desktop-btn');
+  var leaderboardBtn = $('leaderboard-btn');
   var nextupGlass = $('nextup-glass');
   var chatGlass = $('chat-glass');
   var browseGlass = $('browse-glass');
@@ -333,10 +332,10 @@
   // ---------------------------------------------------------------------------
 
   var lg = null;
-  var GLASS_ELEMENTS = [desktopBtn, settingsBtn, statsBtn, nextupGlass, chatGlass, browseGlass, playersGlass, tabbar, lensEl, searchbar, searchBtn, sheet];
+  var GLASS_ELEMENTS = [leaderboardBtn, settingsBtn, statsBtn, nextupGlass, chatGlass, browseGlass, playersGlass, tabbar, lensEl, searchbar, searchBtn, sheet];
 
-  // The sheet shows a game's details, Settings or Stats.
-  function sheetIsOpen() { return !!(state.sheetGame || state.settingsOpen || state.statsOpen); }
+  // The sheet shows a game's details, Settings, Stats or Leaderboards.
+  function sheetIsOpen() { return !!(state.sheetGame || state.settingsOpen || state.statsOpen || state.leaderboardOpen); }
 
   function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
 
@@ -355,7 +354,7 @@
       shadowOffsetY: 4
     };
     var extra;
-    if (el === settingsBtn || el === desktopBtn || el === statsBtn) extra = { blurAmount: 0.3, cornerRadius: 22, zRadius: 16, button: true, shadowSpread: 10 };
+    if (el === settingsBtn || el === leaderboardBtn || el === statsBtn) extra = { blurAmount: 0.3, cornerRadius: 22, zRadius: 16, button: true, shadowSpread: 10 };
     else if (el === nextupGlass || el === chatGlass || el === browseGlass || el === playersGlass) extra = { blurAmount: 0.36, cornerRadius: 22, zRadius: 16, shadowSpread: 10 };
     else if (el === searchBtn) extra = { blurAmount: 0.34, cornerRadius: 31, zRadius: 22, button: true };
     else if (el === lensEl) extra = { blurAmount: 0, refraction: 1.15, chromAberration: 0.14, edgeHighlight: 0.3, specular: 0.7, fresnel: dark ? 0.9 : 1.2, cornerRadius: 40, zRadius: 36, brightness: dark ? -0.08 : 0.08, saturation: 0.15, shadowOpacity: dark ? 0.4 : 0.22, shadowSpread: 16, shadowOffsetY: 6 };
@@ -371,7 +370,7 @@
   }
 
   function visibleGlass() {
-    var list = [settingsBtn, desktopBtn, statsBtn, nextupGlass, chatGlass, browseGlass, playersGlass, searchBtn, state.searchOpen ? searchbar : tabbar];
+    var list = [settingsBtn, leaderboardBtn, statsBtn, nextupGlass, chatGlass, browseGlass, playersGlass, searchBtn, state.searchOpen ? searchbar : tabbar];
     if (lens.shown) list.push(lensEl);
     if (sheetIsOpen()) list.push(sheet);
     return list;
@@ -428,7 +427,7 @@
     });
   }
   function recapture(target) {
-    if (!lg || state.desktopOpen) return;
+    if (!lg) return;
     var capture = lg.capture;
     if (capture && typeof capture.captureElement === 'function') {
       Promise.resolve(capture.captureElement(target, true)).catch(function () {});
@@ -514,17 +513,6 @@
     applyGlassConfigs();
     GLASS_ELEMENTS.forEach(function (el) { if (el !== lensEl) watchGlassMotion(el); });
     if (state.glass === 'liquid') startLiquidGlass(true);
-    // Quietly fetch Desktop Mode in the background, so it opens instantly later.
-    idle(function () {
-      var js = document.createElement('link');
-      js.rel = 'modulepreload';
-      js.href = 'desktop.js' + DESKTOP_VERSION;
-      document.head.appendChild(js);
-      var css = document.createElement('link');
-      css.rel = 'prefetch';
-      css.href = 'desktop.css' + DESKTOP_VERSION;
-      document.head.appendChild(css);
-    }, { timeout: 5000 });
   }
 
   // ---------------------------------------------------------------------------
@@ -608,7 +596,7 @@
     if (lg) lg.markChanged(wallpaper);
   }
 
-  // A grid of small round dots (the Dots theme). Desktop Mode draws the same one.
+  // A grid of small round dots (the Dots theme).
   function drawDotGrid(ctx, w, h, d) {
     ctx.fillStyle = d.color;
     ctx.beginPath();
@@ -683,17 +671,13 @@
     }).catch(function () {});
   }
 
-  // Older name, still used by Desktop Mode.
-  function setTheme(next, originEl) { setThemeChoice(next, originEl); }
-
   // Scene themes (Christmas, Saturn, Neo Tokyo): scenes.js draws a moving text-art picture
-  // behind the page (a still one with reduced motion). Like the snow, it stops while
-  // Desktop Mode is open (Desktop Mode shows a still copy as its wallpaper).
+  // behind the page (a still one with reduced motion).
   function updateScene() {
     var S = window.SahurHubScenes;
     if (!S) return;
     var skin = currentSkin();
-    if (skin && S.has(skin) && !state.desktopOpen) S.start(skin, wallpaper, { still: reduceMotion() });
+    if (skin && S.has(skin)) S.start(skin, wallpaper, { still: reduceMotion() });
     else S.stop();
   }
 
@@ -769,7 +753,7 @@
   }
 
   function updateSnow() {
-    var want = isChristmas() && snowMult() > 0 && !reduceMotion() && !state.desktopOpen;
+    var want = isChristmas() && snowMult() > 0 && !reduceMotion();
     if (want) startSnow(); else stopSnow();
   }
 
@@ -916,7 +900,7 @@
     snow.pOn = true;
   }
   function onSnowPointerDown(e) {
-    if (sheetIsOpen() || state.desktopOpen) return;
+    if (sheetIsOpen()) return;
     if (e.target && e.target.closest && e.target.closest('#chat-root, #sheet, .nu-panel')) return;
     snow.px = e.clientX;
     snow.py = e.clientY;
@@ -1051,8 +1035,10 @@
     state.sheetGame = null;
     state.settingsOpen = true;
     state.statsOpen = false;
+    state.leaderboardOpen = false;
     stopStatsRefresh();
-    sheet.classList.remove('is-stats');
+    stopLeaderboardRefresh();
+    sheet.classList.remove('is-stats', 'is-leaderboard');
     sheet.classList.add('is-settings');
     sheet.style.removeProperty('translate');
     sheetBody.innerHTML = settingsHtml();
@@ -1303,7 +1289,9 @@
     state.sheetGame = null;
     state.settingsOpen = false;
     state.statsOpen = true;
-    sheet.classList.remove('is-settings');
+    state.leaderboardOpen = false;
+    stopLeaderboardRefresh();
+    sheet.classList.remove('is-settings', 'is-leaderboard');
     sheet.classList.add('is-stats');
     sheet.style.removeProperty('translate');
     stopStatsRefresh();
@@ -1339,6 +1327,381 @@
     renderStats();
     updateStreakChip();
     showToast('Stats reset');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Leaderboards (added 2026-12-03, where Desktop Mode used to be): who has spent the most
+  // time on SahurHub, in opsecs and in total. The chat server counts the time from the
+  // Player Count pings (presence.js) of people signed in to SahurHub Chat and works out the
+  // lists; this part only shows them, in the same sheet as Stats.
+  // ---------------------------------------------------------------------------
+
+  var LB_KINDS = [
+    { id: 'total', label: 'Total' },
+    { id: 'site', label: 'SahurHub' },
+    { id: 'games', label: 'Opsecs' }
+  ];
+  var LB_PERIODS = [
+    { id: 'all', label: 'All time' },
+    { id: 'week', label: 'This week' }
+  ];
+  var LB_REFRESH_MS = 30000;
+  var LB_GAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/; // the server's rule for opsec ids
+  var LB_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+  var LB_AVATAR_RE = /^\/[a-z0-9_\-\/.]+$/i;
+  // Opsecs people can play (so they can have time), A to Z, for the opsec picker.
+  var LB_GAMES = GAMES.filter(function (g) { return g.url && LB_GAME_RE.test(g.id); })
+    .sort(function (a, b) { return a.title.localeCompare(b.title); });
+  var lb = {
+    kind: 'total',  // total, site or games
+    game: '',       // with games: '' for all opsecs, or one opsec's id
+    period: 'all',
+    cache: {},      // "board|period" -> the server's last answer, so switching back is instant
+    failed: false,  // the board on screen could not load at all
+    stale: false,   // a refresh failed, so the list on screen may be old
+    seq: 0,         // only the newest request may change what is shown
+    timer: 0,
+    shown: '',      // what the list shows now (skips redrawing the same thing every 30 s)
+    signedIn: false,
+    token: '',      // the sign-in that "hidden" belongs to
+    hidden: null,   // the person's own "Show me" choice; null until the server says
+    saving: false
+  };
+
+  // The same chat sign-in that chat.js and presence.js use.
+  function lbAuth() {
+    var token = storage.getRaw('sahurhub.chat.session');
+    var device = storage.getRaw('sahurhub.chat.device');
+    return token && /^[a-f0-9]{64}$/.test(device || '') ? { token: token, device: device } : null;
+  }
+
+  function lbBoard() { return lb.kind === 'games' && lb.game ? 'game:' + lb.game : lb.kind; }
+  function lbKey() { return lbBoard() + '|' + lb.period; }
+  function lbBase() { return window.SahurHubPlayers && window.SahurHubPlayers.base || ''; }
+
+  // "12h 5m", "45m" or "under a minute".
+  function lbTime(ms) {
+    var mins = Math.floor(Math.max(0, ms || 0) / 60000);
+    if (mins < 1) return 'under a minute';
+    var h = Math.floor(mins / 60);
+    var m = mins % 60;
+    return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + 'm';
+  }
+
+  function lbHeading() {
+    var what = lb.kind === 'total' ? 'Total' : lb.kind === 'site' ? 'SahurHub' : (lb.game && BY_ID[lb.game] ? BY_ID[lb.game].title : 'All opsecs');
+    return what + (lb.period === 'week' ? ', this week' : ', all time');
+  }
+
+  function lbDesc() {
+    if (lb.kind === 'total') return 'All time on SahurHub and in opsecs added together.';
+    if (lb.kind === 'site') return 'Time on the SahurHub page itself, not in opsecs.';
+    return lb.game && BY_ID[lb.game] ? 'Time playing ' + BY_ID[lb.game].title + '.' : 'Time in every opsec added together.';
+  }
+
+  // Sent as plain text (like presence.js) so the browser doesn't need an extra permission check.
+  function lbPost(path, body) {
+    var base = lbBase();
+    if (!base) return Promise.reject(new Error('No server address'));
+    return fetch(base + path, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body),
+      credentials: 'omit', cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) {
+          var err = new Error(d && d.error ? d.error : 'Request failed');
+          err.status = r.status;
+          throw err;
+        }
+        return d;
+      });
+    });
+  }
+
+  function lbSegHtml(attr, list, current, label) {
+    return '<div class="seg seg-full" role="group" aria-label="' + escapeHtml(label) + '">' +
+      list.map(function (o) {
+        return '<button class="seg-btn" type="button" ' + attr + '="' + o.id + '" aria-pressed="' + (o.id === current) + '">' + escapeHtml(o.label) + '</button>';
+      }).join('') + '</div>';
+  }
+
+  // The parts that stay put; renderLb() fills in the rest, so focus never jumps on a refresh.
+  function leaderboardHtml() {
+    return '<h2 class="sheet-title" id="sheet-title">Leaderboards</h2>' +
+      '<p class="stats-since">Who has spent the most time on SahurHub.</p>' +
+      '<div class="lb-controls">' +
+        lbSegHtml('data-lb-kind', LB_KINDS, lb.kind, 'Leaderboard') +
+        '<div class="lb-pick" id="lb-pick"' + (lb.kind === 'games' ? '' : ' hidden') + '>' +
+          '<select class="lb-select" id="lb-game" aria-label="Opsec">' +
+            '<option value="">All opsecs</option>' +
+            LB_GAMES.map(function (g) {
+              return '<option value="' + escapeHtml(g.id) + '"' + (g.id === lb.game ? ' selected' : '') + '>' + escapeHtml(g.title) + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+        lbSegHtml('data-lb-period', LB_PERIODS, lb.period, 'Time period') +
+      '</div>' +
+      '<p class="lb-desc" id="lb-desc"></p>' +
+      '<section class="set-group">' +
+        '<h3 class="set-title lb-heading" id="lb-heading" tabindex="-1"></h3>' +
+        '<ol class="lb-list" id="lb-list" role="list" aria-labelledby="lb-heading"></ol>' +
+        // Always on the page (even when empty) so screen readers hear loading and errors.
+        '<p class="lb-msg" id="lb-msg" role="status"></p>' +
+        '<button class="btn btn-tinted lb-retry" id="lb-retry" type="button" data-lb-retry hidden>Try again</button>' +
+        '<div class="lb-you" id="lb-you" hidden></div>' +
+      '</section>' +
+      '<section class="set-group lb-account" id="lb-account"></section>' +
+      '<p class="stats-note">Time counts while SahurHub or an opsec is open on your screen and you’re signed in. ' +
+        'Counting started on 3 December 2026. Opsecs opened in a normal new tab don’t count.</p>';
+  }
+
+  function lbColor(c) { return LB_COLOR_RE.test(String(c || '')) ? String(c) : '#7b8794'; }
+
+  // Dark letters on light colours, so the first letter on an avatar can always be read.
+  function lbInk(hex) {
+    var h = hex.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var r = parseInt(h.slice(0, 2), 16);
+    var g = parseInt(h.slice(2, 4), 16);
+    var b = parseInt(h.slice(4, 6), 16);
+    return 0.299 * r + 0.587 * g + 0.114 * b > 170 ? '#16161c' : '#ffffff';
+  }
+
+  // Names are typed by people, so everything from them goes through escapeHtml.
+  function lbRowHtml(r, i, mine) {
+    var name = String(r.display || r.name || 'Someone');
+    var color = lbColor(r.color);
+    var first = Array.from(name.trim() || '?')[0].toUpperCase();
+    var pic = typeof r.avatar === 'string' && LB_AVATAR_RE.test(r.avatar) && r.avatar.indexOf('..') === -1
+      ? '<img src="' + escapeHtml(lbBase() + r.avatar) + '" alt="" loading="lazy" decoding="async" crossorigin="anonymous" draggable="false">'
+      : '';
+    var rank = typeof r.rank === 'number' && r.rank > 0 ? Math.floor(r.rank) : i + 1;
+    var handle = r.name && r.display && String(r.display) !== String(r.name)
+      ? '<span class="lb-handle"><span class="lb-sr">, </span>@' + escapeHtml(r.name) + '</span>' : '';
+    return '<li class="lb-row' + (rank <= 3 ? ' is-top is-top' + rank : '') + (mine ? ' is-me' : '') + '">' +
+      '<span class="lb-rank"><span class="lb-sr">Rank </span>' + rank + '<span class="lb-sr">, </span></span>' +
+      '<span class="lb-av" style="--av:' + color + ';color:' + lbInk(color) + '" aria-hidden="true"><span>' + escapeHtml(first) + '</span>' + pic + '</span>' +
+      '<span class="lb-who"><span class="lb-name"><span class="lb-name-text">' + escapeHtml(name) + '</span>' +
+        (mine ? '<span class="lb-me-tag"><span class="lb-sr">, </span>You</span>' : '') + '</span>' + handle + '</span>' +
+      '<span class="lb-time"><span class="lb-sr">, </span>' + escapeHtml(lbTime(r.ms)) + '</span>' +
+    '</li>';
+  }
+
+  // The list, the message under it and the "You" line, for the board that is picked.
+  function renderLb() {
+    if (!state.leaderboardOpen) return;
+    var list = $('lb-list');
+    if (!list) return;
+    sheetBody.querySelectorAll('[data-lb-kind]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lb-kind') === lb.kind)); });
+    sheetBody.querySelectorAll('[data-lb-period]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lb-period') === lb.period)); });
+    $('lb-pick').hidden = lb.kind !== 'games';
+    $('lb-heading').textContent = lbHeading();
+    $('lb-desc').textContent = lbDesc();
+
+    var d = lb.cache[lbKey()] || null;
+    var msg = $('lb-msg');
+    var retry = $('lb-retry');
+    var you = $('lb-you');
+    var me = d && d.me && typeof d.me === 'object' ? d.me : null;
+    var rows = d && Array.isArray(d.rows) ? d.rows : [];
+    var meRank = me && !me.hidden && typeof me.rank === 'number' ? me.rank : null;
+
+    var shownAs = d ? 'list' : lb.failed ? 'error' : 'loading';
+    var sig = shownAs + '|' + lbKey() + '|' + (d ? JSON.stringify([rows, me]) : '');
+    if (sig !== lb.shown) {
+      var retryHadFocus = document.activeElement === retry;
+      lb.shown = sig;
+      var inList = false;
+      list.innerHTML = rows.map(function (r, i) {
+        var mine = meRank !== null && (typeof r.rank === 'number' ? r.rank : i + 1) === meRank;
+        if (mine) inList = true;
+        return lbRowHtml(r, i, mine);
+      }).join('');
+      // A picture that fails to load leaves the coloured circle with the first letter.
+      list.querySelectorAll('img').forEach(function (img) { img.addEventListener('error', function () { img.remove(); }); });
+
+      you.hidden = true;
+      you.innerHTML = '';
+      if (me) {
+        var line = '';
+        if (me.hidden) line = '<p>You’re hidden from the leaderboards. Your time still counts' + (me.ms > 0 ? ' (' + escapeHtml(lbTime(me.ms)) + ' here)' : '') + '.</p>';
+        else if (meRank === null) line = '<p>You’re not on this board yet.</p>';
+        else if (!inList) {
+          line = '<span class="lb-you-label">You<span class="lb-sr">, </span></span>' +
+            '<span class="lb-you-rank">Rank ' + meRank + '<span class="lb-sr">, </span></span>' +
+            '<span class="lb-you-time">' + escapeHtml(lbTime(me.ms)) + '</span>';
+        }
+        if (line) { you.innerHTML = line; you.hidden = false; }
+      }
+      retry.hidden = shownAs !== 'error';
+      // Try again hides itself once pressed; move focus to the board's heading so it isn't lost.
+      if (retryHadFocus && retry.hidden) $('lb-heading').focus({ preventScroll: true });
+    }
+
+    var text = '';
+    if (shownAs === 'loading') text = 'Loading the leaderboard...';
+    else if (shownAs === 'error') text = 'Leaderboards can’t load right now. Check your connection and try again.';
+    else if (!rows.length) text = 'No one is on this board yet.';
+    else if (lb.stale) text = 'Can’t refresh right now, so this list may be out of date.';
+    if (msg.textContent !== text) msg.textContent = text;
+    msg.classList.toggle('is-loading', shownAs === 'loading');
+  }
+
+  // The "Show me on the leaderboards" switch, or how to get on them.
+  function syncLbAccount() {
+    var box = $('lb-account');
+    if (!box || !state.leaderboardOpen) return;
+    var mode = lb.signedIn ? 'in' : 'out';
+    if (box.getAttribute('data-mode') !== mode) {
+      box.setAttribute('data-mode', mode);
+      box.innerHTML = lb.signedIn
+        ? '<span class="lb-label" id="lb-show-label">Show me on the leaderboards</span>' +
+          '<div class="seg seg-full" role="group" aria-labelledby="lb-show-label">' +
+            '<button class="seg-btn" type="button" data-lb-show="on">On</button>' +
+            '<button class="seg-btn" type="button" data-lb-show="off">Off</button>' +
+          '</div>' +
+          '<p class="set-note" id="lb-show-note"></p>'
+        : '<p class="lb-signin-text">Sign in to SahurHub Chat to get on the leaderboards.</p>' +
+          '<button class="btn btn-primary lb-signin" type="button" data-lb-chat>Open chat</button>';
+    }
+    if (!lb.signedIn) return;
+    var known = lb.hidden !== null;
+    // aria-disabled rather than disabled, so a focused button keeps its focus while saving.
+    box.querySelectorAll('[data-lb-show]').forEach(function (b) {
+      var off = b.getAttribute('data-lb-show') === 'off';
+      b.setAttribute('aria-pressed', String(known && off === lb.hidden));
+      b.setAttribute('aria-disabled', String(!known || lb.saving));
+    });
+    $('lb-show-note').textContent = !known ? 'Checking your account...'
+      : lb.hidden ? 'You’re hidden. Your time still counts, so it’s all there if you switch this back on.'
+      : 'Everyone can see your name, picture and time here.';
+  }
+
+  // quiet: a timed refresh, which keeps the list on screen while it asks.
+  function loadLeaderboard(quiet) {
+    if (!state.leaderboardOpen) return;
+    var key = lbKey();
+    var seq = ++lb.seq;
+    if (!quiet) { lb.failed = false; lb.stale = false; renderLb(); }
+    var auth = lbAuth();
+    var body = { board: lbBoard(), period: lb.period };
+    if (auth) { body.token = auth.token; body.device = auth.device; }
+    lbPost('/api/leaderboard', body).then(function (d) {
+      if (!d || !Array.isArray(d.rows)) throw new Error('Unexpected answer');
+      var old = lb.cache[key];
+      if (!old || (d.updated || 0) >= (old.updated || 0)) lb.cache[key] = d;
+      if (seq !== lb.seq || !state.leaderboardOpen) return;
+      lb.failed = false;
+      lb.stale = false;
+      // "me" only comes back for a real sign-in; without it the saved sign-in has run out.
+      // Each answer also notices signing in or out of the chat while this is open.
+      lb.signedIn = !!(auth && d.me);
+      lb.token = auth ? auth.token : '';
+      lb.hidden = d.me ? !!d.me.hidden : null;
+      renderLb();
+      syncLbAccount();
+    }).catch(function () {
+      if (seq !== lb.seq || !state.leaderboardOpen) return;
+      if (lb.cache[key]) lb.stale = true; else lb.failed = true;
+      renderLb();
+    });
+  }
+
+  function stopLeaderboardRefresh() {
+    clearInterval(lb.timer);
+    lb.timer = 0;
+  }
+
+  function openLeaderboard() {
+    lastFocus = document.activeElement;
+    state.sheetGame = null;
+    state.settingsOpen = false;
+    state.statsOpen = false;
+    state.leaderboardOpen = true;
+    stopStatsRefresh();
+    stopLeaderboardRefresh();
+    sheet.classList.remove('is-settings', 'is-stats');
+    sheet.classList.add('is-leaderboard');
+    sheet.style.removeProperty('translate');
+    var auth = lbAuth();
+    // Keep the last known "Show me" choice only if it is still the same sign-in.
+    if (!auth || auth.token !== lb.token) lb.hidden = null;
+    lb.token = auth ? auth.token : '';
+    lb.signedIn = !!auth;
+    lb.saving = false;
+    lb.shown = '';
+    sheetBody.innerHTML = leaderboardHtml();
+    renderLb();
+    syncLbAccount();
+    showSheet();
+    loadLeaderboard(false);
+    // Fresh numbers every 30 seconds while it is open (not while the tab is in the background).
+    lb.timer = setInterval(function () {
+      if (state.leaderboardOpen && document.visibilityState === 'visible') loadLeaderboard(true);
+    }, LB_REFRESH_MS);
+  }
+
+  function setLbKind(kind) {
+    if (kind === lb.kind || !LB_KINDS.some(function (k) { return k.id === kind; })) return;
+    lb.kind = kind;
+    loadLeaderboard(false);
+  }
+
+  function setLbGame(id) {
+    id = id && LB_GAME_RE.test(id) && BY_ID[id] ? id : '';
+    if (id === lb.game) return;
+    lb.game = id;
+    loadLeaderboard(false);
+  }
+
+  function setLbPeriod(period) {
+    if (period === lb.period || !LB_PERIODS.some(function (p) { return p.id === period; })) return;
+    lb.period = period;
+    loadLeaderboard(false);
+  }
+
+  function setLbHidden(hidden) {
+    if (lb.saving || lb.hidden === null || hidden === lb.hidden) return;
+    var auth = lbAuth();
+    if (!auth) { lb.signedIn = false; syncLbAccount(); return; }
+    lb.saving = true;
+    syncLbAccount();
+    lbPost('/api/leaderboard/visibility', { token: auth.token, device: auth.device, hidden: hidden }).then(function (d) {
+      lb.saving = false;
+      lb.hidden = !!(d && d.hidden);
+      // Every list changes when someone hides or shows. Keep the one on screen until the new one comes.
+      var current = lb.cache[lbKey()];
+      lb.cache = {};
+      if (current) lb.cache[lbKey()] = current;
+      showToast(lb.hidden ? 'You’re hidden from the leaderboards' : 'You’re on the leaderboards');
+      if (!state.leaderboardOpen) return;
+      syncLbAccount();
+      loadLeaderboard(true);
+      // The server may keep a list for up to 15 seconds, so ask once more after that.
+      setTimeout(function () { if (state.leaderboardOpen) loadLeaderboard(true); }, 16000);
+    }).catch(function (err) {
+      lb.saving = false;
+      if (err && err.status === 403) {
+        lb.signedIn = false;
+        showToast('Sign in to SahurHub Chat again to change this.');
+      } else {
+        showToast('That didn’t save. Check your connection and try again.');
+      }
+      syncLbAccount();
+    });
+  }
+
+  // "Open chat" under the leaderboards, for people who aren't signed in yet.
+  function lbOpenChat() {
+    closeSheet();
+    chatBtn.classList.add('is-loading');
+    loadChat().then(function (m) {
+      chatBtn.classList.remove('is-loading');
+      m.open(chatBtn);
+    }).catch(function () {
+      chatBtn.classList.remove('is-loading');
+      showToast('The chat could not load. Check your connection.');
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -1846,7 +2209,7 @@
   }
 
   function lensDown(e) {
-    if (e.button !== 0 || state.searchOpen || state.desktopOpen || reduceMotion()) return;
+    if (e.button !== 0 || state.searchOpen || reduceMotion()) return;
     lens.geo = lensGeometry();
     sizeLens(lens.geo);
     lens.active = true;
@@ -2165,8 +2528,10 @@
     state.sheetGame = g;
     state.settingsOpen = false;
     state.statsOpen = false;
+    state.leaderboardOpen = false;
     stopStatsRefresh();
-    sheet.classList.remove('is-settings', 'is-stats');
+    stopLeaderboardRefresh();
+    sheet.classList.remove('is-settings', 'is-stats', 'is-leaderboard');
     // Set colors as variables only; the glass library keeps its own inline styles here.
     sheet.style.setProperty('--c1', g.c1);
     sheet.style.setProperty('--c2', g.c2);
@@ -2189,7 +2554,7 @@
     showSheet();
   }
 
-  // Slides the sheet in (shared by game details and Settings).
+  // Slides the sheet in (shared by game details, Settings, Stats and Leaderboards).
   function showSheet() {
     sheetBody.scrollTop = 0;
     sheet.inert = false;
@@ -2212,7 +2577,9 @@
     state.sheetGame = null;
     state.settingsOpen = false;
     state.statsOpen = false;
+    state.leaderboardOpen = false;
     stopStatsRefresh();
+    stopLeaderboardRefresh();
     if (window.SahurHubScenes) window.SahurHubScenes.stopPreviews(); // the Settings theme previews
     sheet.classList.remove('open');
     scrim.classList.remove('open');
@@ -2269,7 +2636,7 @@
   function trapFocus(e) {
     if (!sheetIsOpen() || e.key !== 'Tab') return;
     var focusables = Array.prototype.filter.call(
-      sheet.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])'),
+      sheet.querySelectorAll('button, [href], input, select, [tabindex]:not([tabindex="-1"])'),
       function (el) { return !el.disabled && el.offsetParent !== null; }
     );
     if (!focusables.length) return;
@@ -2291,63 +2658,6 @@
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
-  }
-
-  // ---------------------------------------------------------------------------
-  // Desktop Mode (its code loads only when someone opens it)
-  // ---------------------------------------------------------------------------
-
-  var desktopModule = null;
-  var desktopLoading = false;
-
-  function loadDesktopCss() {
-    return new Promise(function (resolve) {
-      if (document.getElementById('desktop-css')) { resolve(); return; }
-      var link = document.createElement('link');
-      link.id = 'desktop-css';
-      link.rel = 'stylesheet';
-      link.href = 'desktop.css' + DESKTOP_VERSION;
-      link.onload = resolve;
-      link.onerror = resolve;
-      document.head.appendChild(link);
-    });
-  }
-
-  async function openDesktop() {
-    if (state.desktopOpen || desktopLoading) return;
-    desktopLoading = true;
-    desktopBtn.classList.add('is-loading');
-    try {
-      await loadDesktopCss();
-      desktopModule = desktopModule || await import('./desktop.js' + DESKTOP_VERSION);
-    } catch (err) {
-      console.warn('SahurHub: Desktop Mode could not load.', err);
-      showToast('Desktop Mode could not load. Check your connection.');
-      desktopLoading = false;
-      desktopBtn.classList.remove('is-loading');
-      return;
-    }
-    desktopLoading = false;
-    desktopBtn.classList.remove('is-loading');
-    if (sheetIsOpen()) closeSheet(true);
-    if (state.searchOpen) closeSearch();
-    if (window.SahurHubCountdown) window.SahurHubCountdown.closePanel();
-    if (chatModule) chatModule.close();
-    if (browseModule && browseModule.isOpen()) browseModule.close();
-    state.desktopOpen = true;
-    updateSnow(); // no snow or moving scene behind Desktop Mode (saves battery)
-    updateScene();
-    app.inert = true;
-    desktopModule.open({
-      onExit: function () {
-        state.desktopOpen = false;
-        updateScene();
-        updateSnow();
-        app.inert = false;
-        refreshGlass();
-        desktopBtn.focus({ preventScroll: true });
-      }
-    });
   }
 
   // ---------------------------------------------------------------------------
@@ -2447,16 +2757,18 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-11-24',
-    date: '24 November 2026',
+    id: '2026-12-03-leaderboards',
+    date: '3 December 2026',
     items: [
-      { icon: 'globe', color: '#0a84ff', title: 'New: Browse', text: 'A web browser inside SahurHub. Press Browse at the top (between Chat and Desktop). Tabs, Quick open shortcuts (GeForce NOW, YouTube, TikTok, or add your own), zoom, mute, fullscreen, a sidebar you can drag wider or narrower, sharing pages to the chat, and ads and trackers are blocked. Your tabs are saved for next time. You need a SahurHub Chat account to use it.' },
-      { icon: 'sliders', color: '#5e5ce6', title: 'Make Browse yours', text: 'In Browse settings (the gear) pick your search engine, a start page wallpaper, a compact sidebar, and dark mode for bright websites.' },
-      { icon: 'bag', color: '#a368e8', title: 'Browse themes in the Shop', text: 'Spend coins on sidebar themes for Browse, from Midnight to an animated Gold Rush. Find them in the Shop’s new Browse tab.' },
-      { icon: 'washer', color: '#30b0ff', title: 'New opsec: Pressure Washer Simulator', text: 'Blast dirt, moss and graffiti off driveways, vans, a chip shop, a boat and more. Earn money, buy upgrades and watch the before and after.' }
+      { icon: 'trophy', color: '#ff9f0a', title: 'New: Leaderboards', text: 'Press Leaderboards at the top of SahurHub (where Desktop used to be) to see who has spent the most time on SahurHub, in opsecs, and in total. Switch between all time and this week, or pick one opsec to see its own board.' },
+      { icon: 'clock', color: '#30b0ff', title: 'What counts', text: 'Time counts while SahurHub or an opsec is open on your screen and you’re signed in to SahurHub Chat. Counting started on 3 December 2026. Rather not be listed? Switch off “Show me on the leaderboards” and you won’t appear on any board.' },
+      { icon: 'monitor', color: '#8e8e93', title: 'Desktop Mode has been removed', text: 'Desktop Mode is gone to make room for Leaderboards. Everything else works just like before.' }
     ]
   };
   var PATCH_ICONS = {
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 4h9.6v5.2a4.8 4.8 0 0 1-9.6 0Z"/><path d="M7.2 6h-2a1.6 1.6 0 0 0-1.6 1.6c0 2.3 1.8 4 4.2 4M16.8 6h2a1.6 1.6 0 0 1 1.6 1.6c0 2.3-1.8 4-4.2 4"/><path d="M12 14v3M8.4 20.4h7.2M9.7 20.4c.2-2 1-3.4 2.3-3.4s2.1 1.4 2.3 3.4"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></svg>',
+    monitor: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4" width="18.4" height="12.6" rx="2.6"/><path d="M8.6 20.2h6.8M12 16.6v3.6"/></svg>',
     globe: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4Z"/></svg>',
     sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
     washer: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h7l2 2v3H6a2 2 0 0 1-2-2Z"/><path d="M8 14v4M13 11.5h3"/><path d="M18 9.5l2.5-1.5M18 11.5h3M18 13.5l2.5 1.5"/></svg>',
@@ -2472,7 +2784,7 @@
   function schedulePatchNotes() {
     if (storage.getRaw(PATCH_KEY) === PATCH.id) return;
     setTimeout(function () {
-      if (state.desktopOpen || sheetIsOpen()) return; // try again on the next visit
+      if (sheetIsOpen()) return; // try again on the next visit
       showPatchNotes();
     }, 1100);
   }
@@ -2600,7 +2912,9 @@
     });
   }
 
-  // What Desktop Mode (desktop.js) is allowed to use from here.
+  // Helpers other SahurHub code may use from here (the chat uses toast). The members only
+  // Desktop Mode used (its wallpaper, the dot grid, the countdown and the old setTheme name)
+  // were taken out with it on 2026-12-03.
   window.SahurHub = {
     games: GAMES,
     byId: BY_ID,
@@ -2622,14 +2936,6 @@
     isDark: isDark,
     isChristmas: isChristmas,
     skin: currentSkin,
-    drawDotGrid: drawDotGrid,
-    dotGrid: WALLPAPERS.dots.dots,
-    setTheme: setTheme,
-    // Desktop Mode wallpaper for the scene themes; false if the current theme has no scene.
-    drawSceneStill: function (ctx, w, h) {
-      var skin = currentSkin();
-      return !!(window.SahurHubScenes && skin && window.SahurHubScenes.has(skin) && window.SahurHubScenes.drawStill(skin, ctx, w, h));
-    },
     themes: THEMES,
     getTheme: themeChoice,
     setThemeChoice: setThemeChoice,
@@ -2639,7 +2945,6 @@
     toast: showToast,
     reduceMotion: reduceMotion,
     glassUrl: LIQUID_GLASS_URL,
-    countdown: window.SahurHubCountdown || null,
     chat: {
       load: loadChat,
       info: function () { return chatInfo; }
@@ -2681,6 +2986,16 @@
     if (snowOpt) { setSnowLevel(snowOpt.getAttribute('data-snow-level')); return; }
 
     if (target.closest('[data-stats-reset]')) { onStatsReset(); return; }
+
+    // Leaderboards (in the sheet)
+    var lbKind = target.closest('[data-lb-kind]');
+    if (lbKind) { setLbKind(lbKind.getAttribute('data-lb-kind')); return; }
+    var lbPeriod = target.closest('[data-lb-period]');
+    if (lbPeriod) { setLbPeriod(lbPeriod.getAttribute('data-lb-period')); return; }
+    var lbShow = target.closest('[data-lb-show]');
+    if (lbShow) { setLbHidden(lbShow.getAttribute('data-lb-show') === 'off'); return; }
+    if (target.closest('[data-lb-retry]')) { loadLeaderboard(false); return; }
+    if (target.closest('[data-lb-chat]')) { lbOpenChat(); return; }
 
     var play = target.closest('[data-play]');
     if (play) { playGame(BY_ID[play.getAttribute('data-play')]); return; }
@@ -2765,6 +3080,10 @@
   function setupEvents() {
     content.addEventListener('click', onClick);
     sheet.addEventListener('click', onClick);
+    // The opsec picker on the Leaderboards
+    sheet.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'lb-game') setLbGame(e.target.value);
+    });
     app.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
 
@@ -2796,19 +3115,24 @@
       if (state.searchOpen) closeSearch();
       selectTab('shop');
     });
-    // Coming back to the tab (maybe on a new day) updates the streak.
+    // Coming back to the tab (maybe on a new day) updates the streak, and the leaderboard if it is open.
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && window.SahurHubStats) {
+      if (document.visibilityState !== 'visible') return;
+      if (window.SahurHubStats) {
         window.SahurHubStats.markVisit();
         updateStreakChip();
       }
+      if (state.leaderboardOpen) loadLeaderboard(true);
     });
 
     settingsBtn.addEventListener('click', function () {
       bounce(settingsBtn.querySelector('[data-icon]'));
       openSettings();
     });
-    desktopBtn.addEventListener('click', openDesktop);
+    leaderboardBtn.addEventListener('click', function () {
+      bounce(leaderboardBtn.querySelector('[data-icon]'));
+      openLeaderboard();
+    });
 
     chatBtn.addEventListener('click', openChat);
     chatBtn.addEventListener('pointerdown', function () {
@@ -2876,7 +3200,6 @@
     setupSheetDrag();
 
     document.addEventListener('keydown', function (e) {
-      if (state.desktopOpen) return; // Desktop Mode has its own shortcuts
       if (e.target && e.target.closest && e.target.closest('#chat-root')) return; // typing in the chat
       if (e.key === 'Escape') {
         if (sheetIsOpen()) { closeSheet(); return; }

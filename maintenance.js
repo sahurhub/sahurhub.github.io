@@ -11,6 +11,9 @@
 
   If the chat server can't be reached, SahurHub stays as it last was on this device: open for
   anyone who hasn't seen maintenance mode, closed for anyone who has.
+
+  The screen uses SahurHub's font and the visitor's theme. It brings its own copy of both,
+  because play.html and the about:blank tabs don't load styles.css.
 */
 (function () {
   'use strict';
@@ -23,6 +26,8 @@
   function guard(base, kind) {
     var KEY = 'sahurhub.maintenance'; // '1' = this device was shut out when it last checked
     var EVERY = 20000;
+    // The site font (the same as var(--font) in styles.css).
+    var FONT = 'font-family:var(--font,"InterVariable",-apple-system,"Segoe UI",system-ui,sans-serif);';
     var state = { on: false, owner: false, known: false };
     var screen = null, label = null, timer = 0;
     var root = document.documentElement;
@@ -47,26 +52,42 @@
       if (parent) parent.appendChild(n);
       return n;
     }
+    // The visitor's theme: the hub's own choice (data-skin) once it's set, otherwise the saved
+    // one with the same rule as index.html (nothing saved, or an unknown name, is Christmas).
+    // The colours are copied from each theme in styles.css: page, text, grey text, and the
+    // pill colour and its text for the button.
+    function look() {
+      var themes = {
+        christmas: { bg: '#0d0b1f', text: '#ffffff', muted: 'rgba(232,230,248,.66)', accent: '#e5303d', onAccent: '#ffffff' },
+        dots: { bg: '#161618', text: '#f5f5f7', muted: 'rgba(235,235,240,.6)', accent: '#f5f5f7', onAccent: '#111113', dots: true },
+        saturn: { bg: '#06070e', text: '#f4f1ea', muted: 'rgba(236,230,215,.62)', accent: '#e8c27a', onAccent: '#1a1206' },
+        tokyo: { bg: '#0b0a1f', text: '#f3f0ff', muted: 'rgba(230,225,255,.64)', accent: '#ff5fb0', onAccent: '#1a0612' }
+      };
+      var skin = root.getAttribute('data-skin') || read('sahurhub.theme');
+      return Object.prototype.hasOwnProperty.call(themes, skin) ? themes[skin] : themes.christmas;
+    }
 
     function showScreen() {
       if (screen) return;
-      var font = 'font-family:"Inter Variable",-apple-system,"Segoe UI",system-ui,sans-serif;';
+      var c = look();
+      // The Dots theme's background: a soft grid of grey dots, like the hub's wallpaper.
+      var dots = c.dots ? 'background-image:radial-gradient(circle,rgba(255,255,255,.15) .85px,rgba(255,255,255,0) 1.85px);background-size:24px 24px;' : '';
       // Sits beside <body>, which is hidden, so nothing on the page can be seen or used.
-      screen = el('div', '', 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:auto;padding:24px;box-sizing:border-box;background:#0d0b1f;color:#f2f1fa;text-align:center;' + font);
+      screen = el('div', '', 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:auto;padding:24px;box-sizing:border-box;color-scheme:dark;background-color:' + c.bg + ';' + dots + 'color:' + c.text + ';text-align:center;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;' + FONT);
       screen.id = 'sh-maintenance';
       var box = el('div', '', 'max-width:430px;width:100%', screen);
-      el('h1', 'SahurHub is in maintenance', 'font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;font-weight:800', box);
+      el('h1', 'SahurHub is in maintenance', 'font-size:32px;line-height:1.15;letter-spacing:-.03em;margin:0 0 12px;font-weight:800', box);
       el('p', blankTab ? 'We’re working on something. You can close this tab and check SahurHub again soon.' : 'We’re working on something. Check back soon: this page opens by itself when we’re done.',
-        'font-size:17px;line-height:1.55;color:#b9b6d0;margin:0 0 30px', box);
-      var open = el('button', 'Owner sign in', 'background:none;border:0;padding:10px;color:#b9b6d0;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer', box);
+        'font-size:17px;line-height:1.55;color:' + c.muted + ';margin:0 0 30px', box);
+      var open = el('button', 'Owner sign in', 'background:none;border:0;padding:10px;color:' + c.muted + ';font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer', box);
       open.type = 'button';
       var form = el('form', '', 'display:none;gap:10px;text-align:left;margin-top:4px', box);
-      var field = 'display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#1b1836;color:#fff;font:inherit;font-size:16px';
+      var field = 'display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:' + c.text + ';font:inherit;font-size:16px';
       var l1 = el('label', 'Username', 'font-size:14px', form);
       var name = el('input', '', field, l1); name.autocomplete = 'username'; name.required = true; name.maxLength = 20;
       var l2 = el('label', 'Password', 'font-size:14px', form);
       var pw = el('input', '', field, l2); pw.type = 'password'; pw.autocomplete = 'current-password'; pw.required = true; pw.maxLength = 100;
-      var go = el('button', 'Sign in', 'padding:13px;border:0;border-radius:12px;background:#e5303d;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer', form);
+      var go = el('button', 'Sign in', 'padding:13px;border:0;border-radius:12px;background:' + c.accent + ';color:' + c.onAccent + ';font:inherit;font-size:16px;font-weight:700;cursor:pointer', form);
       go.type = 'submit';
       var err = el('p', '', 'margin:0;min-height:1.5em;font-size:14px;color:#ff9aa2', form);
       err.setAttribute('role', 'alert');
@@ -85,7 +106,11 @@
           .then(function (d) { write('sahurhub.chat.session', d.token); write(KEY, null); if (blankTab) check(); else location.reload(); })
           .catch(function (x) { err.textContent = x.message; go.disabled = false; pw.value = ''; });
       };
-      var hide = el('style', 'html>body{display:none!important}html{background:#0d0b1f}', '', screen);
+      // Without styles.css (play.html, about:blank tabs) the font has to be loaded here. On the
+      // hub styles.css has it already, or will in a moment: a second copy of the same font is harmless.
+      var fontFace = document.querySelector('link[href*="styles.css"]') ? '' :
+        '@font-face{font-family:"InterVariable";src:url("https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}';
+      var hide = el('style', fontFace + 'html>body{display:none!important}html{background:' + c.bg + '}', '', screen);
       hide.id = 'sh-maintenance-style';
       root.appendChild(screen);
       // A running opsec would carry on (with its sound) behind the screen, so it is closed.
@@ -103,7 +128,7 @@
       }
       if (kind === 'site' && document.body) {
         if (d.on && d.owner && !label) {
-          label = el('div', 'Maintenance is on: only owners can see SahurHub', 'position:fixed;left:14px;bottom:14px;z-index:9000;max-width:calc(100vw - 28px);box-sizing:border-box;padding:9px 14px;border-radius:999px;background:#ffd24a;color:#1a1206;font:700 13px/1.3 "Inter Variable",system-ui,sans-serif;pointer-events:none', document.body);
+          label = el('div', 'Maintenance is on: only owners can see SahurHub', 'position:fixed;left:14px;bottom:14px;z-index:9000;max-width:calc(100vw - 28px);box-sizing:border-box;padding:9px 14px;border-radius:999px;background:#ffd24a;color:#1a1206;font-weight:700;font-size:13px;line-height:1.3;' + FONT + 'pointer-events:none', document.body);
           if (window.innerWidth < 900) label.style.bottom = '104px'; // above the tab bar
         } else if (!(d.on && d.owner) && label) { label.remove(); label = null; }
       }

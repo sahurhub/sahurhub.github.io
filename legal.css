@@ -1,17 +1,136 @@
-/* Shared look for privacy.html and terms.html (plain reading pages). */
-:root { color-scheme: dark; --bg: #0d0b1f; --card: #16142c; --line: rgba(255, 255, 255, 0.09); --text: #f2f1fa; --text-2: #b9b6d0; --accent: #ff7a85; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 "Inter Variable", -apple-system, "Segoe UI", system-ui, sans-serif; }
-main { max-width: 760px; margin: 0 auto; padding: 28px 20px 64px; }
-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; }
-a { color: var(--accent); text-underline-offset: 3px; }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; margin: 30px 0 4px; text-wrap: balance; }
-h2 { font-size: 20px; margin: 34px 0 6px; }
+/* Shared look for privacy.html and terms.html (plain reading pages).
+   They load styles.css first, so the font, the colours and the theme are the same as on the
+   rest of SahurHub. This file only lays a readable page over the theme's background, using
+   the theme's own colours (the variables in styles.css). */
+
+/* styles.css is made for the hub, where everything scrolls inside #app and nothing can be
+   selected. These pages scroll like normal pages, and their words can be selected and copied. */
+html, body { height: auto; }
+html {
+  min-height: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--label-3) transparent;
+}
+body {
+  overflow: visible;
+  padding: 40px 16px 56px;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+::selection { background: var(--mark); }
+
+/* The theme's background, fixed behind the page like on the hub (styles.css places it).
+   For Christmas, Saturn and Neo Tokyo, scenes.js puts the moving picture (#scene) right after it. */
+#wallpaper {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  pointer-events: none;
+  background: var(--bg);
+}
+/* Dots: the same grid as the hub's wallpaper (a dot every 24px, about 1.35px across the middle). */
+:root[data-skin="dots"] #wallpaper {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0.85px, rgba(255, 255, 255, 0) 1.85px) 0 0 / 24px 24px, var(--bg);
+}
+
+/* The words sit on a card in the theme's card colours, so they are easy to read over the picture. */
+main {
+  position: relative;
+  z-index: 1; /* above the wallpaper and the scene */
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 26px 40px 30px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  overflow-wrap: break-word;
+}
+@media (max-width: 640px) {
+  body { padding: 10px 10px 24px; }
+  main { padding: 20px 18px 24px; border-radius: 20px; }
+}
+
+/* The two links at the top, as pills like the hub's buttons. */
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+@media (hover: hover) { nav a:hover { background: var(--fill-strong); } }
+
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }
+@media (hover: hover) { main p a:hover, footer a:hover { text-decoration-thickness: 2px; } }
+
+h1 {
+  font-size: clamp(32px, 6vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin: 28px 0 6px;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.022em;
+  line-height: 1.3;
+  margin: 34px 0 6px;
+  text-wrap: balance;
+}
 p, ul { margin: 8px 0; }
+p, li { text-wrap: pretty; }
 ul { padding-left: 22px; }
 li { margin: 5px 0; }
-.date { color: var(--text-2); font-size: 14px; }
-.short { margin: 22px 0 6px; padding: 14px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
-.short h2 { margin-top: 2px; }
-footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 14px; }
+li::marker { color: var(--label-3); }
+strong { font-weight: 650; }
+.date { margin-top: 0; color: var(--label-2); font-size: 14px; }
+
+/* "The short version" box: a tinted panel inside the card, like the hub's stat tiles. */
+.short {
+  margin: 22px 0 6px;
+  padding: 14px 20px 12px;
+  background: var(--fill);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+}
+.short h2 { margin-top: 2px; font-size: 18px; }
+
+footer {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--fill-strong);
+  color: var(--label-2);
+  font-size: 14px;
+}
+
+/* Printing: dark text on white paper, without the background or the top links. */
+@media print {
+  :root[data-skin] {
+    --bg: #fff;
+    --label: #000;
+    --label-2: #444;
+    --label-3: #888;
+    --accent: #000;
+    --card: transparent;
+    --card-border: transparent;
+    --fill: transparent;
+    --fill-strong: #bbb;
+    --shadow: none;
+  }
+  #wallpaper, #scene, nav { display: none; }
+  body, main { padding: 0; }
+  .short { border-color: #bbb; }
+}

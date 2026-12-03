@@ -152,7 +152,9 @@ export function PartyLobby(ui, params) {
     settings.innerHTML = '';
     settings.append(h('div', { class: 'ps-row' }, h('b', {}, 'Map: '), leader && !p.public ? mapSelect(p.map) : h('span', {}, mapName(p.map))),
       p.public ? '' : h('div', { class: 'ps-row' }, h('b', {}, 'Bots: '), leader ? botSelect(bots, botRoom) : h('span', {}, bots ? botLabel(bots) : 'No bots')),
-      h('div', { class: 'ps-row' }, h('b', {}, 'Mode: '), leader && !p.public ? modeSelect(p.mode) : h('span', {}, p.mode === 'noitems' ? 'No items' : 'Race (with items)')));
+      h('div', { class: 'ps-row' }, h('b', {}, 'Mode: '), leader && !p.public ? modeSelect(p.mode) : h('span', {}, p.mode === 'noitems' ? 'No items' : 'Race (with items)')),
+      // double items: hold two items at once (party races with items only; off unless the leader turns it on)
+      p.public || p.mode === 'noitems' ? '' : h('div', { class: 'ps-row' }, h('b', {}, 'Double items: '), leader ? doubleSelect(!!p.doubleItems) : h('span', {}, p.doubleItems ? 'On' : 'Off')));
     actions.innerHTML = '';
     actions.append(
       btn({ label: me && me.ready ? 'Not ready' : 'Ready', icon: 'check', cls: 'small', color: me && me.ready ? '#ffb02e' : '#3ddc84', onClick: () => online.ready(!(me && me.ready)) }),
@@ -174,6 +176,12 @@ export function PartyLobby(ui, params) {
     const s = h('select', { class: 'field small' });
     for (let n = 0; n <= max; n++) s.append(h('option', { value: String(n), selected: n === cur ? true : null }, n === 0 ? 'No bots' : botLabel(n)));
     s.addEventListener('change', () => online.settings({ bots: Number(s.value) }).catch((e) => ui.toast(e.message, 'bad')));
+    return s;
+  };
+  const doubleSelect = (on) => {
+    const s = h('select', { class: 'field small', title: 'On: everyone can hold two items. Space uses the first, then the second moves up.' });
+    s.append(h('option', { value: '0', selected: on ? null : true }, 'Off'), h('option', { value: '1', selected: on ? true : null }, 'On'));
+    s.addEventListener('change', () => online.settings({ doubleItems: s.value === '1' }).catch((e) => ui.toast(e.message, 'bad')));
     return s;
   };
   const modeSelect = (cur) => {

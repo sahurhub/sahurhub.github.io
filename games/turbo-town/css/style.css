@@ -671,8 +671,11 @@ body.ev-on .hud-toasts { top: 194px; }
 .tb-arrow { flex: none; width: 28px; padding: 0; font-family: var(--pixel); font-size: 12px; cursor: pointer; color: var(--ink); background: #fff; border: 2px solid var(--ink); }
 .tb-arrow:hover { background: #e3f4ff; }
 .tb-sel { flex: 1; min-width: 0; padding: 4px 6px; font-family: var(--font, inherit); font-weight: 700; font-size: 13px; color: var(--ink); background: #fff; border: 2px solid var(--ink); }
-.tb-list { min-height: 0; overflow-y: auto; }
-.tb-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; padding: 3px 4px; font-size: 13px; border-bottom: 1px solid #e6e2f3; }
+/* always exactly 10 rows tall, whether there are 0, 3 or 50 times; more than 10 scroll
+   (the scrollbar space is always kept, so the rows never jump sideways) */
+.tb { --tb-row: 24px; }
+.tb-list { flex: 0 1 auto; height: calc(var(--tb-row) * 10); min-height: calc(var(--tb-row) * 3); overflow-y: auto; scrollbar-gutter: stable; }
+.tb-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; height: var(--tb-row); padding: 0 4px; font-size: 13px; border-bottom: 1px solid #e6e2f3; }
 .tb-rank { font-family: var(--pixel); font-size: 11px; text-align: center; color: #7a7598; }
 .tb-row.p1 .tb-rank { color: #d99a00; }
 .tb-row.p2 .tb-rank { color: #8e95a6; }
@@ -683,14 +686,13 @@ body.ev-on .hud-toasts { top: 194px; }
 .tb-row.me { background: #fff3c4; }
 .tb-note { margin: 4px 2px; font-size: 12px; color: #7a7598; }
 .tb-note svg { width: 12px; height: 12px; vertical-align: -1px; }
-.tb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.tb-foot:empty { display: none; }
+/* the same height whether it holds the Time Trial button, the lock note or nothing yet */
+.tb-foot { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tb-foot, 52px); }
 .tb-you { font-size: 13px; font-weight: 800; }
 .tb-wide { flex-basis: 100%; margin: 0 2px; }
 @media (max-width: 900px) {
   /* the bottom gap is as tall as the chat box, so the board can scroll up clear of it */
   .tb { position: static; width: min(520px, calc(100% - 32px)); max-height: none; margin: 0 16px calc(24px + var(--gchat-h, 0px)); }
-  .tb-list { max-height: 300px; }
 }
 
 /* ---------------------------------------------------------------- announcements
@@ -717,3 +719,15 @@ body.ev-on .hud-toasts { top: 194px; }
 /* admin quick menus 5 and 6: what each event key does right now */
 .aq-row span i { margin-left: 4px; font-style: normal; font-size: 12px; opacity: 0.75; }
 .aq-row span i.on { color: #7dffb4; opacity: 1; }
+/* ---------------------------------------------------------------- double items
+   (online party setting) the waiting second item: a small box to the right of the big
+   one. It moves into the big box when the first item is used. */
+.hud-item2 { position: absolute; left: calc(100% + 10px); top: 0; width: 58px; height: 58px; display: grid; place-items: center;
+  background: rgba(43, 37, 96, 0.35); border: 4px solid rgba(255, 255, 255, 0.9); box-shadow: 4px 4px 0 var(--ink); }
+.hud-item2-icon { width: 40px; height: 40px; }
+.hud-item2.spinning { animation: wobble 0.14s linear infinite; }
+.hud-item2.got { animation: pop 0.35s ease-out; }
+@media (max-width: 640px) {
+  .hud-item2 { left: calc(100% + 6px); width: 42px; height: 42px; border-width: 3px; }
+  .hud-item2-icon { width: 28px; height: 28px; }
+}

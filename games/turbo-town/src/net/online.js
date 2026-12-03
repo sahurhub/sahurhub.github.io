@@ -40,8 +40,18 @@ export class Online {
     on('raceStart', (m) => this.onRaceStart(m));
     on('snap', (m) => this.onSnap(m));
     // m.bot: the message is for one of the bots this game drives
-    on('roulette', (m) => { const me = this.localRacer(m); if (me) { me.roulette = TU.roulette; } });
-    on('item', (m) => { const me = this.localRacer(m); if (me) { me.roulette = 0; me.item = m.item; me.itemCharges = m.charges || 1; this.raceEvent('itemGot', me, { item: m.item }); } });
+    // double items (party setting): slot 2 spins and waits in item2; Space always uses the first
+    on('roulette', (m) => { const me = this.localRacer(m); if (me) { if (m.slot === 2) me.roulette2 = TU.roulette; else me.roulette = TU.roulette; } });
+    on('item', (m) => {
+      const me = this.localRacer(m);
+      if (!me) return;
+      me.roulette = 0;
+      if (m.from === 2) me.roulette2 = 0; // the second spin landed in the (empty) first slot
+      me.item = m.item; me.itemCharges = m.charges || 1;
+      if ('next' in m) me.item2 = m.next || null;
+      this.raceEvent('itemGot', me, { item: m.item });
+    });
+    on('item2', (m) => { const me = this.localRacer(m); if (me) { me.roulette2 = 0; me.item2 = m.item; this.raceEvent('itemGot', me, { item: m.item }); } });
     on('box', (m) => this.onBox(m));
     on('fx', (m) => this.onFx(m));
     on('hit', (m) => this.onHit(m));
@@ -272,6 +282,7 @@ export class Online {
     });
     const race = await this.game.startRace({ map: m.map, racers, laps: 3, items: false, countdown: 99, online: true });
     race.online = true;
+    race.doubleItems = !!m.doubleItems; // the HUD shows the second item slot
     // my bots use their items like single player computer racers do
     for (const r of race.racers) if (r.data.mine && r.controller && r.controller.ai) r.controller.ai.itemPolicy = aiItemPolicy;
     race.items = this.items = new OnlineItems(race, this);
@@ -534,6 +545,7 @@ export class Online {
       if (r.respawnFlagT > 0) r.respawnFlagT -= dt;
       if (k.events.some((e) => e.type === 'rescue')) r.respawnFlagT = 0.8;
       if (r.roulette > 0) r.roulette -= dt;
+      if (r.roulette2 > 0) r.roulette2 -= dt;
     }
     if (botRows.length) this.net.send('kb', { b: botRows });
   }
@@ -584,7 +596,11 @@ class OnlineItems {
       if (btn && !r.prevItemBtn && r.item && !r.finished) {
         this.online.net.send('use', tag);
         r.itemCharges--;
-        if (r.itemCharges <= 0) r.item = null;
+        if (r.itemCharges <= 0) {
+          r.item = null;
+          // double items: the second one moves up (the server does the same)
+          if (r.item2) { r.item = r.item2; r.itemCharges = 1; r.item2 = null; }
+        }
       }
       r.prevItemBtn = btn;
     }

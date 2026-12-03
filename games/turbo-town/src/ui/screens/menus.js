@@ -58,12 +58,13 @@ export function MainMenu(ui) {
 }
 
 // ------------------------------------------------------------------ fastest times board
-// The Time Trial leaderboard on the right of the main menu, above the chat: the 10 fastest
-// times on one map, with arrows and a list to change the map (remembered on this device).
+// The Time Trial leaderboard on the right of the main menu, above the chat: the fastest
+// times on one map (up to 50; always 10 rows tall, more scroll), with arrows and a list to
+// change the map (remembered on this device).
 
 const BOARD_MAP_KEY = 'turbotown.boardMap';
 const BOARD_OPEN_KEY = 'turbotown.boardOpen';
-const shortCar = (id) => String((KART_BY_ID[id] || {}).name || '').replace(/^(McLaren|Red Bull|Mercedes|Peugeot|Ferrari|Renault|Porsche|Bugatti|AlphaTauri)\s+/, '');
+const shortCar = (id) => String((KART_BY_ID[id] || {}).name || '').replace(/^(McLaren|Red Bull|Mercedes|Peugeot|Ferrari|Renault|Porsche|Bugatti|AlphaTauri|Racing Point|Brawn|Virgin)\s+/, '');
 
 const stored = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
 
@@ -410,8 +411,8 @@ export function Credits(ui) {
       h('h2', {}, 'TURBO TOWN'),
       h('p', {}, 'A kart racer. The maps, items and sounds were made for this game.'),
       h('h3', {}, 'Car models'),
-      h('p', {}, 'All from Sketchfab under the Creative Commons Attribution 4.0 licence (CC BY 4.0): "Lowpoly F1 car" by Cutieunicorn (lukas.dlabek); "1991 McLaren MP4/6", "2011 Mercedes MGP W02", "2008 Mclaren MP4/23", "2021 Redbull RB16B" and "Mclaren MP4/25 Tooned" by Tyler_Dave; "Red Bull RB9" by JUSTGAME; "2024 | Peugeot 9X8 EVO" by sohyalebret; "porsche 919 hybrid" and "bugatti bolide 24 tech" by Tyler_Kevin; "2004 Ferrari F2004" and "2006 Renault R26" by Tyler_Dave; "Mclaren 35M 2021 | www.vecarz.com" by heynic; "2025 McLaren MCL39" by abuhossain844.'),
-      h('p', {}, 'Under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 licence (CC BY-NC-SA 4.0): "Redbull RB19 Oracle | www.vecarz.com" by heynic and "2020 F1 Alpha Tauri AT01" by outpiston. Our changed versions of these two cars are shared under the same licence.'),
+      h('p', {}, 'All from Sketchfab under the Creative Commons Attribution 4.0 licence (CC BY 4.0): "Lowpoly F1 car" by Cutieunicorn (lukas.dlabek); "1991 McLaren MP4/6", "2011 Mercedes MGP W02", "2008 Mclaren MP4/23", "2021 Redbull RB16B" and "Mclaren MP4/25 Tooned" by Tyler_Dave; "Red Bull RB9" by JUSTGAME; "2024 | Peugeot 9X8 EVO" by sohyalebret; "porsche 919 hybrid" and "bugatti bolide 24 tech" by Tyler_Kevin; "2004 Ferrari F2004", "2006 Renault R26", "2009 Brawn GP" and "2010 Virgin VR01" by Tyler_Dave; "Mclaren 35M 2021 | www.vecarz.com" by heynic; "2025 McLaren MCL39" by abuhossain844.'),
+      h('p', {}, 'Under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 licence (CC BY-NC-SA 4.0): "Redbull RB19 Oracle | www.vecarz.com" by heynic; "2020 F1 Alpha Tauri AT01", "2020 F1 Mercedes-Benz W11", "2019 F1 Mercedes-Benz W10" and "2020 F1 Racing Point RP20" by outpiston. Our changed versions of these five cars are shared under the same licence.'),
       h('p', {}, 'Changed for this game: squashed into a chunky arcade shape, trimmed down, wheels split off and a helmet added. Team names, logos and liveries belong to their owners.'),
       h('h3', {}, 'Made with'),
       h('p', {}, 'three.js (MIT licence) for 3D graphics. Blender for all 3D models. Bungee and Nunito fonts (SIL Open Font Licence) from Google Fonts.'),

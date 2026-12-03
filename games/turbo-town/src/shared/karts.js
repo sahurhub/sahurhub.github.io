@@ -1,5 +1,5 @@
-// TURBO TOWN - the 16 cars (real race cars with their own liveries; the first 8 keep the old
-// kart ids, the 8 added on 2026-11-28 are named after the car).
+// TURBO TOWN - the 21 cars (real race cars with their own liveries; the first 8 keep the old
+// kart ids, the 8 added on 2026-11-28 and the 5 added on 2026-12-03 are named after the car).
 // Shared by the game and the server (pure data).
 // Stats are 1-10. Every kart trades something away; none is best at everything.
 //   speed     top speed            accel   acceleration
@@ -106,6 +106,37 @@ export const KARTS = [
     blurb: 'The most dominant F1 car ever: 21 wins from 22 races. The best car in the game.',
     stats: { speed: 10, accel: 10, handling: 9, drift: 9, braking: 9, weight: 5, offroad: 5, grip: 7 },
     stability: 1.0, recovery: 1.1, colors: ['#1b1f3b', '#e10600'],
+  },
+  // added 2026-12-03; prices follow the measured ratings below
+  {
+    id: 'vr01', name: 'Virgin VR01', price: 150, level: 1,
+    blurb: 'The 2010 newcomer that never scored a point. The slowest car here: a real challenge.',
+    stats: { speed: 5, accel: 5, handling: 5, drift: 5, braking: 5, weight: 4, offroad: 4, grip: 4 },
+    stability: 0.75, recovery: 1.0, colors: ['#c8102e', '#111111'],
+  },
+  {
+    id: 'rp20', name: 'Racing Point RP20', price: 3200, level: 11,
+    blurb: 'The 2020 "pink Mercedes" that won in Sakhir. Quick and well balanced.',
+    stats: { speed: 8, accel: 8, handling: 7, drift: 6, braking: 7, weight: 5, offroad: 4, grip: 6 },
+    stability: 0.9, recovery: 1.0, colors: ['#f596c8', '#1e5aa8'],
+  },
+  {
+    id: 'bgp001', name: 'Brawn BGP 001', price: 4700, level: 13,
+    blurb: 'The 2009 champion from a brand new team. Fast and sharp in the corners.',
+    stats: { speed: 9, accel: 8, handling: 8, drift: 6, braking: 7, weight: 5, offroad: 4, grip: 5 },
+    stability: 0.85, recovery: 1.0, colors: ['#f2f2f2', '#c8f000'],
+  },
+  {
+    id: 'w10', name: 'Mercedes W10', price: 6200, level: 17,
+    blurb: 'The 2019 champion: 15 wins from 21 races. Fast, steady and easy to trust.',
+    stats: { speed: 10, accel: 9, handling: 8, drift: 7, braking: 8, weight: 5, offroad: 4, grip: 7 },
+    stability: 0.95, recovery: 1.0, colors: ['#c4c9cf', '#00a19c'],
+  },
+  {
+    id: 'w11', name: 'Mercedes W11', price: 7300, level: 19,
+    blurb: 'The 2020 champion and one of the fastest F1 cars ever built. Rapid everywhere.',
+    stats: { speed: 10, accel: 10, handling: 9, drift: 8, braking: 9, weight: 5, offroad: 4, grip: 7 },
+    stability: 1.0, recovery: 1.0, colors: ['#111111', '#00a19c'],
   },];
 
 export const KART_BY_ID = Object.fromEntries(KARTS.map((k) => [k.id, k]));
@@ -116,9 +147,13 @@ export const KART_BY_ID = Object.fromEntries(KARTS.map((k) => [k.id, k]));
 // behind the fastest car on that map) give its rating (best car 98, slowest 45). Runs vary
 // by about 1%, so cars a few points apart are close. Pickers list the cars in this order,
 // weakest first. Re-measure if stats change.
+// The 5 cars added on 2026-12-03 were measured the same way (two runs per map, all 21 cars)
+// and slotted into this scale next to the cars they matched: W11 with the MCL39 and RB19, W10
+// with the Bolide, Brawn with the MCL35M, RP20 with the AT01 and R26, Virgin the slowest.
 export const KART_RATING = {
-  drifter: 45, starter: 48, breeze: 54, speedster: 55, frost: 56, hauler: 60, at01: 66, thunder: 71,
-  rocket: 73, porsche919: 77, r26: 77, f2004: 84, mcl35m: 89, bolide: 92, mcl39: 95, rb19: 98,
+  vr01: 42, drifter: 45, starter: 48, breeze: 54, speedster: 55, frost: 56, hauler: 60, at01: 66, thunder: 71,
+  rocket: 73, rp20: 75, porsche919: 77, r26: 77, f2004: 84, bgp001: 86, mcl35m: 89, bolide: 92, w10: 93,
+  mcl39: 95, w11: 97, rb19: 98,
 };
 export const kartRating = (id) => KART_RATING[id] ?? 50;
 // the cars from weakest to best (ties keep the list order)

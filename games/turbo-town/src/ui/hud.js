@@ -20,7 +20,7 @@ function esc(s) { return String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp
 
 // leaderboard helpers: the car's model name without the maker ("RB16B", "MP4/25"), and when
 // a racer passed distance d (from its remembered [d, time] pairs). esc() is above.
-function shortCar(def) { return String(def.name || '').replace(/^(McLaren|Red Bull|Mercedes|Peugeot|Ferrari|Renault|Porsche|Bugatti|AlphaTauri)\s+/, ''); }
+function shortCar(def) { return String(def.name || '').replace(/^(McLaren|Red Bull|Mercedes|Peugeot|Ferrari|Renault|Porsche|Bugatti|AlphaTauri|Racing Point|Brawn|Virgin)\s+/, ''); }
 function timeAt(s, d, now) {
   if (!s || !s.length || d < s[0][0]) return null;
   const last = s[s.length - 1];
@@ -42,7 +42,7 @@ export class Hud {
     this.root = root;
     root.innerHTML = `
       <div class="hud-tags"></div>
-      <div class="hud-item hidden"><div class="hud-item-box"><div class="hud-item-icon"></div></div><div class="hud-item-key">SPACE</div></div>
+      <div class="hud-item hidden"><div class="hud-item-box"><div class="hud-item-icon"></div></div><div class="hud-item-key">SPACE</div><div class="hud-item2 hidden"><div class="hud-item2-icon"></div></div></div>
       <div class="hud-buttons">
         <button type="button" data-b="sound" title="Sound">${icon('sound')}</button>
         <button type="button" data-b="full" title="Fullscreen">${icon('fullscreen')}</button>
@@ -63,6 +63,7 @@ export class Hud {
       lap: $('.hud-lap b'), lapOf: $('.hud-lap span'), time: $('.hud-time'), laps: $('.hud-laps'),
       banner: $('.hud-banner'), toasts: $('.hud-toasts'), wrong: $('.hud-wrong'), map: $('.hud-map'), fps: $('.hud-fps'),
       item: $('.hud-item'), itemIcon: $('.hud-item-icon'), itemKey: $('.hud-item-key'), tags: $('.hud-tags'), buttons: $('.hud-buttons'),
+      item2: $('.hud-item2'), item2Icon: $('.hud-item2-icon'),
       notices: $('.hud-notices'), speed: $('.hud-speed b'), board: $('.hud-board'),
     };
     this.resetBoard();
@@ -180,6 +181,23 @@ export class Hud {
           e.item.classList.toggle('spinning', key.startsWith('spin'));
           if (!key.startsWith('spin')) { e.item.classList.remove('got'); void e.item.offsetWidth; e.item.classList.add('got'); }
         }
+      }
+    }
+    // double items (online party setting): the waiting second item, in a small box beside it.
+    // It moves into the big box when the first is used (Space always uses the big one).
+    const show2 = showSlot && !!race.doubleItems;
+    e.item2.classList.toggle('hidden', !show2);
+    if (show2) {
+      let key2 = 'empty';
+      if (r.roulette2 > 0) key2 = 'spin:' + ICON_IDS[(Math.floor(performance.now() / 70) + 3) % ICON_IDS.length];
+      else if (r.item2) key2 = r.item2;
+      if (key2 !== this.lastItem2Key) {
+        this.lastItem2Key = key2;
+        const spin = key2.startsWith('spin');
+        e.item2.classList.toggle('ready', key2 !== 'empty' && !spin);
+        e.item2.classList.toggle('spinning', spin);
+        e.item2Icon.innerHTML = key2 === 'empty' ? '' : itemIcon(spin ? key2.split(':')[1] : key2);
+        if (key2 !== 'empty' && !spin) { e.item2.classList.remove('got'); void e.item2.offsetWidth; e.item2.classList.add('got'); }
       }
     }
     // banner timeout and the countdown

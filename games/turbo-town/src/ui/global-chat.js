@@ -4,6 +4,8 @@
 //   Party chat  - only your party (or the public city you are in). Press / to type.
 // Enter sends, Esc stops typing. Messages go through the game server, which filters bad
 // words and stops spam (see server/lib/global-chat.js and the party chat in rooms.js).
+// Admins: Y types an announcement instead (a big banner for everyone when sent), and their
+// name glows in the chat (the server marks their messages vip).
 const KEEP = 60;            // lines kept on screen
 const RACE_LINES = 6;       // lines shown while driving
 const RACE_FADE_MS = 12000; // lines fade after this long while driving
@@ -15,10 +17,19 @@ function el(tag, cls, text) {
   return e;
 }
 
+// "Name: " in front of a message; an admin's name (m.vip) shimmers and glows
+function nameEl(m) {
+  if (!m.vip) return el('b', null, m.name + ': ');
+  const b = el('b', 'gchat-name-vip');
+  b.append(el('span', 'vip', m.name), document.createTextNode(': '));
+  return b;
+}
+
 export class GlobalChat {
   constructor(net, me) {
     this.net = net;
     this.me = me;              // { uid, name }
+    this.admin = false;        // set by main.js: admins can send announcements (Y)
     this.mode = 'hidden';
     this.collapsed = false;
     this.unread = 0;
@@ -47,30 +58,38 @@ export class GlobalChat {
 
     this.toggle.addEventListener('click', () => this.setCollapsed(!this.collapsed));
     this.head.addEventListener('click', (e) => { if (e.target === this.head || e.target === this.title) this.setCollapsed(!this.collapsed); });
-    this.chan.addEventListener('click', () => { this.setChannel(this.channel === 'party' ? 'public' : 'party'); this.input.focus(); });
+    this.chan.addEventListener('click', () => { this.setChannel(this.channel === 'public' && this.party ? 'party' : 'public'); this.input.focus(); });
     this.form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = this.input.value.trim();
       if (text) {
-        if (this.channel === 'party' && this.party) this.net.send('chat', { text });
+        if (this.channel === 'announce') this.net.request('announce', { text }).catch((err) => this.system(err.message));
+        else if (this.channel === 'party' && this.party) this.net.send('chat', { text });
         else this.net.send('gchat', { text });
       }
       this.input.value = '';
+      // an announcement is a one-off: the next message goes to the chat again
+      if (this.channel === 'announce') this.setChannel(this.lastChat || 'public');
       if (this.mode === 'race') this.input.blur(); // back to driving
     });
     this.input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.input.value = ''; this.input.blur(); }
     });
     this.input.addEventListener('focus', () => this.root.classList.add('typing'));
-    this.input.addEventListener('blur', () => this.root.classList.remove('typing'));
+    this.input.addEventListener('blur', () => {
+      this.root.classList.remove('typing');
+      // left the box without sending an announcement: back to the normal chat
+      if (this.channel === 'announce' && !this.input.value.trim()) this.setChannel(this.lastChat || 'public');
+    });
     // T opens the public chat anywhere, / the party chat (and Enter while driving opens
-    // whichever was used last)
+    // whichever was used last); admins: Y types an announcement
     addEventListener('keydown', (e) => {
       if (this.mode === 'hidden' || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
       let want = null;
       if (e.code === 'KeyT') want = 'public';
+      else if (e.code === 'KeyY' && this.admin) want = 'announce';
       else if (e.key === '/' || e.code === 'Slash' || e.code === 'NumpadDivide') want = 'party';
       else if (this.mode === 'race' && e.key === 'Enter') want = this.channel;
       if (!want) return;
@@ -88,6 +107,7 @@ export class GlobalChat {
     net.on('gchat', (m) => this.add(m.m));
     net.on('gchatClear', () => { this.log.querySelectorAll('.gchat-line:not(.party)').forEach((l) => l.remove()); this.system('An admin cleared the public chat.'); });
     net.on('gchatSlow', () => this.system('Slow down a little!'));
+    addEventListener('resize', () => this.reportHeight());
     this.setChannel('public');
   }
 
@@ -102,6 +122,12 @@ export class GlobalChat {
     this.setChannel(this.channel);
     if (mode === 'race') this.refreshRace();
     this.scroll();
+    this.reportHeight();
+  }
+
+  // how tall the chat panel is in the menus (the main menu's Fastest times board sits on it)
+  reportHeight() {
+    document.body.style.setProperty('--gchat-h', this.mode === 'menu' ? this.root.offsetHeight + 'px' : '0px');
   }
 
   // called when you join or leave a party / the public city. label: what to call it
@@ -115,13 +141,19 @@ export class GlobalChat {
 
   setChannel(ch) {
     if (ch === 'party' && !this.party) ch = 'public';
+    if (ch === 'announce' && !this.admin) ch = 'public';
     this.channel = ch;
-    const party = ch === 'party';
-    this.chan.textContent = party ? this.party.label.toUpperCase() : 'ALL';
+    if (ch !== 'announce') this.lastChat = ch;
+    const party = ch === 'party', ann = ch === 'announce';
+    this.chan.textContent = ann ? 'ANNOUNCE' : party ? this.party.label.toUpperCase() : 'ALL';
     this.chan.classList.toggle('party', party);
+    this.chan.classList.toggle('ann', ann);
     this.root.classList.toggle('to-party', party);
+    this.root.classList.toggle('to-ann', ann);
     const keys = this.party ? 'T: everyone, /: ' + this.party.label.toLowerCase() : 'Press T to chat';
-    this.input.placeholder = party ? `Message your ${this.party.label.toLowerCase()} (Enter to send)` : this.mode === 'race' ? keys + ', Enter to send' : keys;
+    this.input.placeholder = ann ? 'Announcement to everyone (Enter to send, Esc to stop)'
+      : party ? `Message your ${this.party.label.toLowerCase()} (Enter to send)` : this.mode === 'race' ? keys + ', Enter to send' : keys;
+    this.input.maxLength = ann ? 200 : 140;
   }
 
   setCollapsed(on) {
@@ -129,12 +161,22 @@ export class GlobalChat {
     this.root.classList.toggle('collapsed', on);
     this.toggle.textContent = on ? '+' : '-';
     if (!on) { this.unread = 0; this.updateTitle(); this.scroll(); }
+    this.reportHeight();
   }
 
   updateTitle() { this.title.textContent = 'Chat' + (this.unread ? ` (${this.unread} new)` : ''); }
 
   add(m, old = false) {
     if (!m) return;
+    // an admin's announcement (it also showed as a big banner)
+    if (m.sys === 'announce') {
+      const line = el('div', 'gchat-line ann');
+      line.append(el('i', 'gchat-tag ann', 'ANNOUNCEMENT'), nameEl(m), el('span', null, m.text));
+      line.dataset.at = old ? 0 : Date.now();
+      this.push(line);
+      if (!old && this.collapsed) { this.unread++; this.updateTitle(); }
+      return;
+    }
     // a line from the game itself (m.sys), e.g. "ADMIN ABUSE! Joe started Coin Rush x2..."
     if (m.sys) {
       const line = el('div', 'gchat-line sys' + (m.sys === 'event' ? ' ev' : ''), m.text);
@@ -143,7 +185,7 @@ export class GlobalChat {
       return;
     }
     const line = el('div', 'gchat-line' + (m.from === this.me.uid ? ' me' : ''));
-    line.append(el('b', null, m.name + ': '), el('span', null, m.text));
+    line.append(nameEl(m), el('span', null, m.text));
     line.dataset.at = old ? 0 : Date.now();
     this.push(line);
     if (!old && this.collapsed && m.from !== this.me.uid) { this.unread++; this.updateTitle(); }
@@ -155,7 +197,7 @@ export class GlobalChat {
     const label = this.party ? this.party.label : 'Party';
     const line = el('div', 'gchat-line party' + (m.from === this.me.uid ? ' me' : '') + (m.from ? '' : ' sys'));
     line.append(el('i', 'gchat-tag', label.toUpperCase()));
-    if (m.from) line.append(el('b', null, m.name + ': '));
+    if (m.from) line.append(nameEl(m));
     line.append(el('span', null, m.text));
     line.dataset.at = Date.now();
     this.push(line);

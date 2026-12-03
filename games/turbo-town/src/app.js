@@ -62,10 +62,13 @@ export class App {
       this.gchat.setMode(!this.profile ? 'hidden' : racing ? 'race' : 'menu');
       this.gchat.tick();
     }
-    // admin accounts: 1 pauses an online race at once, 2-4 open the quick command menus
-    const adminRace = g.view === 'race' && g.race && g.race.online && !g.race.spectating && this.online && this.profile && this.profile.admin;
-    if (adminRace) { if (!this.adminQuick) this.adminQuick = new AdminQuick(this); this.adminQuick.tick(dt); }
-    else if (this.adminQuick) this.adminQuick.close();
+    // admin accounts: in online races 1 pauses at once and 2-4 open the quick command menus;
+    // anywhere they drive 5 and 6 open the admin abuse event menus (ui/admin-quick.js)
+    const adminDriving = g.view === 'race' && g.race && !g.race.spectating && this.profile && this.profile.admin;
+    if (adminDriving) {
+      if (!this.adminQuick) this.adminQuick = new AdminQuick(this);
+      this.adminQuick.tick(dt, !!(g.race.online && this.online));
+    } else if (this.adminQuick) this.adminQuick.close();
     if (g.view === 'race' && g.race && g.race.online) {
       if (g.input.consume('pause')) { if (g.intro) g.skipIntro(); else this.online.requestPause(); }
       if (g.input.consume('quickpause')) this.online.quickPause();

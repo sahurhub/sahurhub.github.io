@@ -59,6 +59,15 @@ export function Admin(ui) {
     return { el, update };
   }
 
+  // ---- announcement: a big banner for everyone online (and a line in the chat)
+  const annIn = h('input', { class: 'field', placeholder: 'Type a message for everyone online', maxlength: 200, style: { flex: '1 1 16em' } });
+  const annSend = () => {
+    const text = annIn.value.trim();
+    if (!text) { say('Type the announcement first', 'bad'); return; }
+    run(() => prof.adminAnnounce(text)).then((o) => { if (o) { annIn.value = ''; say('Announcement sent'); } });
+  };
+  annIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') annSend(); });
+
   // ---- you
   const meBox = h('div', { class: 'admin-summary' });
   const drawMe = () => { meBox.replaceChildren(summary(prof.get())); };
@@ -116,8 +125,12 @@ export function Admin(ui) {
 
   const el = h('div', { class: 'menu-full admin' }, header(ui, 'Admin'),
     h('div', { class: 'panel' },
+      h('h3', {}, 'Announcement'),
+      h('p', { class: 'muted' }, 'Everyone online sees it as a big banner, and it stays in the public chat. While playing you can also press Y, type, and press Enter.'),
+      h('div', { class: 'row wrap' }, annIn, btn({ label: 'Send to everyone', icon: 'users', cls: 'small', color: '#ffb02e', onClick: annSend }))),
+    h('div', { class: 'panel' },
       h('h3', {}, 'Admin abuse events'),
-      h('p', { class: 'muted' }, 'Everyone online sees a big ADMIN ABUSE banner and a timer, and the event runs for everyone until its time is up. Race events never change Time Trials. Starting a running event again restarts its timer.'),
+      h('p', { class: 'muted' }, 'Everyone online sees a big ADMIN ABUSE banner and a timer, and the event runs for everyone until its time is up. Race events never change Time Trials. Starting a running event again restarts its timer. While driving, press 5 (rewards) or 6 (race events) for quick menus that start an event for 10 minutes or stop it.'),
       h('div', { class: 'ev-cards' }, ...cards.map((c) => c.el))),
     h('div', { class: 'panel' },
       h('h3', {}, 'Your account'), meBox,

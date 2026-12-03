@@ -52,6 +52,7 @@ export class ServerProfile extends BaseProfile {
   async adminKick(uid) { return this.net.request('adminKick', { uid }); }
   // admin abuse events: start / stop one, or a Gift Drop (the server tells everyone)
   async adminEvent(op, o = {}) { return this.net.request('adminEvent', { op, ...o }); }
+  async adminAnnounce(text) { return this.net.request('announce', { text }); }
   get() { return this.data; }
   async refresh() { this.data = await this.net.request('profile'); return this.data; }
   async select(kart) { this.data = await this.net.request('select', { kart }); }
@@ -116,6 +117,13 @@ export class DevProfile extends BaseProfile {
   async adminKick() { throw new Error('Only on the real server.'); }
   // admin abuse events on this PC only (test mode): the same screens and race effects,
   // but nobody else sees them and there is no Coin Rain (that needs the server)
+  // test mode: the announcement banner shows on this PC only
+  async adminAnnounce(text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!text) throw new Error('Type the announcement first.');
+    live.announce({ by: this.data.name, text, at: Date.now() });
+    return { sent: true };
+  }
   async adminEvent(op, o = {}) {
     const now = Date.now();
     if (op === 'gift') {

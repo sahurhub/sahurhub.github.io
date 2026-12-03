@@ -52,8 +52,75 @@ export function MainMenu(ui) {
         btn({ label: 'Settings', icon: 'gear', cls: 'small', onClick: () => ui.show(Settings) }),
         btn({ label: 'Credits', icon: 'info', cls: 'small', onClick: () => ui.show(Credits) })),
       // only admin accounts see this (and the server checks every admin request again)
-      app.profile.admin ? btn({ label: 'Admin', sub: 'Unlock things, coins, players', icon: 'shield', color: '#2b2560', onClick: () => ui.show(Admin) }) : null));
+      app.profile.admin ? btn({ label: 'Admin', sub: 'Unlock things, coins, players', icon: 'shield', color: '#2b2560', onClick: () => ui.show(Admin) }) : null),
+    TimesBoard(ui));
   return { el, noBack: true };
+}
+
+// ------------------------------------------------------------------ fastest times board
+// The Time Trial leaderboard on the right of the main menu, above the chat: the 10 fastest
+// times on one map, with arrows and a list to change the map (remembered on this device).
+
+const BOARD_MAP_KEY = 'turbotown.boardMap';
+const BOARD_OPEN_KEY = 'turbotown.boardOpen';
+const shortCar = (id) => String((KART_BY_ID[id] || {}).name || '').replace(/^(McLaren|Red Bull|Mercedes|Peugeot|Ferrari|Renault|Porsche|Bugatti|AlphaTauri)\s+/, '');
+
+const stored = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+
+function TimesBoard(ui) {
+  const app = ui.app, prof = app.profile;
+  let i = Math.max(0, MAP_INFO.findIndex((m) => m.id === stored(BOARD_MAP_KEY)));
+  let seq = 0;
+  const sel = h('select', { class: 'tb-sel', title: 'Pick a map' }, ...MAP_INFO.map((m, j) => h('option', { value: j }, m.name)));
+  const list = h('div', { class: 'tb-list' });
+  const foot = h('div', { class: 'tb-foot' });
+  const arrow = (d, text, title) => {
+    const b = h('button', { class: 'tb-arrow', type: 'button', title }, text);
+    b.addEventListener('click', () => go(i + d));
+    return b;
+  };
+  const toggle = h('button', { class: 'tb-toggle', type: 'button', title: 'Hide or show the fastest times' });
+  const el = h('div', { class: 'tb' },
+    h('div', { class: 'tb-head' }, h('span', { class: 'tb-ico', html: icon('clock') }), h('b', {}, 'Fastest times'), toggle),
+    h('div', { class: 'tb-body' }, h('div', { class: 'tb-pick' }, arrow(-1, '<', 'Previous map'), sel, arrow(1, '>', 'Next map')), list, foot));
+  const setOpen = (open) => {
+    el.classList.toggle('collapsed', !open);
+    toggle.textContent = open ? '-' : '+';
+    try { localStorage.setItem(BOARD_OPEN_KEY, open ? '1' : '0'); } catch (e) { /* private mode */ }
+  };
+  toggle.addEventListener('click', () => setOpen(el.classList.contains('collapsed')));
+  setOpen(stored(BOARD_OPEN_KEY) !== '0');
+
+  const load = async () => {
+    const m = MAP_INFO[i];
+    sel.value = String(i);
+    try { localStorage.setItem(BOARD_MAP_KEY, m.id); } catch (e) { /* private mode */ }
+    const mine = ++seq;
+    list.replaceChildren(h('p', { class: 'tb-note' }, 'Loading...'));
+    foot.replaceChildren();
+    let lb;
+    try { lb = await prof.leaderboard(m.id); } catch (e) { if (mine === seq) list.replaceChildren(h('p', { class: 'tb-note' }, e.message)); return; }
+    if (mine !== seq) return; // the map was changed again meanwhile
+    list.replaceChildren(...(lb.top.length ? lb.top.map((r, n) => h('div', { class: 'tb-row' + (r.me ? ' me' : '') + (n < 3 ? ' p' + (n + 1) : '') },
+      h('span', { class: 'tb-rank' }, String(n + 1)),
+      h('span', { class: 'tb-name' }, r.name),
+      h('span', { class: 'tb-car' }, shortCar(r.kart)),
+      h('b', { class: 'tb-time' }, fmtTime(r.total)))) : [h('p', { class: 'tb-note' }, 'No times yet. Be the first!')]));
+    const p = prof.get();
+    const open = !!MAP_BY_ID[m.id] && p.maps.includes(m.id);
+    const rec = p.records[m.id];
+    const you = lb.mine && lb.mine.rank > 10 ? `You: #${lb.mine.rank} (${fmtTime(lb.mine.total)})`
+      : lb.top.some((r) => r.me) ? '' : rec && rec.total ? 'Your best: ' + fmtTime(rec.total) : '';
+    foot.replaceChildren(
+      you ? h('span', { class: 'tb-you' }, you) : h('span'),
+      open ? btn({ label: 'Time Trial', icon: 'clock', cls: 'small', color: '#2fb6ff', onClick: () => ui.show(KartSelect, { next: () => app.startRace({ mode: 'tt', map: m.id }) }) })
+        : h('span', { class: 'tb-note', html: icon('lock') + ' Win it in a Grand Prix' }));
+    if (lb.local) foot.append(h('p', { class: 'tb-note tb-wide' }, 'Test mode: only your own times.'));
+  };
+  const go = (n) => { i = (n + MAP_INFO.length) % MAP_INFO.length; load(); };
+  sel.addEventListener('change', () => go(Number(sel.value)));
+  load();
+  return el;
 }
 
 // ------------------------------------------------------------------ kart select
@@ -270,21 +337,7 @@ export function Profile(ui) {
   };
   const achList = ACHIEVEMENTS.map((a) => h('div', { class: 'ach' + (p.achievements[a.id] ? ' got' : '') }, h('span', { class: 'ach-ico', html: icon(p.achievements[a.id] ? 'star' : 'lock') }), h('span', {}, h('b', {}, a.name), h('br'), h('span', { class: 'muted' }, a.desc)), h('span', { class: 'ach-c' }, '+' + a.coins)));
   const daily = (p.daily || []).map((d) => h('div', { class: 'daily' + (d.done ? ' done' : '') }, h('span', {}, d.name), h('span', { class: 'stat-bar' }, h('i', { style: { width: (Math.min(1, d.progress / d.goal) * 100) + '%' } })), h('b', {}, d.done ? 'Done!' : `${d.progress}/${d.goal}`), h('span', { class: 'ach-c' }, '+' + d.coins)));
-  // online leaderboard for one map at a time
-  const lbBox = h('div', { class: 'lb' });
-  const lbSel = h('select', { class: 'field small' }, ...MAP_INFO.map((m) => h('option', { value: m.id }, m.name)));
-  const loadLb = async () => {
-    lbBox.textContent = 'Loading...';
-    try {
-      const lb = await prof.leaderboard(lbSel.value);
-      lbBox.innerHTML = '';
-      if (!lb.top.length) lbBox.append(h('p', { class: 'muted' }, 'No times yet. Be the first!'));
-      lb.top.forEach((r, i) => lbBox.append(h('div', { class: 'rec-row' + (r.me ? ' me' : '') }, h('span', {}, (i + 1) + '. ' + r.name), h('b', {}, fmtTime(r.total)), h('span', { class: 'muted' }, (KART_BY_ID[r.kart] || {}).name || ''))));
-      if (lb.mine && lb.mine.rank > 10) lbBox.append(h('p', {}, `You: #${lb.mine.rank} (${fmtTime(lb.mine.total)})`));
-      if (lb.local) lbBox.append(h('p', { class: 'muted' }, 'Test mode: only your own times are shown.'));
-    } catch (e) { lbBox.textContent = e.message; }
-  };
-  lbSel.addEventListener('change', loadLb);
+  // (the Time Trial leaderboard is on the main menu now: TimesBoard)
   const el = h('div', { class: 'menu-full' }, header(ui, 'Profile'),
     h('div', { class: 'panel profile-head', style: { '--f1': frame.colors[0], '--f2': frame.colors[1] } },
       h('div', { class: 'avatar' }, h('span', {}, (p.name || '?')[0].toUpperCase())),
@@ -296,10 +349,9 @@ export function Profile(ui) {
     daily.length ? h('div', { class: 'panel' }, h('h3', {}, "Today's challenges"), ...daily) : null,
     h('div', { class: 'panel' }, h('h3', {}, 'Trophies'), h('div', { class: 'trophies' }, ...trophies)),
     h('div', { class: 'panel' }, h('h3', {}, 'Achievements ' + Object.keys(p.achievements || {}).length + '/' + ACHIEVEMENTS.length), h('div', { class: 'ach-grid' }, ...achList)),
-    h('div', { class: 'panel' }, h('h3', {}, 'Personal bests'), recs.length ? h('div', {}, ...recs) : h('p', { class: 'muted' }, 'Set a time in Time Trials.')),
-    h('div', { class: 'panel' }, h('h3', {}, 'Time Trial leaderboard'), lbSel, lbBox),
+    h('div', { class: 'panel' }, h('h3', {}, 'Personal bests'), recs.length ? h('div', {}, ...recs) : h('p', { class: 'muted' }, 'Set a time in Time Trials.'),
+      h('p', { class: 'muted' }, 'The fastest times of everyone are on the main menu.')),
     h('div', { class: 'panel' }, h('h3', {}, 'Recent rewards'), (p.recent || []).length ? h('div', {}, ...(p.recent || []).map((r) => h('div', { class: 'muted' }, r))) : h('p', { class: 'muted' }, 'Race to earn coins.')));
-  loadLb();
   return { el };
 }
 

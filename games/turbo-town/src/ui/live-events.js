@@ -6,6 +6,7 @@ import { live } from '../events/live.js';
 
 const BANNER_MS = 4800;
 const FRESH_MS = 20000; // an event that started less than this ago still gets its banner
+const ANNOUNCE_COLOR = '#ffd23f';
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -33,9 +34,11 @@ export class LiveEventsUI {
       live.clock = () => net.serverNow();
       net.on('events', (m) => live.set(m.list));
       net.on('gift', (m) => live.gift(m));
+      net.on('announce', (m) => live.announce(m));
     }
     live.onChange((list) => this.onList(list));
     live.onGift((g) => this.onGift(g));
+    live.onAnnounce((a) => this.show({ kind: 'announce', a }));
     this.first = true;
     setInterval(() => this.render(), 500);
   }
@@ -79,8 +82,17 @@ export class LiveEventsUI {
     this.busy = true;
     const b = this.banner;
     b.innerHTML = '';
-    let color, title, sub, who;
-    if (item.kind === 'gift') {
+    b.classList.toggle('ann', item.kind === 'announce');
+    let color, title, sub, who, top = 'ADMIN ABUSE!', ms = BANNER_MS;
+    if (item.kind === 'announce') {
+      // an admin's message: their words big in the middle, shown longer when it is long
+      color = ANNOUNCE_COLOR;
+      top = 'ANNOUNCEMENT';
+      title = '';
+      sub = String(item.a.text || '');
+      who = item.a.by ? 'from ' + item.a.by : '';
+      ms = Math.min(11000, BANNER_MS + sub.length * 45);
+    } else if (item.kind === 'gift') {
       color = EVENTS.giftDrop.color;
       title = 'GIFT DROP!';
       sub = `+${Number(item.g.coins).toLocaleString('en-GB')} coins for everyone online`;
@@ -94,12 +106,12 @@ export class LiveEventsUI {
       who = `${e.by ? 'by ' + e.by + ' - ' : ''}${mins} minute${mins === 1 ? '' : 's'}`;
     }
     b.style.setProperty('--ev', color);
-    b.append(el('div', 'ev-b-top', 'ADMIN ABUSE!'), el('div', 'ev-b-title', title), el('div', 'ev-b-sub', sub), who ? el('div', 'ev-b-who', who) : '');
+    b.append(el('div', 'ev-b-top', top), title ? el('div', 'ev-b-title', title) : '', el('div', item.kind === 'announce' ? 'ev-b-msg' : 'ev-b-sub', sub), who ? el('div', 'ev-b-who', who) : '');
     b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
     const g = this.app.game;
     if (g && g.sfx) g.sfx.play('levelup');
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => { b.classList.remove('show'); setTimeout(() => this.next(), 450); }, BANNER_MS);
+    this.timer = setTimeout(() => { b.classList.remove('show'); setTimeout(() => this.next(), 450); }, ms);
   }
 
   // ---------------------------------------------------------------- timers at the top

@@ -65,6 +65,7 @@ async function onlineBoot(app, game, ui) {
       if (!app.online) app.online = new Online(app, net);
       if (!app.gchat) app.gchat = new GlobalChat(net, welcome.me); // the public chat
       else app.gchat.me = welcome.me;
+      app.gchat.admin = !!welcome.admin; // admins: Y types an announcement
       app.menu();
     } catch (e) {
       ui.show(SignIn, { onSignedIn: go, message: e.message }, { replace: true });

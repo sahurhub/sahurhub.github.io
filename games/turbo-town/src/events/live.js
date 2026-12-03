@@ -15,6 +15,10 @@ export const live = {
   // Gift Drop: { by, coins, total }
   gift(info) { for (const fn of [...this.giftListeners]) fn(info); },
   onGift(fn) { this.giftListeners.add(fn); return () => this.giftListeners.delete(fn); },
+  // an admin's announcement: { by, text, at }
+  announceListeners: new Set(),
+  announce(info) { for (const fn of [...this.announceListeners]) fn(info); },
+  onAnnounce(fn) { this.announceListeners.add(fn); return () => this.announceListeners.delete(fn); },
 
   active() { return activeMap(this.list, this.now()); },
   on(id) { return !!this.active()[id]; },

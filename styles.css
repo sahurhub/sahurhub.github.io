@@ -1525,6 +1525,7 @@ html.lg-ready #sheet::after {
 .set-snow { margin-top: 12px; }
 .set-snow-label { display: block; margin: 0 4px 8px; font-size: 14px; font-weight: 650; }
 .seg-full { display: flex; width: 100%; }
+.set-note { margin: 9px 4px 0; font-size: 13px; line-height: 1.45; color: var(--label-2); }
 .seg-full .seg-btn { flex: 1; min-width: 0; padding: 9px 4px; }
 #sheet.is-settings .sheet-body { padding-bottom: 26px; }
 @media (max-width: 400px) {

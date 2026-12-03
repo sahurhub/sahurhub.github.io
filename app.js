@@ -1008,7 +1008,32 @@
             return '<button class="seg-btn" type="button" data-open-mode="' + m.id + '" aria-pressed="' + (m.id === state.openMode) + '">' + escapeHtml(m.label) + '</button>';
           }).join('') +
         '</div>' +
+      '</section>' +
+      // Owners only (hidden until the chat server says this account is an owner, see maintenance.js).
+      '<section class="set-group" id="set-maintenance" hidden>' +
+        '<h3 class="set-title" id="set-maint-title">Maintenance mode (owners only)</h3>' +
+        '<div class="seg seg-full" role="group" aria-labelledby="set-maint-title">' +
+          '<button class="seg-btn" type="button" data-maintenance="off" aria-pressed="true">Off</button>' +
+          '<button class="seg-btn" type="button" data-maintenance="on" aria-pressed="false">On</button>' +
+        '</div>' +
+        '<p class="set-note">When it is on, only owners can use SahurHub. Everyone else sees that it is in maintenance, and any opsec they are playing closes.</p>' +
       '</section>';
+  }
+
+  // Maintenance mode switch (maintenance.js asks the chat server, which checks who is an owner).
+  function syncMaintenance() {
+    var box = $('set-maintenance');
+    if (!box || !window.SahurHubMaintenance) return;
+    var m = window.SahurHubMaintenance.state();
+    box.hidden = !m.owner;
+    box.querySelectorAll('[data-maintenance]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-maintenance') === 'on') === m.on)); });
+  }
+  function setMaintenance(on) {
+    var m = window.SahurHubMaintenance;
+    if (!m || m.state().on === on) return;
+    if (on && !window.confirm('Turn on maintenance mode? Everyone who is not an owner will be shut out straight away, and any opsec they are playing will close.')) return;
+    m.set(on).then(function (d) { showToast(d.on ? 'Maintenance mode is on' : 'SahurHub is open again'); })
+      .catch(function (e) { showToast(e && e.message && e.message !== 'Failed to fetch' ? e.message : 'The server could not be reached'); });
   }
 
   function syncSettings() {
@@ -1033,6 +1058,8 @@
     sheetBody.innerHTML = settingsHtml();
     showSheet();
     if (window.SahurHubScenes) window.SahurHubScenes.previews(sheetBody, { still: reduceMotion() });
+    syncMaintenance();
+    if (window.SahurHubMaintenance) window.SahurHubMaintenance.check(); // up to date, e.g. just signed in
   }
 
   // ---------------------------------------------------------------------------
@@ -2070,6 +2097,12 @@
         here.textContent = '(' + window.SahurHubPlayers.pingerSource + ')(' + JSON.stringify(window.SahurHubPlayers.base) + ', null, "game", ' + JSON.stringify(gameId || '') + ');';
         d.body.appendChild(here);
       }
+      // Maintenance mode closes opsecs in this tab too.
+      if (window.SahurHubMaintenance) {
+        var guard = d.createElement('script');
+        guard.textContent = '(' + window.SahurHubMaintenance.guardSource + ')(' + JSON.stringify(window.SahurHubMaintenance.base) + ', "game");';
+        d.body.appendChild(guard);
+      }
       w.opener = null;
     } catch (e) {
       w.location.href = url;
@@ -2639,6 +2672,8 @@
     var themeOpt = target.closest('[data-set-theme]');
     if (themeOpt) { setThemeChoice(themeOpt.getAttribute('data-set-theme'), themeOpt); return; }
 
+    var maintBtn = target.closest('[data-maintenance]');
+    if (maintBtn) { setMaintenance(maintBtn.getAttribute('data-maintenance') === 'on'); return; }
     var glassOpt = target.closest('[data-set-glass]');
     if (glassOpt) { setGlass(glassOpt.getAttribute('data-set-glass')); return; }
 
@@ -2856,6 +2891,7 @@
       }
     });
 
+    window.addEventListener('sahurhub:maintenance', syncMaintenance);
     setupKeyboardOffset();
   }
 

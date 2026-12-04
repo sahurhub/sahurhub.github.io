@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sahur Chess</title>
+  <meta name="description" content="Sahur Chess: play online, against bots, and review your games.">
+  <meta name="theme-color" content="#161618">
+  <link rel="icon" href="assets/logo.svg?v=1" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Sahur Chess home">
+      <img src="assets/logo.svg?v=1" alt="" width="34" height="34">
+      <span class="brand-name">Sahur <b>Chess</b></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-nav="home">Play</a>
+      <a href="#/bots" data-nav="bots">Bots</a>
+      <a href="#/analysis" data-nav="analysis">Analysis</a>
+      <a href="#/history" data-nav="history">Games</a>
+      <a href="#/leaderboard" data-nav="leaderboard">Leaderboard</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-sound" title="Sound on/off" aria-label="Sound on/off"></button>
+      <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings"></button>
+      <div id="account"></div>
+    </div>
+  </header>
+  <main id="app"></main>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <noscript>Sahur Chess needs JavaScript.</noscript>
+  <script type="module" src="src/main.js?v=2"></script>
+</body>
+</html>

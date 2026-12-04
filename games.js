@@ -201,5 +201,20 @@ window.SAHURHUB_GAMES = [
     url: "games/pizza-place/",
     cover: "covers/pizza-place.jpg",
     isNew: true
+  },
+  {
+    // Sahur Chess. The files are in games/sahur-chess/ in this repository. Bots, pass-and-play, analysis and
+    // reviews run in the browser with no account; online play uses SahurHub Chat accounts (guests can play
+    // casual) through sahurchess-79-72-86-205.nip.io (user service sahurchess, port 10018). Source: Claude Work\chess.
+    id: "sahur-chess",
+    title: "Sahur Chess",
+    category: "Board",
+    tags: ["chess", "board", "strategy", "online", "multiplayer", "rated", "rating", "elo", "bots", "friends", "invite", "review", "analysis", "puzzle", "2 player"],
+    description: "Play chess online with your SahurHub account: rated matches against players near your rating, invite links for friends, or 14 bots from beginner to master. Every move gets a rating, and a coach reviews your match afterwards.",
+    icon: "crown",
+    colors: ["#f4b740", "#161618"],
+    url: "games/sahur-chess/",
+    cover: "covers/sahur-chess.jpg",
+    isNew: true
   }
 ];

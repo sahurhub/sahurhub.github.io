@@ -24,7 +24,8 @@
                 1920 x 1080 or at least 1280 x 720, with the main thing in the middle:
                 small spots (like the Recently Played row) only show the middle square.
                 Without a cover the card shows the icon and colors instead.
-    featured    true for the game shown in the big banner at the top (pick one)
+    featured    true for the game shown in the big banner at the top. Pick one, or two to split the
+                banner in half (side by side, stacked on narrow screens; the first in this list is on the left).
     featuredFit "full" to show the whole cover picture in the banner (on the right, with a
                 blurred copy behind the text) instead of zooming in to fill it. Wider screens only.
     isNew       true to show a "NEW" badge
@@ -215,6 +216,7 @@ window.SAHURHUB_GAMES = [
     colors: ["#f4b740", "#161618"],
     url: "games/sahur-chess/",
     cover: "covers/sahur-chess.jpg",
+    featured: true,
     isNew: true
   }
 ];

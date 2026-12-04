@@ -1891,14 +1891,21 @@
 
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
+  // One or two opsecs can be featured (featured: true in games.js). Two split the banner in half: side by side on
+  // wider screens, one above the other on narrow ones (.featured-pair in styles.css).
   function renderFeatured() {
     var slot = $('featured-slot');
-    var g = GAMES.filter(function (x) { return x.featured; })[0];
-    if (!g) { slot.innerHTML = ''; return; }
-    // featuredFit "full": the whole picture on the right with a blurred copy behind (styles.css).
-    var full = !!(g.cover && g.featuredFit === 'full');
-    slot.innerHTML =
-      '<article class="featured' + (g.cover ? ' has-cover' : '') + (full ? ' fit-full' : '') + '" style="' + artStyle(g) + '">' +
+    var list = GAMES.filter(function (x) { return x.featured; }).slice(0, 2);
+    if (!list.length) { slot.innerHTML = ''; return; }
+    if (list.length === 1) { slot.innerHTML = featuredHtml(list[0], false); return; }
+    slot.innerHTML = '<div class="featured-pair">' + list.map(function (g) { return featuredHtml(g, true); }).join('') + '</div>';
+  }
+
+  function featuredHtml(g, half) {
+    // featuredFit "full": the whole picture on the right with a blurred copy behind (styles.css). Not used on a
+    // half-width banner, which is close enough to 16:9 to show the cover normally.
+    var full = !half && !!(g.cover && g.featuredFit === 'full');
+    return '<article class="featured' + (g.cover ? ' has-cover' : '') + (full ? ' fit-full' : '') + '" style="' + artStyle(g) + '">' +
         (full ? '<span class="featured-backdrop" aria-hidden="true">' + coverImg(g, 'featured-backdrop-img') + '</span>' : '') +
         (g.cover ? coverImg(g, 'featured-cover') : '') +
         '<span class="featured-clip" aria-hidden="true"><span class="featured-shine"></span></span>' +
@@ -3274,13 +3281,12 @@
       [{ opacity: 0, transform: 'translateY(26px)', filter: 'blur(12px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
       { duration: 950, easing: EASE_SOFT, fill: 'backwards' }
     );
-    var featured = document.querySelector('.featured');
-    if (featured) {
+    document.querySelectorAll('.featured').forEach(function (featured, i) {
       featured.animate(
         [{ opacity: 0, transform: 'translateY(34px) scale(.95)' }, { opacity: 1, transform: 'none' }],
-        { duration: 1000, delay: 120, easing: EASE_SOFT, fill: 'backwards' }
+        { duration: 1000, delay: 120 + i * 110, easing: EASE_SOFT, fill: 'backwards' }
       );
-    }
+    });
     var promo = document.querySelector('.promo');
     if (promo) {
       promo.animate(

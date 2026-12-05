@@ -218,5 +218,20 @@ window.SAHURHUB_GAMES = [
     cover: "covers/sahur-chess.jpg",
     featured: true,
     isNew: true
+  },
+  {
+    // SLIP STREAM. The files are in games/slip-stream/ in this repository. Offline for now: designs and best laps are
+    // saved in the player's browser (no accounts, no server). Source: Claude Work\slip-stream. Car model: Formula F226
+    // by CarlosCG31 (CC BY), credited in the garage.
+    id: "slip-stream",
+    title: "Slip Stream",
+    category: "Racing",
+    tags: ["slip stream", "slipstream", "f1", "formula 1", "2026", "race car", "design", "draw", "build", "aero", "aerodynamics", "wind tunnel", "downforce", "livery", "paint", "time trial", "ghost", "wheel", "3d"],
+    description: "Draw your own 2026 race car part by part, test it in a live wind tunnel, then hotlap Slip Stream Park against your ghost. The shape you draw decides your drag and downforce.",
+    icon: "car",
+    colors: ["#22b8e8", "#0b0f16"],
+    url: "games/slip-stream/",
+    cover: "covers/slip-stream.jpg",
+    isNew: true
   }
 ];

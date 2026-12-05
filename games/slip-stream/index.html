@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SLIP STREAM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div class="brand">SLIP <span>STREAM</span></div>
+    <div id="crumb" class="crumb">Garage</div>
+    <div class="design">
+      <input id="designName" maxlength="24" spellcheck="false" title="Click to rename this design">
+      <div class="menuWrap">
+        <button id="designBtn" title="Your saved designs">Designs <b id="slotCount"></b></button>
+        <div id="designMenu" class="menu" hidden></div>
+      </div>
+      <button id="newBtn" title="Start a new design from a template">New</button>
+      <button id="copyBtn" title="Make a copy of this design">Copy</button>
+      <button id="delBtn" title="Delete this design">Delete</button>
+      <span id="saved" class="saved"></span>
+    </div>
+    <div class="spacer"></div>
+    <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="redoBtn" title="Redo (Ctrl+Y)">Redo</button>
+    <div id="legal" class="legal"></div>
+    <button id="tunnelBtn" class="go" title="Test the car in the wind tunnel">Wind tunnel</button>
+    <button id="trackBtn" class="go primary" disabled title="Drive the car round Slip Stream Park">Go on track</button>
+  </header>
+
+  <main id="stage">
+    <section id="view3d">
+      <div id="regs" class="regs"></div>
+      <div id="camBar" class="cam">
+        <button data-cam="q">3/4</button><button data-cam="side">Side</button><button data-cam="front">Front</button>
+        <button data-cam="rear">Rear</button><button data-cam="top">Top</button><button id="spinBtn">Spin</button>
+      </div>
+      <div id="stats3d" class="stats"></div>
+    </section>
+    <div id="splitter" title="Drag to resize"></div>
+    <section id="boardWrap">
+      <canvas id="board"></canvas>
+      <canvas id="paintBoard" hidden></canvas>
+      <div id="partBar" title="Pick the part to draw (keys 1 to 5)"></div>
+      <div id="boardBar">
+        <button id="snapBtn" class="on" title="Snap points to the grid and key lines (hold Shift to move freely)">Snap</button>
+        <button id="fitBtn" title="Show the whole car (F)">Fit</button>
+      </div>
+      <div id="boardInfo"></div>
+    </section>
+  </main>
+
+  <aside id="side">
+    <nav class="tabs">
+      <button data-tab="shape" class="on">Draw</button>
+      <button data-tab="setup">Setup</button><button data-tab="paint">Paint</button>
+    </nav>
+    <div class="tab" data-tab="shape">
+      <div id="shapeUI"></div>
+      <div class="help">
+        <h4>Drawing</h4>
+        <p>Every part has its <b>own drawing</b>. Pick a part with the buttons above the board (or keys <b>1</b> to <b>5</b>). The other parts show faintly behind it.</p>
+        <p><b>Drag</b> a point to move it.</p>
+        <p><b>Click</b> on or near a line to add a point.</p>
+        <p><b>Right-click</b> or <b>double-click</b> a point to remove it (or select it and press Delete).</p>
+        <p><b>Wing elements</b>: drag the line to move the whole element, drag its points to change its angle and curve.</p>
+        <p><b>Arrow keys</b> nudge the selected point by 1 cm (Shift: 5 cm).</p>
+        <p><b>Scroll</b> to zoom, <b>drag empty space</b> to move the board, <b>F</b> to fit.</p>
+      </div>
+      <div class="credit">Car model: Formula F226 by CarlosCG31 (CC BY)</div>
+    </div>
+    <div class="tab" data-tab="setup" hidden><div id="setupUI"></div><div id="massUI"></div></div>
+    <div class="tab" data-tab="paint" hidden><div id="paintUI"></div></div>
+  </aside>
+
+  <main id="tunnel" hidden>
+    <section id="tunnelView">
+      <div id="tReadout" class="readout"></div>
+      <div id="tModes" class="cam tmodes"></div>
+      <div class="tkey"><div id="tKey"></div>
+        <div id="tHint" class="thint">Slow motion. Click and hold on the air to blow orange smoke.</div></div>
+      <div id="tStats" class="stats"></div>
+    </section>
+  </main>
+  <aside id="tunnelSide" hidden>
+    <div class="tab"><div id="tunnelUI"></div></div>
+  </aside>
+
+  <main id="drive" hidden>
+    <section id="driveView"></section>
+  </main>
+  <aside id="driveSide" hidden>
+    <div class="tab"><div id="driveUI"></div></div>
+  </aside>
+</div>
+<div id="dialog" class="dialogBack" hidden><div class="dialog"></div></div>
+<div id="loading"><div>SLIP <span>STREAM</span></div><p>Opening the garage...</p></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

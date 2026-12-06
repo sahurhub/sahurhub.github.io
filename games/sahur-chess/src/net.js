@@ -10,9 +10,10 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch { /* private mode */ } },
 };
 
-export const CHAT_URL = params.get('chat') || (local ? 'http://localhost:10002' : 'https://chat-79-72-86-205.nip.io');
+// ?chat= and ?server= only work on localhost, so a link can never send a SahurHub sign-in to another server.
+export const CHAT_URL = (local && params.get('chat')) || (local ? 'http://localhost:10002' : 'https://chat-79-72-86-205.nip.io');
 // The test copy runs on port 10019 and is reached from a local preview through an SSH tunnel.
-export const SERVER_URL = params.get('server') || (local ? 'ws://localhost:10019' : 'wss://sahurchess-79-72-86-205.nip.io');
+export const SERVER_URL = (local && params.get('server')) || (local ? 'ws://localhost:10019' : 'wss://sahurchess-79-72-86-205.nip.io');
 export const API_URL = SERVER_URL.replace(/^ws/, 'http');
 
 const randomHex = () => { const b = new Uint8Array(32); crypto.getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(''); };

@@ -15,7 +15,8 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
-export const CHAT_URL = params.get('chat') || (local ? 'http://localhost:10002' : 'https://chat-79-72-86-205.nip.io');
+// ?chat= and ?server= only work on localhost, so a link can never send a SahurHub sign-in to another server.
+export const CHAT_URL = (local && params.get('chat')) || (local ? 'http://localhost:10002' : 'https://chat-79-72-86-205.nip.io');
 
 export function chatDevice() {
   let d = store.get(KEYS.device);
@@ -98,7 +99,7 @@ export class LocalNet {
 
 // Where the online server lives. Test copy through an SSH tunnel when the page is on localhost.
 export function defaultServer() {
-  const q = new URLSearchParams(location.search).get('server');
+  const q = local && params.get('server');
   if (q) return q;
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'ws://localhost:10017';
   return 'wss://pizzaplace-79-72-86-205.nip.io';

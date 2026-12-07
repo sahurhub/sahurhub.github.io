@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prop Panic</title>
+  <meta name="description" content="Prop Panic - turn into a chair, a box or a cake and hide in plain sight, or grab the Wobblaster and find the fakes before time runs out.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="hud" hidden></div>
+  <div id="ui"></div>
+  <div id="loading">
+    <div class="logo big"><span>Prop</span><span>Panic</span></div>
+    <div class="bar"><i id="loadbar"></i></div>
+    <p id="loadtext">Putting the chairs out</p>
+  </div>
+  <noscript>Prop Panic needs JavaScript.</noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

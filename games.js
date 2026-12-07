@@ -233,5 +233,19 @@ window.SAHURHUB_GAMES = [
     url: "games/slip-stream/",
     cover: "covers/slip-stream.jpg",
     isNew: true
+  },
+  {
+    // Prop Panic. The files are in games/prop-panic/ in this repository. Guests and SahurHub Chat accounts play online through
+    // proppanic-79-72-86-205.nip.io (user service proppanic, port 10022). Source: Claude Work\prop-panic.
+    id: "prop-panic",
+    title: "Prop Panic",
+    category: "Party",
+    tags: ["prop panic", "hide and seek", "hide", "seek", "hiding", "props", "disguise", "party", "friends", "school", "multiplayer", "online", "rooms", "bots", "funny", "3d"],
+    description: "Turn into a chair, a plant or a bin and hide in plain sight, or grab the Wobblaster and find the fakes before time runs out. Play online with anyone, or make a private room for your friends.",
+    icon: "target",
+    colors: ["#ff3b3b", "#2b6bff"],
+    url: "games/prop-panic/",
+    cover: "covers/prop-panic.jpg",
+    isNew: true
   }
 ];

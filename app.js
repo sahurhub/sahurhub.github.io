@@ -2808,9 +2808,10 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-12-07-cleanup',
+    id: '2026-12-07-adswording',
     date: '7 December 2026',
     items: [
+      { icon: 'page', color: '#34c759', title: 'New Privacy Policy and Terms', text: 'The main page may show ads from Google in future. There are none inside opsecs or chat. Both pages explain the cookies and your choices: the links are at the bottom of Home.' },
       { icon: 'globe', color: '#30b0ff', title: 'Browse has been removed', text: 'Browse isn’t part of SahurHub any more. Chat, Leaderboards and the Shop work just like before.' },
       { icon: 'gear', color: '#8e8e93', title: 'Four opsecs have gone', text: 'F1 Simulator, Snowball Rush, Dune Dash and Military Strike have been removed. The time you spent in them still counts on the leaderboards.' },
       { icon: 'sliders', color: '#ff9f0a', title: 'Drift! and Sahur Chess', text: 'Drift! has three cars for now, and Sahur Chess has 16 piece sets. Classic is still the normal one.' },
@@ -2818,6 +2819,7 @@
     ]
   };
   var PATCH_ICONS = {
+    page: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.4h6.6L18.4 8v11a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 19V5.2A1.8 1.8 0 0 1 7 3.4Z"/><path d="M13.4 3.6v4.6h4.8M8.8 12.4h6M8.8 16.2h4"/></svg>',
     trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 4h9.6v5.2a4.8 4.8 0 0 1-9.6 0Z"/><path d="M7.2 6h-2a1.6 1.6 0 0 0-1.6 1.6c0 2.3 1.8 4 4.2 4M16.8 6h2a1.6 1.6 0 0 1 1.6 1.6c0 2.3-1.8 4-4.2 4"/><path d="M12 14v3M8.4 20.4h7.2M9.7 20.4c.2-2 1-3.4 2.3-3.4s2.1 1.4 2.3 3.4"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></svg>',
     monitor: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4" width="18.4" height="12.6" rx="2.6"/><path d="M8.6 20.2h6.8M12 16.6v3.6"/></svg>',

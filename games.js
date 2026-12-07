@@ -19,7 +19,7 @@
                 (the default), on SahurHub (play.html), or a new tab.
     newTabOnly  true for a game whose site refuses to be shown inside another page;
                 it then always opens in a normal new tab.
-    cover       optional cover picture, for example "covers/snowball-rush.jpg" (a file
+    cover       optional cover picture, for example "covers/turbo-town.jpg" (a file
                 in the covers folder of this repository). Use a landscape 16:9 picture,
                 1920 x 1080 or at least 1280 x 720, with the main thing in the middle:
                 small spots (like the Recently Played row) only show the middle square.
@@ -33,60 +33,6 @@
   The placeholder opsecs were removed on 2026-11-26; only real games are listed.
 */
 window.SAHURHUB_GAMES = [
-  {
-    // The game's files are in games/f1-simulator/ in this repository.
-    id: "f1-simulator",
-    title: "F1 Simulator",
-    category: "Racing",
-    tags: ["f1", "formula 1", "cars", "monza", "3d", "simulator", "racing"],
-    description: "Race the 2026 Formula 1 cars around Monza in 3D. Keyboard or controller.",
-    icon: "car",
-    colors: ["#e10600", "#1e1e2a"],
-    url: "games/f1-simulator/",
-    cover: "covers/f1-simulator.jpg",
-    isNew: true
-  },
-  {
-    // Runs on Google Apps Script; it allows being shown inside other pages.
-    id: "snowball-rush",
-    title: "Snowball Rush",
-    category: "Simulator",
-    tags: ["snow", "snowball", "simulator", "race", "pets", "upgrades", "3d", "winter"],
-    description: "Train your snowball, race it down the hill and hatch pets. Unlock the Spooky and Candy worlds.",
-    icon: "bubbles",
-    colors: ["#7fd8ff", "#2f6bff"],
-    url: "https://script.google.com/macros/s/AKfycbx6X9zeQagijDw4FZseqyrK8oMfDFWXzqFlO9WmKt4LOByaZ2ZxRH6igxqgcSet7KQe/exec",
-    cover: "covers/snowball-rush.jpg",
-    isNew: true
-  },
-  {
-    // A Unity game hosted on jsDelivr (with Playgama ads); it allows being shown
-    // inside other pages.
-    id: "military-strike",
-    title: "Military Strike",
-    category: "Action",
-    tags: ["military", "shooter", "fps", "guns", "army", "war", "sniper", "3d"],
-    description: "A 3D first-person shooter. Pick your loadout, earn XP and unlock new guns like snipers and machine guns.",
-    icon: "target",
-    colors: ["#6b7a3a", "#252a17"],
-    url: "https://cdn.jsdelivr.net/gh/maureenbev/service@c3ee9113a0cc37adb1e8e329fed4398ecb285142/lib/ms.svg",
-    cover: "covers/military-strike.jpg",
-    isNew: true
-  },
-  {
-    // A Unity game on Google Apps Script (files from jsDelivr); it allows being
-    // shown inside other pages.
-    id: "dune-dash",
-    title: "Dune Dash",
-    category: "Arcade",
-    tags: ["dunes", "desert", "ball", "one tap", "jump", "endless", "skins"],
-    description: "Hold to speed down the dunes, let go to fly and hold again to dive. Unlock skins and beat challenges.",
-    icon: "bolt",
-    colors: ["#ffcf6e", "#1fb5bf"],
-    url: "https://script.google.com/macros/s/AKfycbxif2sgdRNG-zqSFKUNZ60ZABnsdBYug037DeKlnuXY1XYyveJlFQK6YHpCX-KiWnC6/exec",
-    cover: "covers/dune-dash.jpg",
-    isNew: true
-  },
   {
     // The game's files are in games/delivery-rush/ in this repository.
     id: "delivery-rush",
@@ -166,7 +112,7 @@ window.SAHURHUB_GAMES = [
     title: "Drift!",
     category: "Racing",
     tags: ["drift", "drifting", "cars", "tandem", "free roam", "open world", "coast", "tyre smoke", "multiplayer", "online", "rooms", "chat", "3d"],
-    description: "Slide round a sunny seaside county with up to 20 friends: a coast road, village lanes, hairpins, the docks and an airfield. 11 cars, all free, drift assists you can switch off, tyre smoke and loose bonnets and doors. Sign in with your SahurHub Chat account.",
+    description: "Slide round a sunny seaside county with up to 20 friends: a coast road, village lanes, hairpins, the docks and an airfield. A BMW M4, an F1 car and a big truck, all free, drift assists you can switch off, tyre smoke and loose bonnets and doors. Sign in with your SahurHub Chat account.",
     icon: "car",
     colors: ["#ff5a1f", "#15213b"],
     url: "games/drift/",

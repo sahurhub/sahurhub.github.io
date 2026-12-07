@@ -4,7 +4,7 @@
 //   DevProfile:    a stand-in that only exists on localhost so the game can be tested
 //                  without the server. Never used on the published site.
 // Both offer the same methods to the rest of the game.
-import { KART_BY_ID } from '../shared/karts.js';
+import { KART_BY_ID, dropRemovedKarts } from '../shared/karts.js';
 import { START_MAPS, levelFromXp, CUPS, LAPS, LAP_COINS } from '../shared/rules.js';
 import { raceRewards, trophyFor, nextCup } from '../shared/rewards.js';
 import { unlockedAt, newUnlocks, paintColors } from '../shared/cosmetics.js';
@@ -94,6 +94,7 @@ export class DevProfile extends BaseProfile {
     let p = null;
     if (!FLAGS.test) { try { p = JSON.parse(localStorage.getItem(this.key) || 'null'); } catch (e) { p = null; } }
     this.data = Object.assign(emptyDev('Tester'), p || {});
+    dropRemovedKarts(this.data);
     this.decorate();
   }
   decorate() {

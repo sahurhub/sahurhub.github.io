@@ -1,4 +1,4 @@
-// TURBO TOWN - the 21 cars (real race cars with their own liveries; the first 8 keep the old
+// TURBO TOWN - the 19 cars (real race cars with their own liveries; the first 8 keep the old
 // kart ids, the 8 added on 2026-11-28 and the 5 added on 2026-12-03 are named after the car).
 // Shared by the game and the server (pure data).
 // Stats are 1-10. Every kart trades something away; none is best at everything.
@@ -60,12 +60,6 @@ export const KARTS = [
   },
   // added 2026-11-28, cheapest first; prices follow the measured ratings below
   {
-    id: 'at01', name: 'AlphaTauri AT01', price: 2900, level: 10,
-    blurb: 'The 2020 Monza winner. Quick in a straight line and easy to drive.',
-    stats: { speed: 8, accel: 7, handling: 7, drift: 6, braking: 6, weight: 5, offroad: 5, grip: 5 },
-    stability: 0.85, recovery: 1.0, colors: ['#1b2a4a', '#ffffff'],
-  },
-  {
     id: 'porsche919', name: 'Porsche 919 Hybrid', price: 3400, level: 11,
     blurb: 'A Le Mans winner with a hybrid kick. Heavy and planted: shrugs off hits and bumps.',
     stats: { speed: 9, accel: 9, handling: 6, drift: 5, braking: 8, weight: 9, offroad: 5, grip: 7 },
@@ -115,12 +109,6 @@ export const KARTS = [
     stability: 0.75, recovery: 1.0, colors: ['#c8102e', '#111111'],
   },
   {
-    id: 'rp20', name: 'Racing Point RP20', price: 3200, level: 11,
-    blurb: 'The 2020 "pink Mercedes" that won in Sakhir. Quick and well balanced.',
-    stats: { speed: 8, accel: 8, handling: 7, drift: 6, braking: 7, weight: 5, offroad: 4, grip: 6 },
-    stability: 0.9, recovery: 1.0, colors: ['#f596c8', '#1e5aa8'],
-  },
-  {
     id: 'bgp001', name: 'Brawn BGP 001', price: 4700, level: 13,
     blurb: 'The 2009 champion from a brand new team. Fast and sharp in the corners.',
     stats: { speed: 9, accel: 8, handling: 8, drift: 6, braking: 7, weight: 5, offroad: 4, grip: 5 },
@@ -141,6 +129,19 @@ export const KARTS = [
 
 export const KART_BY_ID = Object.fromEntries(KARTS.map((k) => [k.id, k]));
 
+// Cars taken out of the game, and what they cost. Their model licences don't allow use on a site
+// with ads (2026-12-07: AlphaTauri AT01 and Racing Point RP20). Don't use these ids again.
+export const REMOVED_KARTS = { at01: 2900, rp20: 3200 };
+
+// Take removed cars out of a profile and give their price back, once. Returns the ids taken out.
+export function dropRemovedKarts(p) {
+  const gone = p.karts.filter((id) => REMOVED_KARTS[id] != null);
+  if (gone.length) p.karts = p.karts.filter((id) => REMOVED_KARTS[id] == null);
+  for (const id of gone) { p.coins += REMOVED_KARTS[id]; delete p.look[id]; }
+  if (!KART_BY_ID[p.kart]) p.kart = 'starter';
+  return gone;
+}
+
 // How good each car is overall (1-100), measured on 2026-11-28: every car ran 3 laps alone
 // with the same expert computer driver on Blossom Valley, Sunburst Speedway, Mushroom
 // Meadow, Grand Prix Circuit and Haunted Hollow; each car's middle three results (time
@@ -149,10 +150,10 @@ export const KART_BY_ID = Object.fromEntries(KARTS.map((k) => [k.id, k]));
 // weakest first. Re-measure if stats change.
 // The 5 cars added on 2026-12-03 were measured the same way (two runs per map, all 21 cars)
 // and slotted into this scale next to the cars they matched: W11 with the MCL39 and RB19, W10
-// with the Bolide, Brawn with the MCL35M, RP20 with the AT01 and R26, Virgin the slowest.
+// with the Bolide, Brawn with the MCL35M, Virgin the slowest.
 export const KART_RATING = {
-  vr01: 42, drifter: 45, starter: 48, breeze: 54, speedster: 55, frost: 56, hauler: 60, at01: 66, thunder: 71,
-  rocket: 73, rp20: 75, porsche919: 77, r26: 77, f2004: 84, bgp001: 86, mcl35m: 89, bolide: 92, w10: 93,
+  vr01: 42, drifter: 45, starter: 48, breeze: 54, speedster: 55, frost: 56, hauler: 60, thunder: 71,
+  rocket: 73, porsche919: 77, r26: 77, f2004: 84, bgp001: 86, mcl35m: 89, bolide: 92, w10: 93,
   mcl39: 95, w11: 97, rb19: 98,
 };
 export const kartRating = (id) => KART_RATING[id] ?? 50;

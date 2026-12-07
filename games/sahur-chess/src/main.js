@@ -260,7 +260,7 @@ function openSettings() {
       themes.append(h('button', { class: 'theme-sw' + (S.get('board') === id ? ' on' : ''), onclick: () => { S.set('board', id); paint(); } },
         h('div', { class: 'mini' }, ...[t.light, t.dark, t.dark, t.light].map((c) => h('div', { style: { background: c } }))), h('span', {}, t.name)));
     }
-    // 33 piece sets: show the first two rows, and all of them after "Show all" (or when the chosen set is further down).
+    // 16 piece sets: show the first two rows, and all of them after "Show all" (or when the chosen set is further down).
     const pieces = h('div', { class: 'piece-grid' });
     const pieceIds = Object.keys(S.PIECE_SETS);
     const FIRST_PIECES = 10;
@@ -314,7 +314,7 @@ function pieceCredits() {
   }
   const list = h('ul', { class: 'piece-credits' });
   for (const [lic, byAuthor] of byLicence) {
-    list.append(h('li', {}, h('a', { href: S.LICENCE_URLS[lic], target: '_blank', rel: 'noopener' }, lic), lic.includes('NC') ? ' (NC)' : '', ': ',
+    list.append(h('li', {}, h('a', { href: S.LICENCE_URLS[lic], target: '_blank', rel: 'noopener' }, lic), ': ',
       [...byAuthor].map(([author, names]) => `${names.join(', ')} by ${author}`).join(' · ')));
   }
   return list;
@@ -327,7 +327,7 @@ function openCredits() {
     h('p', {}, 'Sahur Chess, its logo, colours and sounds were made for SahurHub.'),
     p('Stockfish 19', ['by the Stockfish developers, GPL-3. Browser build stockfish.js by Nathan Rugg. ', h('a', { href: 'vendor/stockfish/COPYING.txt', target: '_blank' }, 'Licence'), ' · ', h('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener' }, 'Source')]),
     p('chess.js', ['by Jeff Hlywa, BSD-2. ', h('a', { href: 'shared/chess.js.LICENSE.txt', target: '_blank' }, 'Licence')]),
-    p('Pieces', 'from the Lichess project, files unchanged. Sets marked NC are for non-commercial use only.'),
+    p('Pieces', 'from the Lichess project, files unchanged.'),
     pieceCredits(),
     p('Opening names', 'lichess-org/chess-openings, CC0 public domain.'),
     p('Icons', ['Lucide by Lucide Icons and Contributors, ISC (some icons from Feather by Cole Bemis, MIT) · Phosphor by Phosphor Icons, MIT · Tabler by Pawel Kuna, MIT. Licences: ',

@@ -11,42 +11,25 @@ export const BOARD_THEMES = {
   sand:   { name: 'Sand',   light: '#f3ebd8', dark: '#c9ae7d' },
 };
 
-// Piece sets, all from the Lichess project (lichess-org/lila, public/piece), files unchanged. Most allow any use; the
-// CC BY-NC-SA / CC BY-NC ones are for non-commercial use only (the user agreed to them on 2026-12-04: SahurHub is free).
+// Piece sets, all from the Lichess project (lichess-org/lila, public/piece), files unchanged, and all allowed on a site that
+// makes money. The 17 non-commercial sets were taken out on 2026-12-07 because SahurHub is getting ads; they are in
+// backups\nc-pieces-removed-20261207. Don't add CC BY-NC sets again.
 // New ones: tools\get-pieces.ps1 downloads them, tools\check-pieces.ps1 checks them and copies them to pieces/.
 // ext: file type when it is not svg. The order here is the order in Settings (best-known modern sets first).
-const NC = 'CC BY-NC-SA 4.0';
 export const PIECE_SETS = {
   cburnett:   { name: 'Classic', author: 'Colin M.L. Burnett', licence: 'GPLv2+' },
-  staunty:    { name: 'Staunty', author: 'sadsnake1', licence: NC },
-  maestro:    { name: 'Maestro', author: 'sadsnake1', licence: NC },
-  california: { name: 'California', author: 'Jerry S.', licence: NC },
-  cardinal:   { name: 'Cardinal', author: 'sadsnake1', licence: NC },
-  tatiana:    { name: 'Tatiana', author: 'sadsnake1', licence: NC },
-  gioco:      { name: 'Gioco', author: 'sadsnake1', licence: NC },
   merida:     { name: 'Merida', author: 'Armando Hernandez Marroquin', licence: 'GPLv2+' },
   chessnut:   { name: 'Chessnut', author: 'Alexis Luengas', licence: 'Apache 2.0' },
   fantasy:    { name: 'Fantasy', author: 'Maurizio Monge', licence: 'MIT' },
   celtic:     { name: 'Celtic', author: 'Maurizio Monge', licence: 'MIT' },
   spatial:    { name: 'Spatial', author: 'Maurizio Monge', licence: 'MIT' },
   papercut:   { name: 'Papercut', author: 'Nikolay Anzarov', licence: 'CC BY 4.0' },
-  fresca:     { name: 'Fresca', author: 'sadsnake1', licence: NC },
-  dubrovny:   { name: 'Dubrovny', author: 'sadsnake1', licence: NC },
-  icpieces:   { name: 'IC Pieces', author: 'sadsnake1', licence: NC },
-  caliente:   { name: 'Caliente', author: 'avi', licence: NC },
-  cooke:      { name: 'Cooke', author: 'fejfar', licence: NC },
-  monarchy:   { name: 'Monarchy', author: 'slither77', licence: NC, ext: 'webp' },
-  chessboart: { name: 'ChessboArt', author: 'Michał Fudalej / ChessboArt', licence: NC },
-  'minimal-warmth': { name: 'Warmth', author: 'blunder_reign', licence: NC },
   firi:       { name: 'Firi', author: 'James Faure', licence: 'CC BY 4.0' },
   totoy:      { name: 'Totoy', author: 'Kosal Sen', licence: 'CC BY 4.0' },
   rhosgfx:    { name: 'Rhos', author: 'RhosGFX', licence: 'CC0 1.0' },
   mpchess:    { name: 'MPChess', author: 'Maxime Chupin', licence: 'GPLv3+' },
   pirouetti:  { name: 'Pirouetti', author: 'pirouetti', licence: 'AGPLv3+' },
-  anarcandy:  { name: 'Anarcandy', author: 'caderek', licence: NC },
-  horsey:     { name: 'Horsey', author: 'cham and michael1241', licence: NC },
   pixel:      { name: 'Pixel', author: 'therealqtpi', licence: 'AGPLv3+' },
-  xkcd:       { name: 'xkcd', author: 'Randall Munroe', licence: 'CC BY-NC 2.5' },
   letter:     { name: 'Letter', author: 'usolando', licence: 'AGPLv3+' },
   shapes:     { name: 'Shapes', author: 'flugsio', licence: 'CC BY-SA 4.0' },
   'kiwen-suwi': { name: 'Kiwen-suwi', author: 'neverRare', licence: 'CC BY 4.0' },
@@ -62,8 +45,6 @@ export const LICENCE_URLS = {
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
   'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
-  'CC BY-NC-SA 4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
-  'CC BY-NC 2.5': 'https://creativecommons.org/licenses/by-nc/2.5/',
 };
 
 const DEFAULTS = {

@@ -298,8 +298,6 @@
   var leaderboardBtn = $('leaderboard-btn');
   var nextupGlass = $('nextup-glass');
   var chatGlass = $('chat-glass');
-  var browseGlass = $('browse-glass');
-  var browseBtn = $('browse-btn');
   var playersGlass = $('players-glass');
   var playersEl = $('players');
   var coinChip = $('coin-chip');
@@ -332,7 +330,7 @@
   // ---------------------------------------------------------------------------
 
   var lg = null;
-  var GLASS_ELEMENTS = [leaderboardBtn, settingsBtn, statsBtn, nextupGlass, chatGlass, browseGlass, playersGlass, tabbar, lensEl, searchbar, searchBtn, sheet];
+  var GLASS_ELEMENTS = [leaderboardBtn, settingsBtn, statsBtn, nextupGlass, chatGlass, playersGlass, tabbar, lensEl, searchbar, searchBtn, sheet];
 
   // The sheet shows a game's details, Settings, Stats or Leaderboards.
   function sheetIsOpen() { return !!(state.sheetGame || state.settingsOpen || state.statsOpen || state.leaderboardOpen); }
@@ -355,7 +353,7 @@
     };
     var extra;
     if (el === settingsBtn || el === leaderboardBtn || el === statsBtn) extra = { blurAmount: 0.3, cornerRadius: 22, zRadius: 16, button: true, shadowSpread: 10 };
-    else if (el === nextupGlass || el === chatGlass || el === browseGlass || el === playersGlass) extra = { blurAmount: 0.36, cornerRadius: 22, zRadius: 16, shadowSpread: 10 };
+    else if (el === nextupGlass || el === chatGlass || el === playersGlass) extra = { blurAmount: 0.36, cornerRadius: 22, zRadius: 16, shadowSpread: 10 };
     else if (el === searchBtn) extra = { blurAmount: 0.34, cornerRadius: 31, zRadius: 22, button: true };
     else if (el === lensEl) extra = { blurAmount: 0, refraction: 1.15, chromAberration: 0.14, edgeHighlight: 0.3, specular: 0.7, fresnel: dark ? 0.9 : 1.2, cornerRadius: 40, zRadius: 36, brightness: dark ? -0.08 : 0.08, saturation: 0.15, shadowOpacity: dark ? 0.4 : 0.22, shadowSpread: 16, shadowOffsetY: 6 };
     else if (el === sheet) extra = { blurAmount: 1, refraction: 0.55, cornerRadius: 36, zRadius: 30, brightness: dark ? -0.36 : 0.26, saturation: 0.35, shadowOpacity: dark ? 0.55 : 0.24, shadowSpread: 30, shadowOffsetY: 10 };
@@ -370,7 +368,7 @@
   }
 
   function visibleGlass() {
-    var list = [settingsBtn, leaderboardBtn, statsBtn, nextupGlass, chatGlass, browseGlass, playersGlass, searchBtn, state.searchOpen ? searchbar : tabbar];
+    var list = [settingsBtn, leaderboardBtn, statsBtn, nextupGlass, chatGlass, playersGlass, searchBtn, state.searchOpen ? searchbar : tabbar];
     if (lens.shown) list.push(lensEl);
     if (sheetIsOpen()) list.push(sheet);
     return list;
@@ -1130,9 +1128,10 @@
     Object.keys(s.games).forEach(function (id) {
       var r = s.games[id];
       var g = BY_ID[id];
-      if (!g || !r) return; // an opsec that was removed from games.js
+      if (!r) return;
       gameMs += r.ms || 0;
       plays += r.plays || 0;
+      if (!g) return; // an opsec that was removed from games.js: its time still counts, but it isn't listed
       if ((r.ms || 0) > 0 || (r.plays || 0) > 0) played.push({ game: g, ms: r.ms || 0, plays: r.plays || 0 });
     });
     played.sort(function (a, b) { return b.ms - a.ms || b.plays - a.plays; });
@@ -2809,12 +2808,13 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-12-03-leaderboards',
-    date: '3 December 2026',
+    id: '2026-12-07-cleanup',
+    date: '7 December 2026',
     items: [
-      { icon: 'trophy', color: '#ff9f0a', title: 'New: Leaderboards', text: 'Press Leaderboards at the top of SahurHub (where Desktop used to be) to see who has spent the most time on SahurHub, in opsecs, and in total. Switch between all time and this week, or pick one opsec to see its own board.' },
-      { icon: 'clock', color: '#30b0ff', title: 'What counts', text: 'Time counts while SahurHub or an opsec is open on your screen and you’re signed in to SahurHub Chat. Your time from before then comes from your Stats, so it counts too. Rather not be listed? Switch off “Show me on the leaderboards” and you won’t appear on any board.' },
-      { icon: 'monitor', color: '#8e8e93', title: 'Desktop Mode has been removed', text: 'Desktop Mode is gone to make room for Leaderboards. Everything else works just like before.' }
+      { icon: 'globe', color: '#30b0ff', title: 'Browse has been removed', text: 'Browse isn’t part of SahurHub any more. Chat, Leaderboards and the Shop work just like before.' },
+      { icon: 'gear', color: '#8e8e93', title: 'Four opsecs have gone', text: 'F1 Simulator, Snowball Rush, Dune Dash and Military Strike have been removed. The time you spent in them still counts on the leaderboards.' },
+      { icon: 'sliders', color: '#ff9f0a', title: 'Drift! and Sahur Chess', text: 'Drift! has three cars for now, and Sahur Chess has 16 piece sets. Classic is still the normal one.' },
+      { icon: 'trophy', color: '#ff375f', title: 'Turbo Town', text: 'The AlphaTauri AT01 and Racing Point RP20 have gone. If you owned one, you get your coins back. The RB19, W11 and W10 have a new look and are just as fast.' }
     ]
   };
   var PATCH_ICONS = {
@@ -2895,72 +2895,6 @@
       chatBtn.classList.remove('is-loading');
       console.warn('SahurHub: the chat could not load.', err);
       showToast('The chat could not load. Check your connection.');
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // Browse (added 2026-11-23): a web browser inside SahurHub. browse.js and
-  // browse.css load the first time the Browse button is pressed.
-  // ---------------------------------------------------------------------------
-
-  var BROWSE_VERSION = '?v=20261124c';
-  var browseModule = null;
-  var browseLoading = null;
-
-  function loadBrowse() {
-    if (browseModule) return Promise.resolve(browseModule);
-    if (!browseLoading) {
-      var css = new Promise(function (resolve) {
-        if (document.getElementById('browse-css')) { resolve(); return; }
-        var link = document.createElement('link');
-        link.id = 'browse-css';
-        link.rel = 'stylesheet';
-        link.href = 'browse.css' + BROWSE_VERSION;
-        link.onload = resolve;
-        link.onerror = resolve;
-        document.head.appendChild(link);
-      });
-      browseLoading = Promise.all([css, import('./browse.js' + BROWSE_VERSION)]).then(function (res) {
-        browseModule = res[1];
-        return browseModule;
-      });
-      browseLoading.catch(function () { browseLoading = null; });
-    }
-    return browseLoading;
-  }
-
-  var browseApi = {
-    loadChat: loadChat,
-    openChat: function () { loadChat().then(function (m) { m.open(chatBtn); }); },
-    // "Get more themes in the Shop": close Browse and go to the Shop tab
-    openShop: function () {
-      if (browseModule && browseModule.isOpen()) browseModule.close();
-      selectTab('shop');
-    },
-    toast: showToast,
-    onChange: function (open) {
-      document.body.classList.toggle('browse-open', open);
-      browseBtn.classList.toggle('is-active', open);
-      browseBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
-      browseBtn.setAttribute('aria-label', open ? 'Close Browse' : 'Open Browse');
-      if (open) {
-        if (sheetIsOpen()) closeSheet(true);
-        if (state.searchOpen) closeSearch();
-        if (window.SahurHubCountdown) window.SahurHubCountdown.closePanel();
-      }
-      refreshGlass();
-    }
-  };
-
-  function toggleBrowse() {
-    browseBtn.classList.add('is-loading');
-    loadBrowse().then(function (m) {
-      browseBtn.classList.remove('is-loading');
-      if (m.isOpen()) m.close(); else m.open(browseApi);
-    }).catch(function (err) {
-      browseBtn.classList.remove('is-loading');
-      console.warn('SahurHub: Browse could not load.', err);
-      showToast('Browse could not load. Check your connection.');
     });
   }
 
@@ -3195,18 +3129,6 @@
       chatBtn.addEventListener(type, function () {
         chatBtn.classList.remove('is-pressed');
         chatGlass.classList.remove('is-pressed');
-      });
-    });
-
-    browseBtn.addEventListener('click', toggleBrowse);
-    browseBtn.addEventListener('pointerdown', function () {
-      browseBtn.classList.add('is-pressed');
-      browseGlass.classList.add('is-pressed');
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (type) {
-      browseBtn.addEventListener(type, function () {
-        browseBtn.classList.remove('is-pressed');
-        browseGlass.classList.remove('is-pressed');
       });
     });
 

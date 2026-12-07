@@ -27,6 +27,18 @@
     <p id="loadtext">Putting the chairs out</p>
   </div>
   <noscript>Prop Panic needs JavaScript.</noscript>
-  <script type="module" src="src/main.js"></script>
+  <script>
+    // If a file does not arrive, try again by itself twice, then say so. (Kept in the tab only.)
+    function loadFailed() {
+      var n = 9, t = document.getElementById('loadtext');
+      try { n = +sessionStorage.getItem('proppanic.tries') || 0; sessionStorage.setItem('proppanic.tries', n + 1); } catch (e) { /* no storage: do not loop */ }
+      if (n < 2) { if (t) t.textContent = 'Something did not arrive. Trying again'; setTimeout(function () { location.reload(); }, 1200 + n * 2000); return; }
+      try { sessionStorage.removeItem('proppanic.tries'); } catch (e) { /* no storage */ }
+      if (t) t.textContent = 'Prop Panic could not load. Check your internet, then reload the page.';
+    }
+    function loadStarted() { window.codeArrived = true; try { sessionStorage.removeItem('proppanic.tries'); } catch (e) { /* no storage */ } }
+    setTimeout(function () { var t = document.getElementById('loadtext'); if (!window.codeArrived && t) t.textContent = 'This is taking a while. If nothing happens, reload the page.'; }, 15000);
+  </script>
+  <script type="module" src="src/main.js" onload="loadStarted()" onerror="loadFailed()"></script>
 </body>
 </html>

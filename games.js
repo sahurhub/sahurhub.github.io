@@ -193,5 +193,19 @@ window.SAHURHUB_GAMES = [
     url: "games/prop-panic/",
     cover: "covers/prop-panic.jpg",
     isNew: true
+  },
+  {
+    // Skidfire. The files are in games/skidfire/ in this repository. Offline for now (no accounts, no server): practice on
+    // the map Spillway with a rifle and a knife. Bots, Free-for-all and online play come in later updates. Source: Claude Work\skidfire.
+    id: "skidfire",
+    title: "Skidfire",
+    category: "Shooter",
+    tags: ["skidfire", "fps", "shooter", "first person", "slide", "sliding", "parkour", "movement", "speed", "rifle", "knife", "aim", "practice", "targets", "spillway", "3d"],
+    description: "A fast first-person shooter where chaining slides makes you quicker, up to 150% speed, and moving never spoils your aim. Practice on Spillway with a rifle and a knife; bots and more modes are on the way.",
+    icon: "target",
+    colors: ["#ff6a2b", "#0d1517"],
+    url: "games/skidfire/",
+    cover: "covers/skidfire.jpg",
+    isNew: true
   }
 ];

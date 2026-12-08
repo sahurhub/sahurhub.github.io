@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skidfire</title>
+  <meta name="description" content="Skidfire - a fast shooter where sliding makes you quicker and moving never spoils your aim.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="hud" hidden></div>
+  <div id="ui"></div>
+  <div id="loading">
+    <div class="logo">Skid<b>fire</b></div>
+    <div class="bar"><i id="loadbar"></i></div>
+    <p id="loadtext">Opening the gates</p>
+  </div>
+  <noscript>Skidfire needs JavaScript.</noscript>
+  <script>
+    // If a file does not arrive, try again by itself twice, then say so. (Kept in the tab only.)
+    function loadFailed() {
+      var n = 9, t = document.getElementById('loadtext');
+      try { n = +sessionStorage.getItem('skidfire.tries') || 0; sessionStorage.setItem('skidfire.tries', n + 1); } catch (e) { /* no storage: do not loop */ }
+      if (n < 2) { if (t) t.textContent = 'Something did not arrive. Trying again'; setTimeout(function () { location.reload(); }, 1200 + n * 2000); return; }
+      try { sessionStorage.removeItem('skidfire.tries'); } catch (e) { /* no storage */ }
+      if (t) t.textContent = 'Skidfire could not load. Check your internet, then reload the page.';
+    }
+    function loadStarted() { window.codeArrived = true; try { sessionStorage.removeItem('skidfire.tries'); } catch (e) { /* no storage */ } }
+    setTimeout(function () { var t = document.getElementById('loadtext'); if (!window.codeArrived && t) t.textContent = 'This is taking a while. If nothing happens, reload the page.'; }, 15000);
+  </script>
+  <script type="module" src="src/main.js" onload="loadStarted()" onerror="loadFailed()"></script>
+</body>
+</html>

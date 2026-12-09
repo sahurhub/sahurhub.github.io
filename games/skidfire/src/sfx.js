@@ -18,6 +18,18 @@ const click = (c, o, t, f, v) => { hiss(c, o, t, 0.03, v, 'bandpass', f, f * 0.7
 
 export const SOUNDS = {
   shot: (c, o, t) => { const k = 0.94 + Math.random() * 0.12; hiss(c, o, t, 0.05, 0.95, 'highpass', 1800 * k, 700); hiss(c, o, t, 0.16, 0.9, 'lowpass', 5200 * k, 420); tone(c, o, t, 'triangle', 190 * k, 46, 0.13, 0.85); hiss(c, o, t + 0.03, 0.42, 0.13, 'bandpass', 1300, 320, 0.7); },
+  heavy: (c, o, t) => { const k = 0.94 + Math.random() * 0.1; hiss(c, o, t, 0.06, 1, 'highpass', 1400 * k, 600); hiss(c, o, t, 0.22, 1, 'lowpass', 4200 * k, 300); tone(c, o, t, 'triangle', 150 * k, 38, 0.18, 1); hiss(c, o, t + 0.04, 0.5, 0.16, 'bandpass', 1000, 260, 0.7); },
+  smg: (c, o, t) => { const k = 0.94 + Math.random() * 0.12; hiss(c, o, t, 0.04, 0.8, 'highpass', 2400 * k, 1000); hiss(c, o, t, 0.1, 0.7, 'lowpass', 6000 * k, 600); tone(c, o, t, 'triangle', 260 * k, 70, 0.08, 0.6); hiss(c, o, t + 0.02, 0.25, 0.08, 'bandpass', 1600, 500, 0.7); },
+  boom: (c, o, t) => { const k = 0.95 + Math.random() * 0.08; hiss(c, o, t, 0.09, 1, 'highpass', 900 * k, 300); hiss(c, o, t, 0.35, 1, 'lowpass', 3000 * k, 160); tone(c, o, t, 'sine', 95 * k, 30, 0.3, 1); hiss(c, o, t + 0.05, 0.7, 0.2, 'bandpass', 700, 200, 0.6); },
+  crack: (c, o, t) => { const k = 0.96 + Math.random() * 0.06; hiss(c, o, t, 0.05, 1, 'highpass', 3000 * k, 1400); hiss(c, o, t, 0.3, 1, 'lowpass', 5000 * k, 220); tone(c, o, t, 'triangle', 130 * k, 34, 0.26, 1); hiss(c, o, t + 0.06, 0.9, 0.18, 'bandpass', 900, 180, 0.5); },
+  pop: (c, o, t) => { const k = 0.94 + Math.random() * 0.12; hiss(c, o, t, 0.04, 0.8, 'highpass', 2200 * k, 900); hiss(c, o, t, 0.12, 0.75, 'lowpass', 5000 * k, 500); tone(c, o, t, 'triangle', 240 * k, 60, 0.1, 0.7); },
+  bang: (c, o, t) => { const k = 0.94 + Math.random() * 0.1; hiss(c, o, t, 0.05, 1, 'highpass', 1600 * k, 700); hiss(c, o, t, 0.2, 1, 'lowpass', 4400 * k, 320); tone(c, o, t, 'triangle', 170 * k, 42, 0.16, 0.95); hiss(c, o, t + 0.04, 0.45, 0.14, 'bandpass', 1100, 300, 0.7); },
+  pump: (c, o, t) => { hiss(c, o, t, 0.09, 0.4, 'bandpass', 700, 1300, 1.4, 0.02); click(c, o, t + 0.06, 900, 0.55); hiss(c, o, t + 0.16, 0.08, 0.4, 'bandpass', 1300, 800, 1.4, 0.02); click(c, o, t + 0.22, 1400, 0.6); },
+  shell: (c, o, t) => { hiss(c, o, t, 0.06, 0.25, 'bandpass', 1200, 2000, 2); click(c, o, t + 0.05, 1100, 0.45); tone(c, o, t + 0.05, 'triangle', 400, 250, 0.05, 0.15); },
+  cycle: (c, o, t) => { click(c, o, t, 1500, 0.45); hiss(c, o, t + 0.05, 0.1, 0.3, 'bandpass', 1100, 1700, 1.6, 0.02); click(c, o, t + 0.2, 1900, 0.5); click(c, o, t + 0.34, 1200, 0.55); },
+  zoom: (c, o, t) => { hiss(c, o, t, 0.08, 0.2, 'bandpass', 2400, 3600, 2.5, 0.02); click(c, o, t + 0.06, 2800, 0.15); },
+  slidepull: (c, o, t) => { click(c, o, t, 1700, 0.45); click(c, o, t + 0.09, 2200, 0.5); },
+  cylinder: (c, o, t) => { hiss(c, o, t, 0.1, 0.25, 'bandpass', 1400, 2400, 2.2, 0.02); for (let i = 0; i < 3; i++) click(c, o, t + 0.08 + i * 0.05, 2600 - i * 200, 0.25); },
   dry: (c, o, t) => click(c, o, t, 2600, 0.7),
   magout: (c, o, t) => { click(c, o, t, 1500, 0.4); hiss(c, o, t + 0.04, 0.12, 0.14, 'bandpass', 1600, 900, 2); },
   magin: (c, o, t) => { hiss(c, o, t, 0.08, 0.14, 'bandpass', 900, 1500, 2); click(c, o, t + 0.07, 1050, 0.6); tone(c, o, t + 0.07, 'triangle', 160, 90, 0.07, 0.3); },
@@ -45,9 +57,25 @@ export const SOUNDS = {
   ping: (c, o, t) => { const f = 2000 + Math.random() * 1600; tone(c, o, t, 'triangle', f, f * 0.94, 0.2, 0.16); hiss(c, o, t, 0.04, 0.3, 'highpass', 3000, 2000); },
   knock: (c, o, t) => { tone(c, o, t, 'triangle', 420, 170, 0.07, 0.4); hiss(c, o, t, 0.05, 0.25, 'bandpass', 1200, 500); },
   ui: (c, o, t) => { tone(c, o, t, 'square', 980, 1240, 0.035, 0.09); },
+  // Bomb Defusal
+  beep: (c, o, t) => { tone(c, o, t, 'square', 2650, 2650, 0.07, 0.16); tone(c, o, t, 'sine', 5300, 5300, 0.05, 0.05); },
+  beep2: (c, o, t) => { tone(c, o, t, 'square', 3100, 3100, 0.05, 0.2); },
+  arming: (c, o, t) => { [1450, 1180, 1620, 1320, 1500, 1200, 1700].forEach((f, i) => { tone(c, o, t + i * 0.36, 'square', f, f, 0.06, 0.1); click(c, o, t + i * 0.36, 2400, 0.12); }); },
+  planted: (c, o, t) => { tone(c, o, t, 'square', 1900, 1900, 0.09, 0.16); tone(c, o, t + 0.12, 'square', 2500, 2500, 0.16, 0.18); click(c, o, t + 0.02, 1500, 0.4); },
+  snip: (c, o, t) => { hiss(c, o, t, 0.25, 0.25, 'bandpass', 1200, 2400, 1.5, 0.03); for (let i = 0; i < 4; i++) click(c, o, t + 0.25 + i * 0.5, 2100 + i * 150, 0.3); },
+  defused: (c, o, t) => { click(c, o, t, 1600, 0.5); [1800, 1350, 900].forEach((f, i) => tone(c, o, t + 0.06 + i * 0.09, 'triangle', f, f * 0.98, 0.12, 0.2)); },
+  blast: (c, o, t) => { hiss(c, o, t, 0.2, 1, 'highpass', 700, 200); hiss(c, o, t, 1.6, 1, 'lowpass', 2400, 60, 0.7, 0.004); tone(c, o, t, 'sine', 72, 22, 1.4, 1); tone(c, o, t + 0.02, 'triangle', 140, 30, 0.6, 0.7); hiss(c, o, t + 0.2, 2.8, 0.25, 'lowpass', 900, 80, 0.5, 0.2); },
+  round: (c, o, t) => { [523, 659, 784].forEach((f, i) => tone(c, o, t + i * 0.11, 'triangle', f, f, 0.18, 0.18)); },
+  go: (c, o, t) => { tone(c, o, t, 'square', 880, 880, 0.08, 0.1); tone(c, o, t + 0.1, 'square', 1320, 1320, 0.16, 0.12); },
+  win: (c, o, t) => { [523, 659, 784, 1046].forEach((f, i) => tone(c, o, t + i * 0.1, 'triangle', f, f, 0.26, 0.22)); },
+  lose: (c, o, t) => { [392, 330, 262].forEach((f, i) => tone(c, o, t + i * 0.16, 'triangle', f, f * 0.98, 0.3, 0.2)); },
+  buy: (c, o, t) => { click(c, o, t, 1500, 0.4); tone(c, o, t + 0.03, 'triangle', 1250, 1600, 0.08, 0.15); },
+  pickup: (c, o, t) => { hiss(c, o, t, 0.1, 0.3, 'bandpass', 800, 1400, 1.2, 0.02); click(c, o, t + 0.08, 1200, 0.4); },
   done: (c, o, t) => { [660, 880, 1320].forEach((f, i) => tone(c, o, t + i * 0.07, 'triangle', f, f, 0.14, 0.24)); },
 };
-const REACH = { chip: 45, ping: 45, knock: 45, clank: 35, shot: 120 };
+const REACH = { blast: 260, beep: 34, beep2: 34, arming: 22, snip: 16, planted: 40, defused: 30, chip: 45, ping: 45, knock: 45, clank: 35, shot: 120, heavy: 130, smg: 110, boom: 120, crack: 160, pop: 100, bang: 120 };
+// the sound of each weapon firing
+export const FIRE_SOUND = { rifle: 'shot', halberd: 'heavy', wasp: 'smg', breaker: 'boom', longreach: 'crack', pip: 'pop', mallet: 'bang' };
 
 export class Sfx {
   constructor(mute) { this.off = mute; this.vol = 0.6; this.x = this.z = this.yaw = 0; this.last = {}; this.count = {}; this.rush = null; }

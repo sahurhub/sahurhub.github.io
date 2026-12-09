@@ -1,9 +1,14 @@
 // SKIDFIRE - the player's own settings, kept in this browser only.
+import { MAIN, PISTOLS } from '../shared/weapons.js';
 const KEY = 'skidfire.settings';
 export const DEFAULTS = {
   sens: 1.5,            // 0.022 degrees for every mouse count, times this
   volume: 60, quality: 'auto', fov: 104,
   tips: true, fps: false, numbers: true,
+  chat: true,           // show the chat (online)
+  level: 'normal',      // how good the bots are: easy, normal or hard
+  main: 'rifle', pistol: 'pip',     // the weapons picked with B
+  name: '',             // the name other people see online (until a SahurHub account is used)
   cross: { colour: '#7dffb0', size: 6, gap: 4, thick: 2, dot: false, outline: true },
 };
 const LIMIT = { sens: [0.05, 12], volume: [0, 100], fov: [80, 115] }, CL = { size: [1, 16], gap: [0, 14], thick: [1, 5] };
@@ -13,8 +18,12 @@ export function load() {
   const s = { ...DEFAULTS, cross: { ...DEFAULTS.cross } };
   let j = {}; try { j = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* nothing saved */ }
   for (const k in LIMIT) s[k] = num(j[k], LIMIT[k], s[k]);
-  for (const k of ['tips', 'fps', 'numbers']) if (typeof j[k] === 'boolean') s[k] = j[k];
+  for (const k of ['tips', 'fps', 'numbers', 'chat']) if (typeof j[k] === 'boolean') s[k] = j[k];
   if (['auto', 'low', 'medium', 'high'].includes(j.quality)) s.quality = j.quality;
+  if (['easy', 'normal', 'hard'].includes(j.level)) s.level = j.level;
+  if (MAIN.includes(j.main)) s.main = j.main;
+  if (PISTOLS.includes(j.pistol)) s.pistol = j.pistol;
+  if (typeof j.name === 'string') s.name = j.name.slice(0, 16);
   const c = j.cross || {};
   for (const k in CL) s.cross[k] = num(c[k], CL[k], s.cross[k]);
   for (const k of ['dot', 'outline']) if (typeof c[k] === 'boolean') s.cross[k] = c[k];

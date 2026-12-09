@@ -47,7 +47,7 @@ export const MOVE = {
 };
 
 // Keys, as one number per movement step
-export const K = { F: 1, B: 2, L: 4, R: 8, JUMP: 16, C: 32, WALK: 64, FIRE: 128, RELOAD: 256, ALT: 512, SLOT1: 1024, SLOT2: 2048, SLOT3: 4096, INSPECT: 8192 };
+export const K = { F: 1, B: 2, L: 4, R: 8, JUMP: 16, C: 32, WALK: 64, FIRE: 128, RELOAD: 256, ALT: 512, SLOT1: 1024, SLOT2: 2048, SLOT3: 4096, INSPECT: 8192, USE: 16384 };
 
 // Things that happened during a movement step (for sounds and pictures)
 export const EV = { JUMP: 1, LAND: 2, SLIDE: 4, SLIDE_END: 8 };

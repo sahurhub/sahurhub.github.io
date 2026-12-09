@@ -195,13 +195,13 @@ window.SAHURHUB_GAMES = [
     isNew: true
   },
   {
-    // Skidfire. The files are in games/skidfire/ in this repository. Offline for now (no accounts, no server): practice on
-    // the map Spillway with a rifle and a knife. Bots, Free-for-all and online play come in later updates. Source: Claude Work\skidfire.
+    // Skidfire. The files are in games/skidfire/ in this repository. Online with SahurHub accounts (or as a guest): the server is
+    // skidfire-79-72-86-205.nip.io (port 10024 on the Oracle box). Five modes on two maps, bots, parties and chat. Source: Claude Work\skidfire.
     id: "skidfire",
     title: "Skidfire",
     category: "Shooter",
-    tags: ["skidfire", "fps", "shooter", "first person", "slide", "sliding", "parkour", "movement", "speed", "rifle", "knife", "aim", "practice", "targets", "spillway", "3d"],
-    description: "A fast first-person shooter where chaining slides makes you quicker, up to 150% speed, and moving never spoils your aim. Practice on Spillway with a rifle and a knife; bots and more modes are on the way.",
+    tags: ["skidfire", "fps", "shooter", "first person", "multiplayer", "online", "bots", "party", "free for all", "team deathmatch", "gun game", "one shot", "bomb defusal", "slide", "sliding", "movement", "speed", "rifle", "sniper", "shotgun", "knife", "aim", "spillway", "dry dock", "3d"],
+    description: "A fast first-person shooter where chaining slides makes you quicker, up to 150% speed, and moving never spoils your aim. Play online with up to 10 people (bots fill the empty places): Free-for-all, Team Deathmatch, Gun Game, One Shot and Bomb Defusal. Make a party with your friends and chat.",
     icon: "target",
     colors: ["#ff6a2b", "#0d1517"],
     url: "games/skidfire/",

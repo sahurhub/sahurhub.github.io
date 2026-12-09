@@ -1,6 +1,7 @@
 // SKIDFIRE - Practice: targets that fall over and stand up again, things to try, and how well you are doing.
-// This is the first "mode". The others (Free-for-all and so on) will be modules of the same shape: start, step, hit, bodies.
-import { MOVE as M, EV } from '../shared/config.js';
+// One player, no bots. Runs in the same match as every other mode (match.js), so shooting works exactly the same.
+import { MOVE as M, EV } from '../config.js';
+import { WEV } from '../weapons.js';
 
 const UP_AGAIN = 1.6, HEALTH = 100, RAD = Math.PI / 180;
 
@@ -17,16 +18,20 @@ export const TIPS = [
 
 export class Practice {
   constructor(map) {
-    this.id = 'practice';
+    this.id = 'practice'; this.name = 'Practice'; this.endless = true; this.respawn = 0; this.guard = 0; this.pick = true; this.anytime = true;
     this.list = map.targets.map((t) => ({ ...t, yaw: t.yaw * RAD, sx: t.x, sz: t.z, h: M.height.stand, hp: HEALTH, wait: 0, fall: 0, push: 0, flash: 0, light: 1, way: 0, px: t.x, pz: t.z }));
+    for (const t of this.list) t.target = t;
     this.done = new Set(); this.reset();
   }
   reset() { this.stats = { shots: 0, hits: 0, heads: 0, down: 0, top: 0, chain: 0 }; for (const t of this.list) { t.hp = HEALTH; t.wait = t.fall = 0; } this.hop = 0; }
-  bodies() { return this.list.filter((t) => t.hp > 0); }
+  start(match) { this.match = match; }
+  spawnAt(match) { return match.map.spawns[Math.floor(match.random() * match.map.spawns.length)]; }
+  fell(match, q) { match.spawn(q, match.map.spawns[0]); }
+  targets() { return this.list.filter((t) => t.hp > 0); }
 
-  // one step of 1/64 s. Returns the tips that were finished just now.
-  step(p, ev) {
-    const dt = M.tick, s = this.stats, sp = Math.hypot(p.vx, p.vz) / M.run;
+  // one step of 1/64 s: the targets, and the things to try that were done just now
+  step(match) {
+    const dt = M.tick, s = this.stats, q = match.players[0], p = q.p, ev = q.pev, sp = Math.hypot(p.vx, p.vz) / M.run;
     for (const t of this.list) {
       t.px = t.x; t.pz = t.z;
       t.push *= 0.88; t.flash *= 0.8;
@@ -40,21 +45,20 @@ export class Practice {
         if (l <= d) { t.x = ex; t.z = ez; t.way = 1 - t.way; } else { t.x += dx / l * d; t.z += dz / l * d; }
       }
     }
+    if (q.wev & WEV.INSPECT) this.did('look');
     s.top = Math.max(s.top, sp); s.chain = Math.max(s.chain, p.slides);
-    const now = [];
-    const ok = (id) => { if (!this.done.has(id)) { this.done.add(id); now.push(id); } };
+    const ok = (id) => { if (!this.done.has(id)) { this.done.add(id); match.ev.push({ t: 'tip', id }); } };
     if (ev & EV.SLIDE) { ok('slide'); if (p.slides >= 3) ok('chain'); if (this.hop === 2 && p.slides >= 2) ok('hop'); this.hop = 1; }
     if ((ev & EV.JUMP) && this.hop === 1) this.hop = 2;
     if (!p.boost) this.hop = 0;
     if (sp >= 1.4) ok('fast');
     if (this.now) { for (const id of this.now) ok(id); this.now = null; }
-    return now;
   }
 
   shot() { this.stats.shots++; }
   did(id) { (this.now = this.now || []).push(id); }
-  // Somebody was hit. knife: false, or { back }. Returns { damage, down }. Knife swings do not count as shots or hits.
-  hit(t, part, damage, sliding, knife = false) {
+  // A target was hit. knife: false, or { back }. Returns { damage, down }. Knife swings do not count as shots or hits.
+  hitTarget(t, part, damage, sliding, knife = false) {
     const s = this.stats, full = t.hp === HEALTH;
     t.hp -= damage; t.push = part === 'legs' ? 0.5 : 1; t.flash = 1; if (!knife) { s.hits++; if (part === 'head') s.heads++; }
     if (sliding) this.did('down');

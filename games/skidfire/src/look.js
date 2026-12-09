@@ -45,6 +45,15 @@ export function signTexture(aniso) {
     let a = 5; const r = () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; };
     for (let i = 0; i < 5200; i++) { g.globalAlpha = 0.25 + r() * 0.5; const s = 0.6 + r() * r() * 5; g.fillRect(r() * 1024, r() * 600, s, s * (0.5 + r())); }
     for (let i = 0; i < 90; i++) { g.globalAlpha = 0.3; g.fillRect(r() * 1024, r() * 600, 10 + r() * 60, 0.8); }
+    // Dry Dock: the two site letters in a frame, and the place names (worn on their own, so Spillway stays the same)
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    for (const [L, x] of [['A', 100], ['B', 300]]) { g.lineWidth = 12; g.strokeStyle = '#fff'; g.strokeRect(x - 88, 612, 176, 176); g.font = F(188); g.fillText(L, x - 4, 708); }
+    g.font = F(104); g.fillText('DRY DOCK 4', 712, 660, 600);
+    g.font = F(88); g.fillText('GATEHOUSE', 600, 764, 380);
+    g.fillText('BOAT SHED', 256, 872, 490); g.fillText('LOADING QUAY', 768, 872, 490);
+    g.globalCompositeOperation = 'destination-out'; a = 11;
+    for (let i = 0; i < 4400; i++) { g.globalAlpha = 0.25 + r() * 0.5; const s = 0.6 + r() * r() * 5; g.fillRect(r() * 1024, 600 + r() * 424, s, s * (0.5 + r())); }
+    for (let i = 0; i < 70; i++) { g.globalAlpha = 0.3; g.fillRect(r() * 1024, 600 + r() * 424, 10 + r() * 60, 0.8); }
   });
   const t = tex(c); t.flipY = false; t.anisotropy = aniso;
   return t;

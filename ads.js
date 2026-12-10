@@ -1,5 +1,5 @@
 /*
-  SahurHub ads (Google AdSense). Only index.html loads this file, so opsecs never get ads.
+  Hub CLP ads (Google AdSense). Only index.html loads this file, so opsecs never get ads.
 
   OFF while ADSENSE_ID is empty: nothing from Google is loaded, and no cookies are used.
 
@@ -19,7 +19,8 @@
   var ADSENSE_ID = '';
 
   if (!/^ca-pub-\d{16}$/.test(ADSENSE_ID)) return;
-  if (window.top !== window.self) return; // no ads when another page shows SahurHub in a frame
+  if (location.hostname !== 'hubclp.github.io') return; // never on the old address (sahurhub.github.io)
+  if (window.top !== window.self) return; // no ads when another page shows Hub CLP in a frame
 
   // Non-personalised ads only. This has to be set before any ad is asked for.
   var ads = window.adsbygoogle = window.adsbygoogle || [];

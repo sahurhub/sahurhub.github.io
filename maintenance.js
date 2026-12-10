@@ -1,18 +1,18 @@
 /*
-  SahurHub maintenance mode (added 2026-12-03).
+  Hub CLP maintenance mode (added 2026-12-03).
 
-  An owner switches it on in SahurHub's Settings (the gear). The SahurHub Chat server keeps
+  An owner switches it on in Hub CLP's Settings (the gear). The Hub CLP Chat server keeps
   the switch and decides who is an owner, so it can't be faked from the page. While it is on,
-  everyone else sees "SahurHub is in maintenance", and the server also refuses them in chat,
+  everyone else sees "Hub CLP is in maintenance", and the server also refuses them in chat,
   Browse and the online opsecs.
 
   This file runs on the hub and play.html, and app.js also puts it in the about:blank opsec
   tabs (so guard() is one self-contained function, like the pinger in presence.js).
 
-  If the chat server can't be reached, SahurHub stays as it last was on this device: open for
+  If the chat server can't be reached, Hub CLP stays as it last was on this device: open for
   anyone who hasn't seen maintenance mode, closed for anyone who has.
 
-  The screen uses SahurHub's font and the visitor's theme. It brings its own copy of both,
+  The screen uses Hub CLP's font and the visitor's theme. It brings its own copy of both,
   because play.html and the about:blank tabs don't load styles.css.
 */
 (function () {
@@ -76,8 +76,8 @@
       screen = el('div', '', 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:auto;padding:24px;box-sizing:border-box;color-scheme:dark;background-color:' + c.bg + ';' + dots + 'color:' + c.text + ';text-align:center;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;' + FONT);
       screen.id = 'sh-maintenance';
       var box = el('div', '', 'max-width:430px;width:100%', screen);
-      el('h1', 'SahurHub is in maintenance', 'font-size:32px;line-height:1.15;letter-spacing:-.03em;margin:0 0 12px;font-weight:800', box);
-      el('p', blankTab ? 'We’re working on something. You can close this tab and check SahurHub again soon.' : 'We’re working on something. Check back soon: this page opens by itself when we’re done.',
+      el('h1', 'Hub CLP is in maintenance', 'font-size:32px;line-height:1.15;letter-spacing:-.03em;margin:0 0 12px;font-weight:800', box);
+      el('p', blankTab ? 'We’re working on something. You can close this tab and check Hub CLP again soon.' : 'We’re working on something. Check back soon: this page opens by itself when we’re done.',
         'font-size:17px;line-height:1.55;color:' + c.muted + ';margin:0 0 30px', box);
       var open = el('button', 'Owner sign in', 'background:none;border:0;padding:10px;color:' + c.muted + ';font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer', box);
       open.type = 'button';
@@ -123,12 +123,12 @@
       write(KEY, shut ? '1' : null);
       if (shut) showScreen();
       else if (screen) {
-        if (blankTab) { screen.querySelector('h1').textContent = 'SahurHub is back'; screen.querySelector('p').textContent = 'Close this tab and open the opsec again from SahurHub.'; }
+        if (blankTab) { screen.querySelector('h1').textContent = 'Hub CLP is back'; screen.querySelector('p').textContent = 'Close this tab and open the opsec again from Hub CLP.'; }
         else { location.reload(); return; }
       }
       if (kind === 'site' && document.body) {
         if (d.on && d.owner && !label) {
-          label = el('div', 'Maintenance is on: only owners can see SahurHub', 'position:fixed;left:14px;bottom:14px;z-index:9000;max-width:calc(100vw - 28px);box-sizing:border-box;padding:9px 14px;border-radius:999px;background:#ffd24a;color:#1a1206;font-weight:700;font-size:13px;line-height:1.3;' + FONT + 'pointer-events:none', document.body);
+          label = el('div', 'Maintenance is on: only owners can see Hub CLP', 'position:fixed;left:14px;bottom:14px;z-index:9000;max-width:calc(100vw - 28px);box-sizing:border-box;padding:9px 14px;border-radius:999px;background:#ffd24a;color:#1a1206;font-weight:700;font-size:13px;line-height:1.3;' + FONT + 'pointer-events:none', document.body);
           if (window.innerWidth < 900) label.style.bottom = '104px'; // above the tab bar
         } else if (!(d.on && d.owner) && label) { label.remove(); label = null; }
       }

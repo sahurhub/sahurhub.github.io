@@ -1,5 +1,5 @@
-// Connection to the Sahur Chess server + SahurHub accounts.
-// Online play uses the SahurHub Chat account. On sahurhub.github.io the game shares the chat's sign-in through
+// Connection to the Sahur Chess server + Hub CLP accounts.
+// Online play uses the Hub CLP Chat account. On sahurhub.github.io the game shares the chat's sign-in through
 // the browser's storage, so signing in to one signs you in to both. Without an account you play as a guest.
 const KEYS = { device: 'sahurhub.chat.device', session: 'sahurhub.chat.session', guest: 'sahurchess.guest', me: 'sahurchess.me' };
 const params = new URLSearchParams(location.search);
@@ -10,7 +10,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch { /* private mode */ } },
 };
 
-// ?chat= and ?server= only work on localhost, so a link can never send a SahurHub sign-in to another server.
+// ?chat= and ?server= only work on localhost, so a link can never send a Hub CLP sign-in to another server.
 export const CHAT_URL = (local && params.get('chat')) || (local ? 'http://localhost:10002' : 'https://chat-79-72-86-205.nip.io');
 // The test copy runs on port 10019 and is reached from a local preview through an SSH tunnel.
 export const SERVER_URL = (local && params.get('server')) || (local ? 'ws://localhost:10019' : 'wss://sahurchess-79-72-86-205.nip.io');
@@ -28,7 +28,7 @@ function guestCode() {
   if (!g || !/^[a-f0-9]{64}$/.test(g)) { g = randomHex(); store.set(KEYS.guest, g); }
   return g;
 }
-// The current SahurHub sign-in, or null. On localhost, ?as=Name uses a test account (test server only).
+// The current Hub CLP sign-in, or null. On localhost, ?as=Name uses a test account (test server only).
 export function chatSession() {
   if (local && params.get('as')) return { token: 'dev:' + params.get('as'), device: 'dev' };
   const token = store.get(KEYS.session);
@@ -38,9 +38,9 @@ export const signedIn = () => !!chatSession();
 
 async function chatPost(path, body) {
   let res;
-  try { res = await fetch(CHAT_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Could not reach SahurHub. Check your internet and try again.'); }
+  try { res = await fetch(CHAT_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Could not reach Hub CLP. Check your internet and try again.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach SahurHub. Try again in a moment.');
+  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach Hub CLP. Try again in a moment.');
   return data;
 }
 export async function chatLogin(name, password) {

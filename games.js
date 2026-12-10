@@ -1,5 +1,5 @@
 /*
-  SahurHub game list
+  Hub CLP game list
   ==================
   This is the only file you need to edit to add, change or remove games.
 
@@ -16,7 +16,7 @@
                 (the site then says "coming soon"). Can be a folder in this repository,
                 for example "games/sky-runner/", or a full web address.
                 Each visitor picks how games open in a game's details: about:blank
-                (the default), on SahurHub (play.html), or a new tab.
+                (the default), on Hub CLP (play.html), or a new tab.
     newTabOnly  true for a game whose site refuses to be shown inside another page;
                 it then always opens in a normal new tab.
     cover       optional cover picture, for example "covers/turbo-town.jpg" (a file
@@ -48,7 +48,7 @@ window.SAHURHUB_GAMES = [
   },
   {
     // The game's files are in games/turbo-town/ in this repository. Players sign in with
-    // their SahurHub Chat account; the game server is turbotown-79-72-86-205.nip.io.
+    // their Hub CLP Chat account; the game server is turbotown-79-72-86-205.nip.io.
     id: "turbo-town",
     title: "Turbo Town",
     category: "Racing",
@@ -65,12 +65,12 @@ window.SAHURHUB_GAMES = [
   {
     // LB Simulator. The files are in games/uk-simulator/ in this repository: the real Leighton
     // Buzzard from OpenStreetMap and Environment Agency LiDAR. Online play, saves and chat use
-    // SahurHub Chat accounts through uksim-79-72-86-205.nip.io; guests can play without one.
+    // Hub CLP Chat accounts through uksim-79-72-86-205.nip.io; guests can play without one.
     id: "lb-simulator",
     title: "LB Simulator",
     category: "Simulator",
     tags: ["leighton buzzard", "linslade", "driving", "car", "scooter", "e-scooter", "kukirin", "bike", "dirt bike", "quad", "open world", "simulator", "physics", "multiplayer", "online", "chat", "3d"],
-    description: "Drive, ride and scoot around the real Leighton Buzzard and Linslade, built from real map and height data. Cars, bikes, Kukirin e-scooters, a dirt bike and a quad with realistic physics, deliveries, races, stunt jumps and online play with your SahurHub Chat account.",
+    description: "Drive, ride and scoot around the real Leighton Buzzard and Linslade, built from real map and height data. Cars, bikes, Kukirin e-scooters, a dirt bike and a quad with realistic physics, deliveries, races, stunt jumps and online play with your Hub CLP Chat account.",
     icon: "car",
     colors: ["#3fb950", "#2f6fdf"],
     url: "games/uk-simulator/",
@@ -106,13 +106,13 @@ window.SAHURHUB_GAMES = [
     isNew: true
   },
   {
-    // Drift!. The files are in games/drift/ in this repository. Players sign in with their SahurHub
+    // Drift!. The files are in games/drift/ in this repository. Players sign in with their Hub CLP
     // Chat account; the game server is drift-79-72-86-205.nip.io (user service drift, port 10008).
     id: "drift",
     title: "Drift!",
     category: "Racing",
     tags: ["drift", "drifting", "cars", "tandem", "free roam", "open world", "coast", "tyre smoke", "multiplayer", "online", "rooms", "chat", "3d"],
-    description: "Slide round a sunny seaside county with up to 20 friends: a coast road, village lanes, hairpins, the docks and an airfield. A BMW M4, an F1 car and a big truck, all free, drift assists you can switch off, tyre smoke and loose bonnets and doors. Sign in with your SahurHub Chat account.",
+    description: "Slide round a sunny seaside county with up to 20 friends: a coast road, village lanes, hairpins, the docks and an airfield. A BMW M4, an F1 car and a big truck, all free, drift assists you can switch off, tyre smoke and loose bonnets and doors. Sign in with your Hub CLP Chat account.",
     icon: "car",
     colors: ["#ff5a1f", "#15213b"],
     url: "games/drift/",
@@ -121,7 +121,7 @@ window.SAHURHUB_GAMES = [
   },
   {
     // Gridline Karting. The files are in games/gridline-karting/ in this repository. Solo play needs no
-    // account; online rooms and leaderboards use SahurHub Chat accounts through
+    // account; online rooms and leaderboards use Hub CLP Chat accounts through
     // karting-79-72-86-205.nip.io (user service gridline, port 10014).
     id: "gridline-karting",
     title: "Gridline Karting",
@@ -136,7 +136,7 @@ window.SAHURHUB_GAMES = [
   },
   {
     // Pizza Place Simulator. The files are in games/pizza-place/ in this repository. Offline (solo) play
-    // needs no account; online play uses SahurHub Chat accounts through pizzaplace-79-72-86-205.nip.io
+    // needs no account; online play uses Hub CLP Chat accounts through pizzaplace-79-72-86-205.nip.io
     // (user service pizzaplace, port 10016). Source: Claude Work\pizza-place.
     id: "pizza-place",
     title: "Pizza Place Simulator",
@@ -151,13 +151,13 @@ window.SAHURHUB_GAMES = [
   },
   {
     // Sahur Chess. The files are in games/sahur-chess/ in this repository. Bots, pass-and-play, analysis and
-    // reviews run in the browser with no account; online play uses SahurHub Chat accounts (guests can play
+    // reviews run in the browser with no account; online play uses Hub CLP Chat accounts (guests can play
     // casual) through sahurchess-79-72-86-205.nip.io (user service sahurchess, port 10018). Source: Claude Work\chess.
     id: "sahur-chess",
     title: "Sahur Chess",
     category: "Board",
     tags: ["chess", "board", "strategy", "online", "multiplayer", "rated", "rating", "elo", "bots", "friends", "invite", "review", "analysis", "puzzle", "2 player"],
-    description: "Play chess online with your SahurHub account: rated matches against players near your rating, invite links for friends, or 14 bots from beginner to master. Every move gets a rating, and a coach reviews your match afterwards.",
+    description: "Play chess online with your Hub CLP account: rated matches against players near your rating, invite links for friends, or 14 bots from beginner to master. Every move gets a rating, and a coach reviews your match afterwards.",
     icon: "crown",
     colors: ["#f4b740", "#161618"],
     url: "games/sahur-chess/",
@@ -181,7 +181,7 @@ window.SAHURHUB_GAMES = [
     isNew: true
   },
   {
-    // Prop Panic. The files are in games/prop-panic/ in this repository. Guests and SahurHub Chat accounts play online through
+    // Prop Panic. The files are in games/prop-panic/ in this repository. Guests and Hub CLP Chat accounts play online through
     // proppanic-79-72-86-205.nip.io (user service proppanic, port 10022). Source: Claude Work\prop-panic.
     id: "prop-panic",
     title: "Prop Panic",
@@ -195,7 +195,7 @@ window.SAHURHUB_GAMES = [
     isNew: true
   },
   {
-    // Skidfire. The files are in games/skidfire/ in this repository. Online with SahurHub accounts (or as a guest): the server is
+    // Skidfire. The files are in games/skidfire/ in this repository. Online with Hub CLP accounts (or as a guest): the server is
     // skidfire-79-72-86-205.nip.io (port 10024 on the Oracle box). Five modes on two maps, bots, parties and chat. Source: Claude Work\skidfire.
     id: "skidfire",
     title: "Skidfire",

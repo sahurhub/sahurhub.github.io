@@ -1,7 +1,7 @@
 // Drift! - the Players panel: hold Tab to look, click "Pin" (or tap Tab) to keep it open.
 // Each row: name, leader crown, OWNER badge, car (name + picture), ping with signal bars, typing.
 // Click a row for: Teleport to them, Spectate them, Locate them, Mute (just for you), and for the
-// room leader (or a SahurHub Owner): Kick (asks first), Make leader, Mute in room chat.
+// room leader (or a Hub CLP Owner): Kick (asks first), Make leader, Mute in room chat.
 import { el, $ } from '../core/util.js';
 import { carSpec } from '../car/car-model.js';
 import { asset } from '../config.js';

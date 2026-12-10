@@ -10,7 +10,7 @@ const mapName = (id) => (MAP_INFO.find((m) => m.id === id) || {}).name || id;
 // ------------------------------------------------------------------ sign in
 
 export function SignIn(ui, params) {
-  // new players first; people who already have a SahurHub Chat account pick the big
+  // new players first; people who already have a Hub CLP Chat account pick the big
   // "I already have an account" tab
   let mode = 'signup';
   const name = h('input', { type: 'text', maxlength: 20, autocomplete: 'username', placeholder: 'Pick a name', class: 'field' });
@@ -51,7 +51,7 @@ export function SignIn(ui, params) {
     h('div', { class: 'panel signin' },
       swap,
       title,
-      h('p', {}, 'Turbo Town uses your SahurHub Chat account (the same one as the chat). Your coins, karts and records are saved to it.'),
+      h('p', {}, 'Turbo Town uses your Hub CLP Chat account (the same one as the chat). Your coins, karts and records are saved to it.'),
       name, pass, go, msg,
       h('p', { class: 'muted small' }, 'Names are 3 to 20 letters, numbers or underscores. Passwords need at least 6 characters.')));
   return { el, noBack: true, enter() { name.focus(); } };

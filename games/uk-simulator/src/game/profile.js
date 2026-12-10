@@ -1,5 +1,5 @@
 // UK Simulator - the player's progress (money, XP, vehicles, upgrades, paint, records, daily
-// challenge). Signed in with a SahurHub Chat account, the server holds it and decides every
+// challenge). Signed in with a Hub CLP Chat account, the server holds it and decides every
 // payment (so nobody can give themselves money). As a guest it is kept in this browser only.
 import { FLAGS } from '../config.js';
 import { VEHICLES } from '../shared/vehicles.js';

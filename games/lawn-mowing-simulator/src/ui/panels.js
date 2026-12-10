@@ -306,7 +306,7 @@ export function openSettings(app) {
 
 export function renderCredits(body) {
   body.innerHTML = `<div class="credits">
-    <p><b>Lawn Mowing Simulator</b> v${VERSION} - made for SahurHub.</p>
+    <p><b>Lawn Mowing Simulator</b> v${VERSION} - made for Hub CLP.</p>
     <p><b>3D models:</b> every mower, character, hat, pet, house, tree, flower, fence, gnome, toy and prop was made for this game in Blender (original low-poly models, one shared colour palette, no downloaded models).</p>
     <p><b>Sounds:</b> made live in your browser with the Web Audio API (no sound files).</p>
     <p><b>Textures:</b> none - grass, paths and water are drawn by the game's own shaders.</p>

@@ -12,7 +12,7 @@ export const FLAGS = {
   dev: LOCAL,
 };
 
-// Online server. The game is online-only: everything needs a SahurHub Chat account.
+// Online server. The game is online-only: everything needs a Hub CLP Chat account.
 // On localhost the game talks to the test copies through an SSH tunnel. The ?server= flag
 // only works on localhost: on the real site a link must never be able to send a player's
 // chat sign-in to some other server.

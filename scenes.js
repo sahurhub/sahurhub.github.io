@@ -135,7 +135,7 @@
     function nearY(x) { return H * 0.745 + H * 0.02 * Math.sin(x / W * 4.1 + 2.2) + H * 0.01 * Math.sin(x / W * 11); }
 
     // Moon with a soft glow.
-    // (a little right of the reference picture, so it isn't behind the big SahurHub title)
+    // (a little right of the reference picture, so it isn't behind the big Hub CLP title)
     var mx = Math.min(W * 0.33, S * 0.55), my = H * 0.17, mr = S * 0.085;
     var craters = [[-0.3, -0.2, 0.22], [0.25, 0.15, 0.18], [0.05, -0.48, 0.12], [-0.12, 0.38, 0.15], [0.42, -0.28, 0.1]];
     L.box(mx - mr * 1.8, my - mr * 1.8, mx + mr * 1.8, my + mr * 1.8, function (c, r, x, y) {

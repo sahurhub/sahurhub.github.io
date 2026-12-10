@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SahurHub</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Hub CLP</title>
+  <link rel="icon" href="favicon.svg?v=20261210" type="image/svg+xml">
   <script src="maintenance.js?v=20261203q"></script>
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b10; color: #fff;
@@ -15,7 +15,7 @@
   </style>
 </head>
 <body>
-  <!-- Plays an opsec from games.js full screen while the address stays on SahurHub.
+  <!-- Plays an opsec from games.js full screen while the address stays on Hub CLP.
        Only opsecs listed in games.js can be opened here: play.html?g=<id> -->
   <script src="games.js?v=20261209sf"></script>
   <script src="stats.js?v=20261114d"></script>
@@ -27,10 +27,10 @@
       var g = list.filter(function (x) { return x && x.id === id; })[0];
       var url = g && typeof g.url === 'string' ? g.url.trim() : '';
       if (!url || /^(javascript|data|vbscript):/i.test(url)) {
-        document.body.innerHTML = '<div class="msg"><p>That opsec could not be found.</p><p><a href="./">Back to SahurHub</a></p></div>';
+        document.body.innerHTML = '<div class="msg"><p>That opsec could not be found.</p><p><a href="./">Back to Hub CLP</a></p></div>';
         return;
       }
-      document.title = g.title + ' - SahurHub';
+      document.title = g.title + ' - Hub CLP';
       var frame = document.createElement('iframe');
       frame.src = new URL(url, location.href).href;
       frame.title = g.title;
@@ -40,7 +40,7 @@
       document.body.appendChild(frame);
       // Time spent here counts toward this opsec in Stats.
       if (window.SahurHubStats) window.SahurHubStats.track('game', g.id);
-      // Playing here counts as being on SahurHub for the Player Count.
+      // Playing here counts as being on Hub CLP for the Player Count.
       if (window.SahurHubPlayers) window.SahurHubPlayers.start(null, 'game', g.id);
     })();
   </script>

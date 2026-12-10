@@ -1,5 +1,5 @@
 // UK Simulator - connection to the UK Simulator server (WebSocket) using the player's
-// SahurHub Chat sign-in (the same browser storage as the chat on sahurhub.github.io).
+// Hub CLP Chat sign-in (the same browser storage as the chat on sahurhub.github.io).
 // Sends our position ~15 times a second, receives everyone else's, chat, and profile changes.
 import { SERVER, FLAGS } from '../config.js';
 
@@ -27,7 +27,7 @@ export function chatSession() {
 async function chatPost(path, body) {
   const res = await fetch(SERVER.chatUrl + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach SahurHub Chat. Try again in a moment.');
+  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach Hub CLP Chat. Try again in a moment.');
   return data;
 }
 export async function chatLogin(name, password) { const d = await chatPost('/api/login', { name, password, device: chatDevice() }); store.set(KEYS.session, d.token); return d; }

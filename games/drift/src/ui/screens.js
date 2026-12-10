@@ -38,7 +38,7 @@ export function mainMenu(g) {
   g.ui.show('main', () => {
     const acc = g.net.me
       ? el('div.account', 'Signed in as ', el('b', { text: g.net.me.display }), g.net.me.owner ? el('span.badge.owner', { text: 'OWNER' }) : null)
-      : el('div.account', { text: 'Uses your SahurHub Chat account' });
+      : el('div.account', { text: 'Uses your Hub CLP Chat account' });
     return el('div.screen.main-menu',
       logo(false),
       el('div.logo-sub', { text: 'Slide round a sunny seaside county with your friends: coast road, village lanes, hairpins, the docks and the airfield. Every car is free.' }),
@@ -72,7 +72,7 @@ export function signInScreen(g, reason, onDone) {
   const node = g.ui.show('signin', () => el('div.screen',
     el('div.card',
       el('h2', { text: 'Sign in' }),
-      el('p.sub', { text: 'Drift! uses your SahurHub Chat account. Signing in here also signs you in to the chat.' }),
+      el('p.sub', { text: 'Drift! uses your Hub CLP Chat account. Signing in here also signs you in to the chat.' }),
       tabs, el('div', { style: { height: '14px' } }),
       field('Username', name), field('Password', pass), err,
       el('div.actions', el('button.btn', { text: 'Back', onclick: () => mainMenu(g) }), go))));
@@ -277,7 +277,7 @@ export async function creditsScreen(g, onBack) {
   const list = el('ul.credits-list', el('li', { text: 'Loading...' }));
   const node = g.ui.show('credits', () => el('div.screen',
     el('div.card', el('div.card-head', el('h2', { text: 'Credits' }), el('button.btn.small', { text: 'Done', onclick: onBack })),
-      el('p.sub', { text: 'Drift! is made for SahurHub. These people made the models, textures and skies we used - thank you!' }), list)));
+      el('p.sub', { text: 'Drift! is made for Hub CLP. These people made the models, textures and skies we used - thank you!' }), list)));
   node.onKey = (e) => { if (e.code === 'Escape') { onBack(); return true; } return false; };
   try {
     const c = await loadJSON(asset('credits.json'));

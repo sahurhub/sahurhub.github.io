@@ -1,5 +1,5 @@
 // SKIDFIRE - the connection to the server, and who you are.
-// Signed-in players use their SahurHub Chat account: on sahurhub.github.io this page shares the chat's sign-in through the
+// Signed-in players use their Hub CLP Chat account: on sahurhub.github.io this page shares the chat's sign-in through the
 // browser's storage. Everyone else plays as a guest.
 // The addresses below can only be changed from a page on this PC (localhost), so a link can never send a sign-in elsewhere.
 const KEYS = { device: 'sahurhub.chat.device', session: 'sahurhub.chat.session', guest: 'skidfire.guest' };
@@ -45,7 +45,7 @@ export class Net {
       this.ws = null; clearInterval(this.pinger);
       const was = this.status; this.status = 'off'; this.me = null;
       this.on({ t: 'net', status: 'off', was, code: e.code });
-      if (e.code === 4001 || e.code === 4004) { refused = true; this.on({ t: 'note', msg: e.code === 4001 ? 'Your SahurHub sign-in has run out, so you are playing as a guest. Sign in to SahurHub Chat again to use your name.' : 'SahurHub sign-in is not working right now, so you are playing as a guest.' }); this.connect(); return; }      // come back as a guest
+      if (e.code === 4001 || e.code === 4004) { refused = true; this.on({ t: 'note', msg: e.code === 4001 ? 'Your Hub CLP sign-in has run out, so you are playing as a guest. Sign in to Hub CLP Chat again to use your name.' : 'Hub CLP sign-in is not working right now, so you are playing as a guest.' }); this.connect(); return; }      // come back as a guest
       if (e.code === 4002 || e.code === 4003) return;                         // opened in another tab, or banned
       this.again();
     };

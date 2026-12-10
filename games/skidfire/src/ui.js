@@ -93,7 +93,7 @@ export class UI {
       return `<h2>Play</h2>${tabs}<ul class="modes">${MODE_LIST.map((m) => `<li><button data-do="mode" data-v="${m.id}"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></button></li>`).join('')}</ul>
         ${lv}<button class="plain back" data-do="back">Back</button>`;
     }
-    const st = n.status === 'on' ? `Online as <b>${esc(n.name)}</b>${n.guest ? ' (guest: sign in to SahurHub Chat to use your name)' : ''}  ·  ${n.n || 1} playing` : n.status === 'connecting' ? (n.tries > 1 ? 'The Skidfire server is not answering. Trying again. You can still play on this computer.' : 'Connecting to the Skidfire server') : 'Not connected to the Skidfire server.';
+    const st = n.status === 'on' ? `Online as <b>${esc(n.name)}</b>${n.guest ? ' (guest: sign in to Hub CLP Chat to use your name)' : ''}  ·  ${n.n || 1} playing` : n.status === 'connecting' ? (n.tries > 1 ? 'The Skidfire server is not answering. Trying again. You can still play on this computer.' : 'Connecting to the Skidfire server') : 'Not connected to the Skidfire server.';
     const ok = n.status === 'on', lead = !n.party || n.party.you === n.party.members.find((m) => m.leader)?.key;
     const list = MODE_LIST.filter((m) => !m.offline).map((m) => `<li class="two"><button data-do="quick" data-v="${m.id}" ${ok ? '' : 'disabled'}><b>${esc(m.name)}${n.modes && n.modes[m.id] ? `<small>${n.modes[m.id]} playing</small>` : ''}</b><span>${esc(m.text)}</span></button><button class="roomb" data-do="room" data-v="${m.id}" ${ok ? '' : 'disabled'} title="Make a room only people with its code can join">Room</button></li>`).join('');
     const party = n.party ? `<br>${lead ? `You lead a party of ${n.party.members.length}: everybody in it comes with you, on your team.` : 'Your party leader picks the match. You join it together.'}` : '';
@@ -152,7 +152,7 @@ export class UI {
       const why = this.reporting === q.key ? `<div class="why"><span>Why are you reporting ${esc(q.name)}?</span>${WHY.map(([v, t]) => `<button class="plain" data-do="why" data-v="${v}">${t}</button>`).join('')}</div>` : '';
       return `<li><i style="background:${q.colour}"></i><b>${esc(q.name)}${self ? ' (you)' : ''}</b>${q.party && me.party === q.party && !self ? '<small>Party</small>' : ''}<span>${q.ping ? q.ping + ' ms' : ''}</span>${btns}${why}</li>`;
     };
-    return `<p class="small">${people.length} ${people.length === 1 ? 'person' : 'people'} and ${bots} bot${bots === 1 ? '' : 's'} in this match. Muting hides someone's chat on this computer. A report goes to the SahurHub admins with what they said last.</p>
+    return `<p class="small">${people.length} ${people.length === 1 ? 'person' : 'people'} and ${bots} bot${bots === 1 ? '' : 's'} in this match. Muting hides someone's chat on this computer. A report goes to the Hub CLP admins with what they said last.</p>
       <ul class="people">${people.map(row).join('')}</ul>`;
   }
   copy(text, b) { navigator.clipboard?.writeText(text).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Select it'; }); }

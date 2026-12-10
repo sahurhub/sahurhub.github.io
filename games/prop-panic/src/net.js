@@ -1,5 +1,5 @@
 // PROP PANIC - the connection to the server, and who you are.
-// Signed-in players use their SahurHub Chat account: on sahurhub.github.io this page shares the chat's sign-in through the
+// Signed-in players use their Hub CLP Chat account: on sahurhub.github.io this page shares the chat's sign-in through the
 // browser's storage. Everyone else plays as a guest.
 // The addresses below can only be changed from a page on this PC (localhost), so a link can never send a sign-in elsewhere.
 const KEYS = { device: 'sahurhub.chat.device', session: 'sahurhub.chat.session', guest: 'proppanic.guest' };
@@ -32,9 +32,9 @@ export const signedIn = () => !!session();
 
 async function chatPost(path, body) {
   let res;
-  try { res = await fetch(CHAT_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Could not reach SahurHub. Check your internet and try again.'); }
+  try { res = await fetch(CHAT_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Could not reach Hub CLP. Check your internet and try again.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach SahurHub. Try again in a moment.');
+  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach Hub CLP. Try again in a moment.');
   return data;
 }
 export async function account(kind, name, password) { const d = await chatPost(kind === 'new' ? '/api/signup' : '/api/login', { name, password, device: code(KEYS.device) }); store.set(KEYS.session, d.token); refused = false; }

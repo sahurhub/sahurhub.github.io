@@ -1,15 +1,15 @@
 /*
-  SahurHub player count (the "Player Count" pill next to Stats).
+  Hub CLP player count (the "Player Count" pill next to Stats).
 
-  Every open SahurHub page - the hub, play.html and the about:blank tab that app.js
-  opens for opsecs - tells the SahurHub Chat server "this device is here" every
+  Every open Hub CLP page - the hub, play.html and the about:blank tab that app.js
+  opens for opsecs - tells the Hub CLP Chat server "this device is here" every
   30 seconds. It only sends a random code that this browser keeps
   (localStorage "sahurhub.presence"): no names, no accounts, and the server keeps
   no IPs and saves nothing to disk. The server counts the devices it heard from in
-  the last 2.5 minutes and answers with that number. Several SahurHub tabs on one
+  the last 2.5 minutes and answers with that number. Several Hub CLP tabs on one
   device count as one player.
 
-  Coins (2026-11-22): if this browser is signed in to SahurHub Chat, the ping also
+  Coins (2026-11-22): if this browser is signed in to Hub CLP Chat, the ping also
   carries its chat sign-in and says whether the page is really being used (on
   screen, and for the hub page, touched in the last 5 minutes). The chat server
   then gives the daily streak reward and 1 coin a minute, up to 60 a day.
@@ -75,7 +75,7 @@
       if (document.visibilityState === 'visible') ping();
     });
     // Closing the page takes this device off the count straight away (another
-    // SahurHub tab on the same device adds it back on its next ping).
+    // Hub CLP tab on the same device adds it back on its next ping).
     window.addEventListener('pagehide', function () {
       clearTimeout(timer);
       var bye = { id: id, leave: true };

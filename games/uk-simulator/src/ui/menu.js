@@ -1,5 +1,5 @@
 // UK Simulator - the menu: garage, shop (vehicles, upgrades, paint), events, daily challenge,
-// settings, account (SahurHub Chat sign-in), controls and credits.
+// settings, account (Hub CLP Chat sign-in), controls and credits.
 import { VEHICLES, VEHICLE_ORDER, KMH } from '../shared/vehicles.js';
 import { UPGRADES, MAX_UPGRADE, upgradePrice, PAINTS, PAINT_PRICE, repairPrice, medalTimes, eventAllows, dailyReward, levelOk } from '../shared/rules.js';
 import { TYPE_NAME, fmt } from '../game/events.js';
@@ -106,9 +106,9 @@ export class Menu {
 
   account() {
     const p = this.g.profile, net = this.g.net;
-    if (p.online) return `<p>Signed in with your SahurHub Chat account as <b>${esc(p.data.name)}</b>. Your money, vehicles and records are saved on the server, and you can see and chat with other players in town.</p><p>Status: ${net.status}</p>`;
+    if (p.online) return `<p>Signed in with your Hub CLP Chat account as <b>${esc(p.data.name)}</b>. Your money, vehicles and records are saved on the server, and you can see and chat with other players in town.</p><p>Status: ${net.status}</p>`;
     const has = !!chatSession();
-    return `<p>Sign in with your <b>SahurHub Chat</b> account to save progress on the server, drive with other players and chat. As a guest your progress stays in this browser.</p>
+    return `<p>Sign in with your <b>Hub CLP Chat</b> account to save progress on the server, drive with other players and chat. As a guest your progress stays in this browser.</p>
       ${has ? `<div class="row"><button class="btn primary" data-act="connect">Connect with my chat account</button></div><p>Status: ${net.status}${net.lastError ? ' - ' + esc(net.lastError) : ''}</p>` : `
       <div class="card"><div class="row"><input id="acc-name" placeholder="Username" autocomplete="username" style="padding:8px;border-radius:8px;border:1px solid #444;background:#111;color:#fff"> <input id="acc-pass" type="password" placeholder="Password" autocomplete="current-password" style="padding:8px;border-radius:8px;border:1px solid #444;background:#111;color:#fff"></div>
       <div class="row"><button class="btn primary" data-act="login">Sign in</button> <button class="btn" data-act="signup">Make a new account</button></div><p id="acc-msg"></p></div>`}`;

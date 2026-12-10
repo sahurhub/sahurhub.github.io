@@ -1,4 +1,4 @@
-// Pizza Place Simulator - start-up: title screen, SahurHub sign-in (online) or offline play,
+// Pizza Place Simulator - start-up: title screen, Hub CLP sign-in (online) or offline play,
 // loading the Blender models and Poly Haven textures, then starting the game.
 // URL flags: ?mute (no sound at all), ?offline&auto (skip the title, play offline), ?nosave (offline
 // save stays in memory), ?test (debug keys), ?server=ws://... (pick a server), ?quality=low|medium|high,
@@ -38,7 +38,7 @@ async function boot() {
           <button class="btn big" id="offline">Play offline (solo)</button>
           <div class="msg" id="msg"></div>
         </div>
-        <div class="credits">Original game made for SahurHub. Textures: Poly Haven (CC0).</div>
+        <div class="credits">Original game made for Hub CLP. Textures: Poly Haven (CC0).</div>
       </div>
     </div>`;
   const msg = (t, bad = true) => { $('#msg').textContent = t; $('#msg').className = 'msg' + (bad ? ' bad' : ''); };
@@ -55,26 +55,26 @@ async function boot() {
     catch (e) { console.error(e); scr.innerHTML = `<div class="title"><div class="title-card"><h2>Something went wrong</h2><p>${String(e.message || e)}</p></div></div>`; }
   };
 
-  // Online box: one button when already signed in to SahurHub, otherwise the sign-in form.
+  // Online box: one button when already signed in to Hub CLP, otherwise the sign-in form.
   const renderOnline = (forceForm = false) => {
     const box = $('#onlinebox');
     if (chatSession() && !forceForm) {
       box.innerHTML = `<button class="btn go big" id="online">Play online</button>
-        <p class="small">Signed in with your SahurHub account.</p>`;
+        <p class="small">Signed in with your Hub CLP account.</p>`;
       $('#online').onclick = () => online();
       return;
     }
     box.innerHTML = `<div class="fields">
-        <p class="small"><b>Online play uses your SahurHub account</b> (the same one as SahurHub Chat).</p>
-        <label>SahurHub name<input id="nm" maxlength="20" autocomplete="username" placeholder="your @name"></label>
+        <p class="small"><b>Online play uses your Hub CLP account</b> (the same one as Hub CLP Chat).</p>
+        <label>Hub CLP name<input id="nm" maxlength="20" autocomplete="username" placeholder="your @name"></label>
         <label>Password<input id="pw" type="password" maxlength="200" autocomplete="current-password"></label>
         <div class="two"><button class="btn go big" id="signin">Sign in</button><button class="btn big" id="signup">Create account</button></div>
-        <p class="small">New to SahurHub? Pick a name and password and press Create account. One account per device.</p>
+        <p class="small">New to Hub CLP? Pick a name and password and press Create account. One account per device.</p>
       </div>`;
     const go = async (signup) => {
       if (busy) return;
       const name = $('#nm').value.trim(), pw = $('#pw').value;
-      if (!name || !pw) return msg('Type your SahurHub name and password.');
+      if (!name || !pw) return msg('Type your Hub CLP name and password.');
       busy = true;
       msg(signup ? 'Creating your account...' : 'Signing in...', false);
       try { await (signup ? chatSignup(name, pw) : chatLogin(name, pw)); }
@@ -106,7 +106,7 @@ async function boot() {
       if (!a.ok) {
         busy = false; net.onClose = null; net.close();
         // signing in again replaces the old session (we never delete the chat's own sign-in here)
-        if (a.signin) { renderOnline(true); msg('Your SahurHub sign-in ran out. Please sign in again.'); }
+        if (a.signin) { renderOnline(true); msg('Your Hub CLP sign-in ran out. Please sign in again.'); }
         else msg(a.err || 'Could not join.');
         return;
       }

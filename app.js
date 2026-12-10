@@ -1,5 +1,5 @@
 /*
-  SahurHub app script.
+  Hub CLP app script.
   To add or change games, edit games.js. You should not need to touch this file.
 
   Liquid glass effect: @ybouane/liquidglass (MIT), https://liquid-glass.ybouane.com/
@@ -42,7 +42,7 @@
   // Where Play opens a game. Each visitor picks one in a game's details (remembered).
   var OPEN_MODES = [
     { id: 'blank', label: 'about:blank' },
-    { id: 'site', label: 'SahurHub' },
+    { id: 'site', label: 'Hub CLP' },
     { id: 'tab', label: 'New tab' }
   ];
   var MAX_RECENT = 12;
@@ -144,7 +144,7 @@
   Spring.prototype.snap = function (x) { this.x = this.t = x; this.v = 0; };
 
   // ---------------------------------------------------------------------------
-  // Icons (drawn for SahurHub)
+  // Icons (drawn for Hub CLP)
   // ---------------------------------------------------------------------------
 
   var UI_ICONS = {
@@ -479,7 +479,7 @@
       scheduleCapture(150, [content, topedge]);
       if (sheetIsOpen()) paintScrim(true);
     } catch (err) {
-      console.warn('SahurHub: liquid glass could not start, using the simple frosted look instead.', err);
+      console.warn('Hub CLP: liquid glass could not start, using the simple frosted look instead.', err);
       document.documentElement.classList.add('lg-fallback');
       lg = null;
     } finally {
@@ -998,7 +998,7 @@
           '<button class="seg-btn" type="button" data-maintenance="off" aria-pressed="true">Off</button>' +
           '<button class="seg-btn" type="button" data-maintenance="on" aria-pressed="false">On</button>' +
         '</div>' +
-        '<p class="set-note">When it is on, only owners can use SahurHub. Everyone else sees that it is in maintenance, and any opsec they are playing closes.</p>' +
+        '<p class="set-note">When it is on, only owners can use Hub CLP. Everyone else sees that it is in maintenance, and any opsec they are playing closes.</p>' +
       '</section>';
   }
 
@@ -1014,7 +1014,7 @@
     var m = window.SahurHubMaintenance;
     if (!m || m.state().on === on) return;
     if (on && !window.confirm('Turn on maintenance mode? Everyone who is not an owner will be shut out straight away, and any opsec they are playing will close.')) return;
-    m.set(on).then(function (d) { showToast(d.on ? 'Maintenance mode is on' : 'SahurHub is open again'); })
+    m.set(on).then(function (d) { showToast(d.on ? 'Maintenance mode is on' : 'Hub CLP is open again'); })
       .catch(function (e) { showToast(e && e.message && e.message !== 'Failed to fetch' ? e.message : 'The server could not be reached'); });
   }
 
@@ -1047,7 +1047,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Stats: time on SahurHub and in each opsec. stats.js counts it and keeps it
+  // Stats: time on Hub CLP and in each opsec. stats.js counts it and keeps it
   // on this device only; this part shows it (the Stats button, left of Chat).
   // ---------------------------------------------------------------------------
 
@@ -1105,7 +1105,7 @@
   }
 
   // "Player Count" pill: presence.js pings the chat server every 30 s and gets back how
-  // many devices are on SahurHub right now. The dot is green while the number is live and
+  // many devices are on Hub CLP right now. The dot is green while the number is live and
   // grey (with "-") when the server can't be reached.
   function startPlayerCount() {
     if (!window.SahurHubPlayers || !playersEl) return;
@@ -1115,7 +1115,7 @@
       var live = typeof n === 'number';
       playersEl.classList.toggle('is-live', live);
       countEl.textContent = live ? n.toLocaleString() : '-';
-      playersEl.title = live ? plural2(n, 'person', 'people') + ' on SahurHub right now' : 'Player count is offline right now';
+      playersEl.title = live ? plural2(n, 'person', 'people') + ' on Hub CLP right now' : 'Player count is offline right now';
     });
   }
 
@@ -1176,9 +1176,9 @@
 
   // Milestones. "goal" can be a number or depend on the data.
   var MILESTONES = [
-    { icon: 'star', name: 'First hour', desc: 'Spend 1 hour on SahurHub', time: true, value: function (d) { return d.total; }, goal: 3600e3 },
-    { icon: 'star', name: '10 hours', desc: 'Spend 10 hours on SahurHub', time: true, value: function (d) { return d.total; }, goal: 36000e3 },
-    { icon: 'crown', name: '50 hours', desc: 'Spend 50 hours on SahurHub', time: true, value: function (d) { return d.total; }, goal: 180000e3 },
+    { icon: 'star', name: 'First hour', desc: 'Spend 1 hour on Hub CLP', time: true, value: function (d) { return d.total; }, goal: 3600e3 },
+    { icon: 'star', name: '10 hours', desc: 'Spend 10 hours on Hub CLP', time: true, value: function (d) { return d.total; }, goal: 36000e3 },
+    { icon: 'crown', name: '50 hours', desc: 'Spend 50 hours on Hub CLP', time: true, value: function (d) { return d.total; }, goal: 180000e3 },
     { icon: 'target', name: 'Explorer', desc: 'Try 3 different opsecs', value: function (d) { return d.tried; }, goal: 3 },
     { icon: 'gem', name: 'Completionist', desc: 'Try every opsec', value: function (d) { return d.tried; }, goal: function (d) { return Math.max(1, d.playableCount); } },
     { icon: 'bolt', name: 'On a roll', desc: 'Visit 3 days in a row', value: function (d) { return d.best; }, goal: 3 },
@@ -1244,7 +1244,7 @@
     return '<h2 class="sheet-title" id="sheet-title">Your stats</h2>' +
       '<p class="stats-since">On this device since ' + escapeHtml(since) + '</p>' +
       '<div class="stat-tiles">' +
-        statTile('On SahurHub', fmtTime(d.siteMs)) +
+        statTile('On Hub CLP', fmtTime(d.siteMs)) +
         statTile('In opsecs', fmtTime(d.gameMs)) +
         statTile('Total', fmtTime(d.total), 'is-main') +
       '</div>' +
@@ -1263,9 +1263,9 @@
       '<section class="set-group"><h3 class="set-title">Milestones <span class="set-count">' + unlocked + ' of ' + MILESTONES.length + '</span></h3>' +
         '<div class="miles">' + badges + '</div>' +
       '</section>' +
-      '<p class="stats-note">Time counts while SahurHub, or an opsec opened in about:blank or SahurHub mode, is on screen. ' +
+      '<p class="stats-note">Time counts while Hub CLP, or an opsec opened in about:blank or Hub CLP mode, is on screen. ' +
         'Opsecs opened in a normal new tab only count as plays. Stats are saved on this device. ' +
-        'If you’re signed in to SahurHub Chat, your time from before 3 December 2026 is also sent once for the Leaderboards.</p>' +
+        'If you’re signed in to Hub CLP Chat, your time from before 3 December 2026 is also sent once for the Leaderboards.</p>' +
       '<button class="btn btn-tinted stats-reset" type="button" data-stats-reset>Reset stats</button>';
   }
 
@@ -1331,14 +1331,14 @@
 
   // ---------------------------------------------------------------------------
   // Leaderboards (added 2026-12-03, where Desktop Mode used to be): who has spent the most
-  // time on SahurHub, in opsecs and in total. The chat server counts the time from the
-  // Player Count pings (presence.js) of people signed in to SahurHub Chat and works out the
+  // time on Hub CLP, in opsecs and in total. The chat server counts the time from the
+  // Player Count pings (presence.js) of people signed in to Hub CLP Chat and works out the
   // lists; this part only shows them, in the same sheet as Stats.
   // ---------------------------------------------------------------------------
 
   var LB_KINDS = [
     { id: 'total', label: 'Total' },
-    { id: 'site', label: 'SahurHub' },
+    { id: 'site', label: 'Hub CLP' },
     { id: 'games', label: 'Opsecs' }
   ];
   var LB_PERIODS = [
@@ -1389,13 +1389,13 @@
   }
 
   function lbHeading() {
-    var what = lb.kind === 'total' ? 'Total' : lb.kind === 'site' ? 'SahurHub' : (lb.game && BY_ID[lb.game] ? BY_ID[lb.game].title : 'All opsecs');
+    var what = lb.kind === 'total' ? 'Total' : lb.kind === 'site' ? 'Hub CLP' : (lb.game && BY_ID[lb.game] ? BY_ID[lb.game].title : 'All opsecs');
     return what + (lb.period === 'week' ? ', this week' : ', all time');
   }
 
   function lbDesc() {
-    if (lb.kind === 'total') return 'All time on SahurHub and in opsecs added together.';
-    if (lb.kind === 'site') return 'Time on the SahurHub page itself, not in opsecs.';
+    if (lb.kind === 'total') return 'All time on Hub CLP and in opsecs added together.';
+    if (lb.kind === 'site') return 'Time on the Hub CLP page itself, not in opsecs.';
     return lb.game && BY_ID[lb.game] ? 'Time playing ' + BY_ID[lb.game].title + '.' : 'Time in every opsec added together.';
   }
 
@@ -1428,7 +1428,7 @@
   // The parts that stay put; renderLb() fills in the rest, so focus never jumps on a refresh.
   function leaderboardHtml() {
     return '<h2 class="sheet-title" id="sheet-title">Leaderboards</h2>' +
-      '<p class="stats-since">Who has spent the most time on SahurHub.</p>' +
+      '<p class="stats-since">Who has spent the most time on Hub CLP.</p>' +
       '<div class="lb-controls">' +
         lbSegHtml('data-lb-kind', LB_KINDS, lb.kind, 'Leaderboard') +
         '<div class="lb-pick" id="lb-pick"' + (lb.kind === 'games' ? '' : ' hidden') + '>' +
@@ -1451,7 +1451,7 @@
         '<div class="lb-you" id="lb-you" hidden></div>' +
       '</section>' +
       '<section class="set-group lb-account" id="lb-account"></section>' +
-      '<p class="stats-note">Time counts while SahurHub or an opsec is open on your screen and you’re signed in. ' +
+      '<p class="stats-note">Time counts while Hub CLP or an opsec is open on your screen and you’re signed in. ' +
         'Time from before 3 December 2026 comes from Stats on your device (the one with the most time, if you use a few) and counts for All time. ' +
         'Opsecs opened in a normal new tab don’t count.</p>';
   }
@@ -1562,7 +1562,7 @@
             '<button class="seg-btn" type="button" data-lb-show="off">Off</button>' +
           '</div>' +
           '<p class="set-note" id="lb-show-note"></p>'
-        : '<p class="lb-signin-text">Sign in to SahurHub Chat to get on the leaderboards.</p>' +
+        : '<p class="lb-signin-text">Sign in to Hub CLP Chat to get on the leaderboards.</p>' +
           '<button class="btn btn-primary lb-signin" type="button" data-lb-chat>Open chat</button>';
     }
     if (!lb.signedIn) return;
@@ -1727,7 +1727,7 @@
       lb.saving = false;
       if (err && err.status === 403) {
         lb.signedIn = false;
-        showToast('Sign in to SahurHub Chat again to change this.');
+        showToast('Sign in to Hub CLP Chat again to change this.');
       } else {
         showToast('That didn’t save. Check your connection and try again.');
       }
@@ -2465,7 +2465,7 @@
     var url = new URL(g.url, location.href).href;
     var mode = g.newTabOnly ? 'tab' : state.openMode;
     if (mode === 'site') {
-      // Every opsec plays inside play.html, so the address stays on SahurHub
+      // Every opsec plays inside play.html, so the address stays on Hub CLP
       // and Stats can count the time.
       location.href = 'play.html?g=' + encodeURIComponent(g.id);
       return;
@@ -2479,10 +2479,10 @@
   // only says about:blank.
   function openInBlank(url, gameId) {
     var w = window.open('about:blank', '_blank');
-    if (!w) { showToast('Your browser blocked the new tab. Allow pop-ups for SahurHub.'); return; }
+    if (!w) { showToast('Your browser blocked the new tab. Allow pop-ups for Hub CLP.'); return; }
     try {
       // Built element by element: document.write would change the tab's
-      // address from about:blank to SahurHub's.
+      // address from about:blank to Hub CLP's.
       var d = w.document;
       var viewport = d.createElement('meta');
       viewport.name = 'viewport';
@@ -2499,13 +2499,13 @@
       frame.addEventListener('load', function () { try { frame.focus(); } catch (e) { /* ignore */ } });
       d.body.appendChild(frame);
       // Stats: count time in this tab (it runs there, so it keeps counting
-      // even if the SahurHub tab is closed).
+      // even if the Hub CLP tab is closed).
       if (window.SahurHubStats && gameId) {
         var timer = d.createElement('script');
         timer.textContent = '(' + window.SahurHubStats.trackerSource + ')("game", ' + JSON.stringify(gameId) + ');';
         d.body.appendChild(timer);
       }
-      // Player Count: this tab keeps counting as "on SahurHub" too (even if the hub tab is closed).
+      // Player Count: this tab keeps counting as "on Hub CLP" too (even if the hub tab is closed).
       if (window.SahurHubPlayers) {
         var here = d.createElement('script');
         here.textContent = '(' + window.SahurHubPlayers.pingerSource + ')(' + JSON.stringify(window.SahurHubPlayers.base) + ', null, "game", ' + JSON.stringify(gameId || '') + ');';
@@ -2712,7 +2712,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // SahurHub Chat (chat.js and chat.css load only when needed)
+  // Hub CLP Chat (chat.js and chat.css load only when needed)
   // ---------------------------------------------------------------------------
 
   var CHAT_SESSION_KEY = 'sahurhub.chat.session';
@@ -2763,7 +2763,7 @@
     chatBadge.hidden = !n && !dot;
     chatBadge.classList.toggle('is-dot', dot);
     chatBadge.textContent = n ? (n > 99 ? '99+' : String(n)) : '';
-    chatBtn.setAttribute('aria-label', 'Open SahurHub Chat' + (n ? ', ' + n + ' unread' : ''));
+    chatBtn.setAttribute('aria-label', 'Open Hub CLP Chat' + (n ? ', ' + n + ' unread' : ''));
     document.dispatchEvent(new CustomEvent('sahurhub:chat', { detail: info }));
   }
 
@@ -2808,14 +2808,12 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-12-07-adswording',
-    date: '7 December 2026',
+    id: '2026-12-10-hubclp',
+    date: '10 December 2026',
     items: [
-      { icon: 'page', color: '#34c759', title: 'New Privacy Policy and Terms', text: 'The main page may show ads from Google in future. There are none inside opsecs or chat. Both pages explain the cookies and your choices: the links are at the bottom of Home.' },
-      { icon: 'globe', color: '#30b0ff', title: 'Browse has been removed', text: 'Browse isn’t part of SahurHub any more. Chat, Leaderboards and the Shop work just like before.' },
-      { icon: 'gear', color: '#8e8e93', title: 'Four opsecs have gone', text: 'F1 Simulator, Snowball Rush, Dune Dash and Military Strike have been removed. The time you spent in them still counts on the leaderboards.' },
-      { icon: 'sliders', color: '#ff9f0a', title: 'Drift! and Sahur Chess', text: 'Drift! has three cars for now, and Sahur Chess has 16 piece sets. Classic is still the normal one.' },
-      { icon: 'trophy', color: '#ff375f', title: 'Turbo Town', text: 'The AlphaTauri AT01 and Racing Point RP20 have gone. If you owned one, you get your coins back. The RB19, W11 and W10 have a new look and are just as fast.' }
+      { icon: 'globe', color: '#5e5ce6', title: 'SahurHub is now Hub CLP', text: 'Same opsecs and the same account, with a new name and a new address: hubclp.github.io. The old address still works. On it, press Move my stuff to bring your theme, favourites, Stats and offline progress with you.' },
+      { icon: 'users', color: '#34c759', title: 'Same account', text: 'Your SahurHub account is now your Hub CLP account. On the new address, sign in to Hub CLP Chat once and your coins, shop items, leaderboard times and online progress are all there.' },
+      { icon: 'page', color: '#8e8e93', title: 'Privacy Policy and Terms', text: 'Both now use the new name and cover both addresses. The links are at the bottom of Home.' }
     ]
   };
   var PATCH_ICONS = {
@@ -2854,7 +2852,7 @@
       '<div class="patch-scrim" data-patch-close></div>' +
       '<div class="patch-card" tabindex="-1">' +
         '<button class="patch-x" type="button" data-patch-close aria-label="Close">' + uiIcon('close') + '</button>' +
-        '<p class="patch-eyebrow">SahurHub update · ' + escapeHtml(PATCH.date) + '</p>' +
+        '<p class="patch-eyebrow">Hub CLP update · ' + escapeHtml(PATCH.date) + '</p>' +
         '<h2 class="patch-title" id="patch-title">What’s new</h2>' +
         '<ul class="patch-list">' + PATCH.items.map(function (it) {
           var ico = it.icon === 'coin' ? COIN_SVG : (PATCH_ICONS[it.icon] || '');
@@ -2895,12 +2893,12 @@
       m.toggle(chatBtn);
     }).catch(function (err) {
       chatBtn.classList.remove('is-loading');
-      console.warn('SahurHub: the chat could not load.', err);
+      console.warn('Hub CLP: the chat could not load.', err);
       showToast('The chat could not load. Check your connection.');
     });
   }
 
-  // Helpers other SahurHub code may use from here (the chat uses toast). The members only
+  // Helpers other Hub CLP code may use from here (the chat uses toast). The members only
   // Desktop Mode used (its wallpaper, the dot grid, the countdown and the old setTheme name)
   // were taken out with it on 2026-12-03.
   window.SahurHub = {
@@ -3229,7 +3227,7 @@
   function start() {
     fillIcons(document);
     applyThemeAttrs(themeChoice());
-    // Stats: mark today as visited and count time while SahurHub is on screen.
+    // Stats: mark today as visited and count time while Hub CLP is on screen.
     if (window.SahurHubStats) {
       window.SahurHubStats.markVisit();
       window.SahurHubStats.track('site');

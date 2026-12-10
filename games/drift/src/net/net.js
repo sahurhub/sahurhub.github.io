@@ -1,4 +1,4 @@
-// Drift! - connection to the game server (WebSocket) using the player's SahurHub Chat
+// Drift! - connection to the game server (WebSocket) using the player's Hub CLP Chat
 // sign-in (the same browser storage as the chat on sahurhub.github.io, so signing in to one signs
 // in to both). Car states go up 15 times a second as small binary messages.
 import { SERVER, FLAGS } from '../config.js';
@@ -29,9 +29,9 @@ async function chatPost(path, body) {
   let res;
   try {
     res = await fetch(SERVER.chatUrl + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  } catch (e) { throw new Error('Could not reach SahurHub Chat. Check your internet and try again.'); }
+  } catch (e) { throw new Error('Could not reach Hub CLP Chat. Check your internet and try again.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach SahurHub Chat. Try again in a moment.');
+  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach Hub CLP Chat. Try again in a moment.');
   return data;
 }
 export async function chatLogin(name, password) { const d = await chatPost('/api/login', { name, password, device: chatDevice() }); store.set(KEYS.session, d.token); return d; }
@@ -54,7 +54,7 @@ export class Net extends Emitter {
   /** Connect and sign in. Resolves with the account, rejects with a message. */
   connect() {
     const session = chatSession();
-    if (!session) return Promise.reject(Object.assign(new Error('Please sign in with your SahurHub Chat account.'), { signin: true }));
+    if (!session) return Promise.reject(Object.assign(new Error('Please sign in with your Hub CLP Chat account.'), { signin: true }));
     this.session = session;
     this.wanted = true;
     return new Promise((resolve, reject) => {

@@ -1,4 +1,4 @@
-/* SahurHub styles. Colors for light and dark mode are the variables at the top. */
+/* Hub CLP styles. Colors for light and dark mode are the variables at the top. */
 
 /* Inter: a clean, modern typeface (one small file, Latin letters only). */
 @font-face {
@@ -970,7 +970,7 @@ body.ready #streak-chip { translate: 0 0; transition-delay: 0.1s, 0s; }
 #streak-chip:active { scale: 0.93; transition-duration: 0.1s; }
 .streak-fire { font-size: 13px; line-height: 1; }
 
-/* Coins (only for people signed in to SahurHub Chat), centered under the Chat button
+/* Coins (only for people signed in to Hub CLP Chat), centered under the Chat button
    (under Leaderboards on phones, where Chat sits too close to the Streak text). Opens the Shop tab. */
 #coin-chip {
   position: fixed;
@@ -1088,7 +1088,7 @@ body.ready #players { translate: 0 0; }
 @keyframes plPulse { 50% { box-shadow: 0 0 0 6px rgba(48, 209, 88, 0); } }
 .pl-count { font-weight: 750; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { #players.is-live .pl-dot { animation: none; } }
-/* The centered "SahurHub" title that shows when scrolled would touch the pill below this width. */
+/* The centered "Hub CLP" title that shows when scrolled would touch the pill below this width. */
 @media (max-width: 1210px) { .compact-title { display: none; } }
 /* Phones and small tablets: no room in the top row, so the count sits under the buttons as
    plain text (like the Streak text), just left of the Stats column. The empty glass goes
@@ -1436,7 +1436,7 @@ html.lg-ready #sheet::after {
 .sheet-actions { display: flex; gap: 10px; margin-top: 22px; }
 .sheet-actions .btn { flex: 1; height: 50px; border-radius: 25px; font-size: 17px; }
 
-/* "Open in: about:blank / SahurHub / New tab" choice under Play. */
+/* "Open in: about:blank / Hub CLP / New tab" choice under Play. */
 .open-mode {
   display: flex;
   align-items: center;
@@ -1954,6 +1954,29 @@ body.ready #nextup { translate: 0 0; }
 .nu-gap.is-current { color: var(--label); font-weight: 700; }
 .nu-gap.is-current::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 6px 1px -14px; border-radius: 50%; background: #8e8e93; }
 
+/* ---------- "SahurHub is now Hub CLP" banner (old address only, oldsite.js) ---------- */
+
+.moved-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 18px;
+  padding: 16px 20px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+.moved-banner[hidden] { display: none; }
+.moved-text { flex: 1 1 320px; min-width: 0; }
+.moved-text b { font-size: 18px; font-weight: 750; letter-spacing: -0.02em; }
+.moved-text p { margin-top: 4px; color: var(--label-2); font-size: 14px; line-height: 1.45; }
+.moved-url { color: var(--label); font-weight: 650; }
+.moved-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.moved-actions .btn { display: inline-flex; align-items: center; text-decoration: none; }
+.moved-actions .btn:disabled { opacity: 0.6; }
+
 /* ---------- Small ad strip on Home ---------- */
 
 .promo {
@@ -2238,7 +2261,7 @@ body.ready #nextup { translate: 0 0; }
   background-clip: border-box, border-box, content-box;
 }
 
-/* A Santa hat on the SahurHub title. */
+/* A Santa hat on the Hub CLP title. */
 :root[data-skin="christmas"] #home-title { position: relative; width: fit-content; margin-top: 0.34em; }
 :root[data-skin="christmas"] #home-title::before {
   content: "";

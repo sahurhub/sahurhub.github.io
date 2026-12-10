@@ -1,6 +1,6 @@
 /* Shared look for privacy.html and terms.html (plain reading pages).
    They load styles.css first, so the font, the colours and the theme are the same as on the
-   rest of SahurHub. This file only lays a readable page over the theme's background, using
+   rest of Hub CLP. This file only lays a readable page over the theme's background, using
    the theme's own colours (the variables in styles.css). */
 
 /* styles.css is made for the hub, where everything scrolls inside #app and nothing can be

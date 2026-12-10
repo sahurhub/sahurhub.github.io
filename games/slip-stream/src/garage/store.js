@@ -1,4 +1,4 @@
-// SLIP STREAM - saved designs. Kept in this browser until stage 6 moves them to the player's SahurHub account.
+// SLIP STREAM - saved designs. Kept in this browser until stage 6 moves them to the player's Hub CLP account.
 import { sanitize } from '../car/spec.js';
 
 const KEY = 'slipstream.garage.v1';

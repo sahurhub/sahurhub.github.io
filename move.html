@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Move your stuff - Hub CLP</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0a1d">
+  <link rel="icon" href="favicon.svg?v=20261210" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261210clp">
+  <link rel="stylesheet" href="legal.css?v=20261203t">
+  <script>
+    // The same theme as the rest of Hub CLP (see privacy.html), picked before the page draws.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('sahurhub.theme'); } catch (e) {}
+      if (theme !== 'christmas' && theme !== 'dots' && theme !== 'saturn' && theme !== 'tokyo') theme = 'christmas';
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.setAttribute('data-skin', theme);
+    })();
+  </script>
+</head>
+<body>
+<div id="wallpaper" aria-hidden="true"></div>
+<main>
+  <nav><a href="./">Open Hub CLP</a></nav>
+  <h1>Move your stuff</h1>
+  <p id="status">Getting your things from SahurHub...</p>
+  <p id="count" hidden></p>
+  <p><button class="btn btn-primary" type="button" id="go" hidden>Move them</button></p>
+  <p class="date">Your account, coins and online progress don't need moving: just sign in to Hub CLP Chat.</p>
+</main>
+<script>
+  /*
+    The other half of oldsite.js. The old address (sahurhub.github.io) opens this page on the new
+    one and sends what that browser saved there. This page only listens to that exact address and
+    to the tab that opened it, and only after the person presses "Move them" does it save anything.
+    Things with the same name already saved here are replaced. The chat sign-in is never moved.
+  */
+  (function () {
+    'use strict';
+    var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var OLD_SITE = LOCAL ? location.protocol + '//' + location.hostname + ':8765' : 'https://sahurhub.github.io';
+    var SIGN_IN = /^sahurhub\.chat\.(session|device)$/;
+    var statusEl = document.getElementById('status');
+    var countEl = document.getElementById('count');
+    var go = document.getElementById('go');
+    var from = window.opener;
+    var items = null;
+
+    if (!from) {
+      statusEl.textContent = 'Open this page with the "Move my stuff" button on sahurhub.github.io.';
+      return;
+    }
+
+    window.addEventListener('message', function (e) {
+      if (e.origin !== OLD_SITE || e.source !== from) return;
+      var d = e.data || {};
+      if (d.type !== 'hubclp-move-data' || !d.items || typeof d.items !== 'object') return;
+      items = {};
+      Object.keys(d.items).forEach(function (k) {
+        var v = d.items[k];
+        if (typeof v === 'string' && k.length <= 200 && !SIGN_IN.test(k)) items[k] = v;
+      });
+      var n = Object.keys(items).length;
+      if (!n) {
+        statusEl.textContent = 'There was nothing saved on SahurHub in this browser, so there is nothing to move.';
+        return;
+      }
+      statusEl.textContent = 'Found ' + n + (n === 1 ? ' thing' : ' things') + ' saved on SahurHub in this browser.';
+      countEl.textContent = 'Moving them replaces anything with the same name that is already saved on Hub CLP in this browser.';
+      countEl.hidden = false;
+      go.hidden = false;
+    });
+
+    go.addEventListener('click', function () {
+      if (!items) return;
+      var moved = 0, failed = 0;
+      Object.keys(items).forEach(function (k) {
+        try { localStorage.setItem(k, items[k]); moved++; } catch (err) { failed++; }
+      });
+      go.hidden = true;
+      countEl.hidden = true;
+      statusEl.textContent = 'Done: moved ' + moved + (moved === 1 ? ' thing' : ' things') + '.' +
+        (failed ? ' ' + failed + ' could not be saved (this browser is out of space).' : '');
+      try { from.postMessage({ type: 'hubclp-move-done', moved: moved }, OLD_SITE); } catch (err) {}
+    });
+
+    from.postMessage({ type: 'hubclp-move-ready' }, OLD_SITE);
+  })();
+</script>
+</body>
+</html>

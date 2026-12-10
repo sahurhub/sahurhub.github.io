@@ -25,7 +25,7 @@ const gearBtn = document.getElementById('btn-settings');
 gearBtn.innerHTML = ICONS.gear;
 gearBtn.addEventListener('click', openSettings);
 
-// Nav: an icon before each word, and a pill that slides to the page you are on (like SahurHub's tab bar).
+// Nav: an icon before each word, and a pill that slides to the page you are on (like Hub CLP's tab bar).
 const nav = document.getElementById('nav');
 const NAV_ICONS = { home: 'swords', bots: 'robot', analysis: 'analysis', history: 'history', leaderboard: 'trophy' };
 nav.querySelectorAll('a').forEach((a) => { a.innerHTML = ICONS[NAV_ICONS[a.dataset.nav]] + '<span>' + a.textContent + '</span>'; });
@@ -324,7 +324,7 @@ function openCredits() {
   const p = (b, rest) => h('p', {}, h('b', {}, b), ' ', rest);
   modal(h('div', { class: 'credits' },
     h('h2', {}, 'Credits'),
-    h('p', {}, 'Sahur Chess, its logo, colours and sounds were made for SahurHub.'),
+    h('p', {}, 'Sahur Chess, its logo, colours and sounds were made for Hub CLP.'),
     p('Stockfish 19', ['by the Stockfish developers, GPL-3. Browser build stockfish.js by Nathan Rugg. ', h('a', { href: 'vendor/stockfish/COPYING.txt', target: '_blank' }, 'Licence'), ' · ', h('a', { href: 'https://github.com/nmrugg/stockfish.js', target: '_blank', rel: 'noopener' }, 'Source')]),
     p('chess.js', ['by Jeff Hlywa, BSD-2. ', h('a', { href: 'shared/chess.js.LICENSE.txt', target: '_blank' }, 'Licence')]),
     p('Pieces', 'from the Lichess project, files unchanged.'),
@@ -332,7 +332,7 @@ function openCredits() {
     p('Opening names', 'lichess-org/chess-openings, CC0 public domain.'),
     p('Icons', ['Lucide by Lucide Icons and Contributors, ISC (some icons from Feather by Cole Bemis, MIT) · Phosphor by Phosphor Icons, MIT · Tabler by Pawel Kuna, MIT. Licences: ',
       h('a', { href: 'vendor/icons/LICENSE-lucide.txt', target: '_blank' }, 'Lucide'), ' · ', h('a', { href: 'vendor/icons/LICENSE-phosphor.txt', target: '_blank' }, 'Phosphor'), ' · ', h('a', { href: 'vendor/icons/LICENSE-tabler.txt', target: '_blank' }, 'Tabler')]),
-    p('Font', 'Inter by Rasmus Andersson, SIL Open Font License 1.1 (loaded from jsDelivr, the same file SahurHub uses).'),
+    p('Font', 'Inter by Rasmus Andersson, SIL Open Font License 1.1 (loaded from jsDelivr, the same file Hub CLP uses).'),
     p('Ratings', 'Glicko-2 by Mark Glickman. Accuracy formula published by Lichess.')));
 }
 

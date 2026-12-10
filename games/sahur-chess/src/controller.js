@@ -262,7 +262,7 @@ export class BotGame extends GameController {
 
   destroy() { this.token++; if (this.offWelcome) this.offWelcome(); this.botEngine.terminate(); super.destroy(); }
 
-  // Signed in: show your SahurHub name and bot rating, the way the other side shows the bot's.
+  // Signed in: show your Hub CLP name and bot rating, the way the other side shows the bot's.
   paintPlayers() {
     const acct = signedIn() ? ((net.me && net.me.me) || cachedMe()) : null;
     this.myName = acct && !acct.guest ? (acct.display || acct.name) : 'You';

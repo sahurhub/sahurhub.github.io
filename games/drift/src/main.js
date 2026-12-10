@@ -151,7 +151,7 @@ class Game {
       await this.net.connect();
       S.roomBrowser(this);
     } catch (e) {
-      if (e.signin) S.signInScreen(this, e.message === 'Please sign in with your SahurHub Chat account.' ? '' : e.message, () => this.play());
+      if (e.signin) S.signInScreen(this, e.message === 'Please sign in with your Hub CLP Chat account.' ? '' : e.message, () => this.play());
       else S.messageScreen(this, 'Could not connect', e.message, 'OK', () => S.mainMenu(this));
     }
   }
@@ -196,7 +196,7 @@ class Game {
     n.on('repair', (m) => this.remotes.repair(m.pid));
     n.on('toast', (m) => this.hud.notice(m.text, m.kind));
     n.on('kicked', (m) => { this.leaveRoomLocal(); S.messageScreen(this, 'You were kicked from the room', `${m.by || 'The room leader'} removed you from the room. You can join another room or make your own.`, 'Back to rooms', () => S.roomBrowser(this)); });
-    n.on('closed', (m) => { if (!this.inRoom) return; this.leaveRoomLocal(); S.messageScreen(this, 'The room was closed', m.reason === 'closed by an Owner' ? 'A SahurHub Owner closed this room.' : 'This room has closed.', 'Back to rooms', () => S.roomBrowser(this)); });
+    n.on('closed', (m) => { if (!this.inRoom) return; this.leaveRoomLocal(); S.messageScreen(this, 'The room was closed', m.reason === 'closed by an Owner' ? 'A Hub CLP Owner closed this room.' : 'This room has closed.', 'Back to rooms', () => S.roomBrowser(this)); });
     n.on('replaced', () => { this.leaveRoomLocal(); this.net.close(); S.messageScreen(this, 'Opened somewhere else', 'You opened Drift! in another tab or window, so this one was disconnected.', 'OK', () => S.mainMenu(this)); });
     n.on('snapshot', (v) => this.remotes.onSnapshot(v));
   }

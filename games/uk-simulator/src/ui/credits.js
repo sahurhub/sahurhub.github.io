@@ -17,5 +17,5 @@ export function creditsHtml() {
     <li><b>three.js</b> (MIT) - 3D graphics. <b>Rapier</b> by Dimforge (Apache 2.0) - physics engine. <b>earcut</b> by Mapbox (ISC). <b>geotiff.js</b> (MIT, used to read the LiDAR when building the town).</li>
   </ul>
   <h2>Real vehicles</h2><ul class="credits"><li>Ford, Porsche, Toyota, Yamaha, Honda and Kukirin names are used to describe the real vehicles whose published specs the physics is tuned to. This opsec is not connected to or endorsed by them.</li></ul>
-  <p>Made for SahurHub.</p>`;
+  <p>Made for Hub CLP.</p>`;
 }

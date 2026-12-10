@@ -1,5 +1,5 @@
 // TURBO TOWN - entry point.
-// The game is online-only: you sign in with your SahurHub Chat account and everything is
+// The game is online-only: you sign in with your Hub CLP Chat account and everything is
 // saved on the Turbo Town server. On this PC (localhost) the game starts in a test mode
 // with a stand-in profile unless ?online is added (then it uses the test server).
 import { Game } from './game.js';

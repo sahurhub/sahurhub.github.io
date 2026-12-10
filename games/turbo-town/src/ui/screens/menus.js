@@ -416,7 +416,7 @@ export function Credits(ui) {
       h('h3', {}, 'Made with'),
       h('p', {}, 'three.js (MIT licence) for 3D graphics. Blender for all 3D models. Bungee and Nunito fonts (SIL Open Font Licence) from Google Fonts.'),
       h('h3', {}, 'Built by'),
-      h('p', {}, 'Built with Claude for SahurHub.')));
+      h('p', {}, 'Built with Claude for Hub CLP.')));
   return { el };
 }
 

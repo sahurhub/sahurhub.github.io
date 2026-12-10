@@ -117,7 +117,7 @@ export class UI {
   }
 
   signPanel() {
-    const v = this.sheet('SahurHub account', `<p>Use the same name and password as SahurHub Chat. You can also play as a guest without one.</p>
+    const v = this.sheet('Hub CLP account', `<p>Use the same name and password as Hub CLP Chat. You can also play as a guest without one.</p>
       <form class="field"><div class="field"><label for="n">Name</label><input id="n" type="text" autocomplete="username" maxlength="20"></div><div class="field"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password"></div><div class="err"></div><div class="row"><button class="btn green" value="in">Sign in</button><button class="btn" value="new">Make an account</button></div></form>`);
     $('form', v).onsubmit = async (e) => {
       e.preventDefault();
@@ -131,7 +131,7 @@ export class UI {
   }
 
   confirmOut() {
-    const v = this.sheet('Sign out?', '<p>This also signs you out of SahurHub Chat and the other opsecs in this browser.</p><div class="row"><button class="btn pink" data-y>Sign out</button></div>');
+    const v = this.sheet('Sign out?', '<p>This also signs you out of Hub CLP Chat and the other opsecs in this browser.</p><div class="row"><button class="btn pink" data-y>Sign out</button></div>');
     $('[data-y]', v).onclick = () => { signOut(); this.closePanel(); this.net.reconnect(); this.who(); };
     this.open(v);
   }

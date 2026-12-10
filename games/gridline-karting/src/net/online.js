@@ -81,7 +81,7 @@ export class Online {
     };
     this.screen('Sign in', () => this.app.menus.show('main'),
       el('div.panel', { style: { maxWidth: '440px' } },
-        el('p.muted', { text: 'Online rooms and leaderboards use your SahurHub Chat account. Signing in here signs you in to the chat too.' }),
+        el('p.muted', { text: 'Online rooms and leaderboards use your Hub CLP Chat account. Signing in here signs you in to the chat too.' }),
         name, el('div', { style: { height: '8px' } }), pass, err,
         el('div.row', {}, this.app.menus.button('Sign in', '', () => go(false), '.primary'), this.app.menus.button('Create an account', '', () => go(true)))));
   }

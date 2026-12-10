@@ -1,5 +1,5 @@
 /*
-  SahurHub "Next up" countdown
+  Hub CLP "Next up" countdown
   Shows what is next at school (or what is on now) and counts down live,
   using this device's own clock. No server needed.
 */
@@ -45,7 +45,7 @@
       var start = toMinutes(p.start);
       var end = toMinutes(p.end);
       if (start === null || end === null || end <= start) {
-        console.warn('SahurHub countdown: skipped a period with bad times:', p);
+        console.warn('Hub CLP countdown: skipped a period with bad times:', p);
         return null;
       }
       return { name: String(p.name), start: start, end: end, startText: p.start.trim(), endText: p.end.trim(), type: typeOf(p.name) };

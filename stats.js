@@ -1,12 +1,12 @@
 /*
-  SahurHub stats: time spent on the site and in each opsec, kept on this device
+  Hub CLP stats: time spent on the site and in each opsec, kept on this device
   only (localStorage "sahurhub.stats"). Used by index.html, play.html and the
   about:blank tab that app.js opens for games.
 
   What is counted:
-    site  - while a SahurHub page is on screen (stops after 5 minutes with no
+    site  - while a Hub CLP page is on screen (stops after 5 minutes with no
             mouse, keyboard or touch, so a forgotten tab doesn't count)
-    games - while an opsec opened in about:blank or SahurHub mode is on screen
+    games - while an opsec opened in about:blank or Hub CLP mode is on screen
     plays - every time Play is pressed (all open modes, including New tab)
   Opsecs opened in a normal new tab can't be timed, so only their plays count.
 */
@@ -120,7 +120,7 @@
     save(s);
   }
 
-  // Opening SahurHub marks today as visited (for streaks) straight away.
+  // Opening Hub CLP marks today as visited (for streaks) straight away.
   function markVisit() {
     var s = load();
     var k = dayKey(Date.now());

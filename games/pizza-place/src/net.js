@@ -5,8 +5,8 @@
 import { Sim } from '../shared/sim.js';
 import { PAY } from '../shared/data.js';
 
-// ---- SahurHub accounts ------------------------------------------------------------------------
-// Online play uses the SahurHub Chat account. The game shares the chat's sign-in through the
+// ---- Hub CLP accounts ------------------------------------------------------------------------
+// Online play uses the Hub CLP Chat account. The game shares the chat's sign-in through the
 // browser's storage on sahurhub.github.io, so signing in to one signs you in to both.
 const KEYS = { device: 'sahurhub.chat.device', session: 'sahurhub.chat.session' };
 const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
@@ -15,7 +15,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
-// ?chat= and ?server= only work on localhost, so a link can never send a SahurHub sign-in to another server.
+// ?chat= and ?server= only work on localhost, so a link can never send a Hub CLP sign-in to another server.
 export const CHAT_URL = (local && params.get('chat')) || (local ? 'http://localhost:10002' : 'https://chat-79-72-86-205.nip.io');
 
 export function chatDevice() {
@@ -36,9 +36,9 @@ export function chatSession() {
 async function chatPost(path, body) {
   let res;
   try { res = await fetch(CHAT_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
-  catch { throw new Error('Could not reach SahurHub. Check your internet and try again.'); }
+  catch { throw new Error('Could not reach Hub CLP. Check your internet and try again.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach SahurHub. Try again in a moment.');
+  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach Hub CLP. Try again in a moment.');
   return data;
 }
 export async function chatLogin(name, password) { const d = await chatPost('/api/login', { name, password, device: chatDevice() }); store.set(KEYS.session, d.token); return d; }

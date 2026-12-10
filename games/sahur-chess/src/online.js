@@ -43,8 +43,8 @@ export function onlinePage(app, parts, q) {
   const rated = q.get('rated') === '1';
   if (rated && !signedIn()) {
     page.append(card(
-      h('h2', {}, 'Rated games need a SahurHub account'),
-      h('p', { class: 'muted' }, 'Rated games change your rating, so the server needs to know who you are. You can sign in with your SahurHub account, or play a casual game as a guest.'),
+      h('h2', {}, 'Rated games need a Hub CLP account'),
+      h('p', { class: 'muted' }, 'Rated games change your rating, so the server needs to know who you are. You can sign in with your Hub CLP account, or play a casual game as a guest.'),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', onclick: () => signInModal() }, 'Sign in'),
         h('button', { class: 'btn', onclick: () => { location.hash = `#/online?tc=${encodeURIComponent(tc.id)}&rated=0`; } }, 'Play casual as a guest'))));
@@ -114,7 +114,7 @@ function inviteForm(page, tcId) {
       h('div', { class: 'row', style: { marginTop: '12px', gap: '18px' } },
         h('div', {}, h('div', { class: 'opt-label' }, 'Game'), segOf([[false, 'Casual'], [true, 'Rated']], rated, (v) => { rated = v; })),
         h('div', {}, h('div', { class: 'opt-label' }, 'You play'), segOf([['w', 'White'], ['random', 'Random'], ['b', 'Black']], color, (v) => { color = v; }))),
-      rated && !signedIn() ? h('p', { class: 'faint', style: { fontSize: '13px' } }, 'Rated invites need a SahurHub account: you will be asked to sign in.') : '',
+      rated && !signedIn() ? h('p', { class: 'faint', style: { fontSize: '13px' } }, 'Rated invites need a Hub CLP account: you will be asked to sign in.') : '',
       h('div', { class: 'foot' }, h('button', { class: 'btn primary big', onclick: create, html: ICONS.link + '<span>Create invite link</span>' })));
   };
   const create = () => {
@@ -193,7 +193,7 @@ function challengeCard(ch) {
       h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: () => { net.send({ t: 'cancel', id: ch.id }); location.hash = '#/'; } }, 'Cancel invite')));
   }
   const accept = () => {
-    if (ch.rated && !signedIn()) { signInModal('This is a rated game: sign in with your SahurHub account to accept.'); return; }
+    if (ch.rated && !signedIn()) { signInModal('This is a rated game: sign in with your Hub CLP account to accept.'); return; }
     net.send({ t: 'accept', id: ch.id });
   };
   return card(

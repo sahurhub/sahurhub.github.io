@@ -1,4 +1,4 @@
-// TURBO TOWN - connection to the Turbo Town server (WebSocket) and the SahurHub Chat
+// TURBO TOWN - connection to the Turbo Town server (WebSocket) and the Hub CLP Chat
 // sign-in it relies on. The game shares the chat's own sign-in (same browser storage on
 // sahurhub.github.io), so signing in here also signs you in to the chat and the other way.
 import { SERVER, FLAGS } from '../config.js';
@@ -30,7 +30,7 @@ export function chatSession() {
 async function chatPost(path, body) {
   const res = await fetch(SERVER.chatUrl + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach SahurHub Chat. Try again in a moment.');
+  if (!res.ok || data.error) throw new Error(data.error || 'Could not reach Hub CLP Chat. Try again in a moment.');
   return data;
 }
 

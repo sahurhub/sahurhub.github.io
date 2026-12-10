@@ -93,7 +93,7 @@ export class GameModel {
 
   pgn(headers = {}) {
     const c = new Chess(this.startFen);
-    const h = { Event: 'Sahur Chess game', Site: 'sahurhub.github.io', Date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'), ...headers };
+    const h = { Event: 'Sahur Chess game', Site: 'hubclp.github.io', Date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'), ...headers };
     if (this.startFen !== START_FEN) { h.SetUp = '1'; h.FEN = this.startFen; }
     h.Result = this.result || '*';
     for (const [k, v] of Object.entries(h)) if (v !== undefined && v !== null) c.setHeader(k, String(v));

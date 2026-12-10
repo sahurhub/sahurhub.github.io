@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>SahurHub</title>
-  <meta name="description" content="SahurHub: all my opsecs in one place.">
+  <title>Hub CLP</title>
+  <meta name="description" content="Hub CLP: all my opsecs in one place.">
   <meta name="theme-color" content="#0b0a1d">
   <meta name="color-scheme" content="light dark">
-  <meta property="og:title" content="SahurHub">
+  <meta property="og:title" content="Hub CLP">
   <meta property="og:description" content="All my opsecs in one place.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://sahurhub.github.io/">
+  <meta property="og:url" content="https://hubclp.github.io/">
   <meta name="google-adsense-account" content="ca-pub-1606661927859803">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://hubclp.github.io/">
+  <link rel="icon" href="favicon.svg?v=20261210" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="maintenance.js?v=20261203q"></script>
-  <link rel="stylesheet" href="styles.css?v=20261207aw">
+  <link rel="stylesheet" href="styles.css?v=20261210clp">
   <script>
     // Pick the theme and glass style before the page draws, so it never flashes
     // the wrong look. Both are chosen in Settings (the gear button).
@@ -59,12 +60,14 @@
     <div id="content">
       <main id="views">
 
-        <section class="view is-active" id="view-home" data-title="SahurHub" aria-labelledby="home-title">
+        <section class="view is-active" id="view-home" data-title="Hub CLP" aria-labelledby="home-title">
           <header class="view-header">
             <p class="eyebrow" id="today"></p>
-            <h1 class="large-title" id="home-title">SahurHub</h1>
+            <h1 class="large-title" id="home-title">Hub CLP</h1>
             <p class="subtitle"></p>
           </header>
+
+          <div class="moved-banner" id="moved-banner" hidden></div>
 
           <div id="featured-slot"></div>
 
@@ -118,12 +121,12 @@
           </div>
         </section>
 
-        <!-- Shop: coins and profile cosmetics for SahurHub Chat. The shop itself comes from
+        <!-- Shop: coins and profile cosmetics for Hub CLP Chat. The shop itself comes from
              chat.js (mountShop), because the chat server keeps everyone's coins. -->
         <section class="view" id="view-shop" data-title="Shop" aria-labelledby="shop-title">
           <header class="view-header">
             <h1 class="large-title" id="shop-title">Shop</h1>
-            <p class="subtitle">Banners, frames, name styles and effects for your SahurHub Chat profile.</p>
+            <p class="subtitle">Banners, frames, name styles and effects for your Hub CLP Chat profile.</p>
           </header>
           <div id="shop-host"><p class="shop-loading">Opening the shop...</p></div>
         </section>
@@ -145,20 +148,20 @@
         </section>
 
       </main>
-      <footer class="footer">SahurHub &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a><span id="ad-choices" hidden> &middot; <button type="button">Ad choices</button></span></footer>
+      <footer class="footer">Hub CLP &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a><span id="ad-choices" hidden> &middot; <button type="button">Ad choices</button></span></footer>
     </div>
 
-    <div id="topedge" aria-hidden="true"><span class="compact-title" id="compact-title">SahurHub</span></div>
+    <div id="topedge" aria-hidden="true"><span class="compact-title" id="compact-title">Hub CLP</span></div>
 
     <canvas id="scrim" aria-hidden="true"></canvas>
 
-    <!-- Leaderboards button (most time on SahurHub, in opsecs and in total; app.js shows the
-         lists in the sheet and the SahurHub Chat server works them out) -->
+    <!-- Leaderboards button (most time on Hub CLP, in opsecs and in total; app.js shows the
+         lists in the sheet and the Hub CLP Chat server works them out) -->
     <button class="glass glass-top" id="leaderboard-btn" type="button" aria-label="Leaderboards" title="Leaderboards">
       <span data-icon="trophy"></span><span class="lb-btn-label">Leaderboards</span>
     </button>
 
-    <!-- Stats button (time on SahurHub and in each opsec; stats.js counts it) -->
+    <!-- Stats button (time on Hub CLP and in each opsec; stats.js counts it) -->
     <button class="glass glass-top" id="stats-btn" type="button" aria-label="Your stats" title="Stats">
       <span data-icon="stats"></span><span class="stats-label">Stats</span>
     </button>
@@ -167,21 +170,21 @@
       <span class="streak-fire" aria-hidden="true"></span><span class="streak-text">Streak: 1</span>
     </button>
 
-    <!-- "Player Count" pill, left of Stats: how many devices are on SahurHub right now
-         (presence.js asks the SahurHub Chat server; app.js fills in the number) -->
+    <!-- "Player Count" pill, left of Stats: how many devices are on Hub CLP right now
+         (presence.js asks the Hub CLP Chat server; app.js fills in the number) -->
     <div class="glass glass-top" id="players-glass" aria-hidden="true"></div>
-    <div id="players" title="People on SahurHub right now">
+    <div id="players" title="People on Hub CLP right now">
       <span class="pl-dot" aria-hidden="true"></span><span class="pl-text"><span class="pl-label">Player Count: </span><b class="pl-count">-</b></span>
     </div>
 
-    <!-- Coins (SahurHub Chat accounts only), under the Chat button. Opens the Shop tab. -->
+    <!-- Coins (Hub CLP Chat accounts only), under the Chat button. Opens the Shop tab. -->
     <button id="coin-chip" type="button" aria-label="Your coins. Open the shop" hidden>
       <span class="coin-ico" aria-hidden="true"></span><span class="coin-text">0</span>
     </button>
 
-    <!-- SahurHub Chat button (the chat itself is chat.js and chat.css) -->
+    <!-- Hub CLP Chat button (the chat itself is chat.js and chat.css) -->
     <div class="glass glass-top" id="chat-glass" aria-hidden="true"></div>
-    <button id="chat-btn" type="button" aria-label="Open SahurHub Chat" title="Chat">
+    <button id="chat-btn" type="button" aria-label="Open Hub CLP Chat" title="Chat">
       <span data-icon="chat"></span><span class="chat-label">Chat</span><span class="chat-badge" hidden></span>
     </button>
 
@@ -228,13 +231,14 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <script src="games.js?v=20261209sf"></script>
+  <script src="games.js?v=20261210clp"></script>
   <script src="countdown.js"></script>
   <script src="stats.js?v=20261114d"></script>
   <script src="presence.js?v=20261122p"></script>
   <script src="scenes.js?v=20261128t"></script>
   <script src="saturn.js?v=20261128t"></script>
-  <script src="app.js?v=20261207aw"></script>
-  <script src="ads.js?v=20261207aw"></script>
+  <script src="app.js?v=20261210clp"></script>
+  <script src="oldsite.js?v=20261210clp"></script>
+  <script src="ads.js?v=20261210clp"></script>
 </body>
 </html>

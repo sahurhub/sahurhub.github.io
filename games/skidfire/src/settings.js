@@ -8,7 +8,7 @@ export const DEFAULTS = {
   chat: true,           // show the chat (online)
   level: 'normal',      // how good the bots are: easy, normal or hard
   main: 'rifle', pistol: 'pip',     // the weapons picked with B
-  name: '',             // the name other people see online (until a SahurHub account is used)
+  name: '',             // the name other people see online (until a Hub CLP account is used)
   cross: { colour: '#7dffb0', size: 6, gap: 4, thick: 2, dot: false, outline: true },
 };
 const LIMIT = { sens: [0.05, 12], volume: [0, 100], fov: [80, 115] }, CL = { size: [1, 16], gap: [0, 14], thick: [1, 5] };

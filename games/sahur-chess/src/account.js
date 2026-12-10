@@ -1,4 +1,4 @@
-// The account button in the top bar and the SahurHub sign-in window.
+// The account button in the top bar and the Hub CLP sign-in window.
 import { h, ICONS, modal, closeModal, toast } from './ui.js';
 import { net, signedIn, cachedMe, chatLogin, chatSignup, signOut } from './net.js';
 
@@ -34,7 +34,7 @@ function toggleMenu(anchor, me) {
 }
 function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
 
-// Sign in or create a SahurHub account. reason: optional line shown at the top.
+// Sign in or create a Hub CLP account. reason: optional line shown at the top.
 export function signInModal(reason = '') {
   let mode = 'in';
   const name = h('input', { type: 'text', maxlength: 20, autocomplete: 'username', placeholder: 'Name' });
@@ -44,7 +44,7 @@ export function signInModal(reason = '') {
   const swap = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { mode = mode === 'in' ? 'up' : 'in'; paint(); } });
   const title = h('h2', {});
   const paint = () => {
-    title.textContent = mode === 'in' ? 'Sign in to SahurHub' : 'Create a SahurHub account';
+    title.textContent = mode === 'in' ? 'Sign in to Hub CLP' : 'Create a Hub CLP account';
     go.textContent = mode === 'in' ? 'Sign in' : 'Create account';
     swap.textContent = mode === 'in' ? 'New here? Create an account' : 'Have an account? Sign in';
     pass.autocomplete = mode === 'in' ? 'current-password' : 'new-password';
@@ -65,7 +65,7 @@ export function signInModal(reason = '') {
   } },
   title,
   reason ? h('p', { class: 'muted' }, reason) : null,
-  h('p', { class: 'faint', style: { fontSize: '13px' } }, 'Sahur Chess uses your SahurHub account, the same one as SahurHub Chat. Your password goes only to SahurHub, never to the chess server.'),
+  h('p', { class: 'faint', style: { fontSize: '13px' } }, 'Sahur Chess uses your Hub CLP account, the same one as Hub CLP Chat. Your password goes only to Hub CLP, never to the chess server.'),
   name, pass, err,
   h('div', { class: 'foot', style: { justifyContent: 'space-between' } }, swap, go));
   paint();
@@ -74,5 +74,5 @@ export function signInModal(reason = '') {
 }
 
 net.on('welcome', paintAccount);
-net.on('signedout', () => { paintAccount(); toast('Your SahurHub sign-in ran out. Please sign in again.'); });
+net.on('signedout', () => { paintAccount(); toast('Your Hub CLP sign-in ran out. Please sign in again.'); });
 paintAccount();

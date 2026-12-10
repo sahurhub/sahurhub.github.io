@@ -1,10 +1,10 @@
 /* Sahur Chess - styles.
-   Look inspired by SahurHub (its default "Dots" theme): flat charcoal with a soft dot grid, dark grey rounded
+   Look inspired by Hub CLP (its default "Dots" theme): flat charcoal with a soft dot grid, dark grey rounded
    cards, Inter, pill buttons that squash on press and spring back, sliding selection pills.
    Sahur Chess keeps its own warm amber accent. Animations use transform and opacity only, so they stay
    smooth on Chromebooks; prefers-reduced-motion turns them off. */
 
-/* Inter: the same font file SahurHub loads (SIL Open Font License, credited in Credits). */
+/* Inter: the same font file Hub CLP loads (SIL Open Font License, credited in Credits). */
 @font-face {
   font-family: "InterVariable";
   src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2") format("woff2");
@@ -15,7 +15,7 @@
 }
 
 :root {
-  /* surfaces (SahurHub Dots) */
+  /* surfaces (Hub CLP Dots) */
   --bg: #161618;
   --bg2: #1b1b1e;                  /* inset fields, wells */
   --panel: #1f1f22;                /* cards */
@@ -46,7 +46,7 @@
   --shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3);
   --shadow-hover: 0 22px 48px rgba(0, 0, 0, .55), 0 8px 18px rgba(0, 0, 0, .35);
   --shadow-pop: 0 30px 80px rgba(0, 0, 0, .6), 0 10px 24px rgba(0, 0, 0, .4);
-  /* motion (same curves as SahurHub) */
+  /* motion (same curves as Hub CLP) */
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --sheet-ease: cubic-bezier(.32, .72, 0, 1);

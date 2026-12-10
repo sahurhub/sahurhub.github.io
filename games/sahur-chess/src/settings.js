@@ -12,7 +12,7 @@ export const BOARD_THEMES = {
 };
 
 // Piece sets, all from the Lichess project (lichess-org/lila, public/piece), files unchanged, and all allowed on a site that
-// makes money. The 17 non-commercial sets were taken out on 2026-12-07 because SahurHub is getting ads; they are in
+// makes money. The 17 non-commercial sets were taken out on 2026-12-07 because Hub CLP is getting ads; they are in
 // backups\nc-pieces-removed-20261207. Don't add CC BY-NC sets again.
 // New ones: tools\get-pieces.ps1 downloads them, tools\check-pieces.ps1 checks them and copies them to pieces/.
 // ext: file type when it is not svg. The order here is the order in Settings (best-known modern sets first).

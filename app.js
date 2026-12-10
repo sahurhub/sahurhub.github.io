@@ -229,6 +229,7 @@
         cover: COVER_RE.test(String(g.cover || '')) ? String(g.cover) : '',
         newTabOnly: !!g.newTabOnly,
         featured: !!g.featured,
+        featuredOrder: typeof g.featured === 'number' && isFinite(g.featured) ? g.featured : 99,
         featuredFit: g.featuredFit === 'full' ? 'full' : '',
         isNew: !!g.isNew
       };
@@ -1891,10 +1892,15 @@
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
   // One or two opsecs can be featured (featured: true in games.js). Two split the banner in half: side by side on
-  // wider screens, one above the other on narrow ones (.featured-pair in styles.css).
+  // wider screens, one above the other on narrow ones (.featured-pair in styles.css). A number instead of true
+  // (featured: 1) puts that one first; otherwise they keep their order in games.js.
   function renderFeatured() {
     var slot = $('featured-slot');
-    var list = GAMES.filter(function (x) { return x.featured; }).slice(0, 2);
+    var list = GAMES.filter(function (x) { return x.featured; })
+      .map(function (g, i) { return { g: g, i: i }; })
+      .sort(function (a, b) { return (a.g.featuredOrder - b.g.featuredOrder) || (a.i - b.i); })
+      .map(function (x) { return x.g; })
+      .slice(0, 2);
     if (!list.length) { slot.innerHTML = ''; return; }
     if (list.length === 1) { slot.innerHTML = featuredHtml(list[0], false); return; }
     slot.innerHTML = '<div class="featured-pair">' + list.map(function (g) { return featuredHtml(g, true); }).join('') + '</div>';

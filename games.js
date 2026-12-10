@@ -26,6 +26,7 @@
                 Without a cover the card shows the icon and colors instead.
     featured    true for the game shown in the big banner at the top. Pick one, or two to split the
                 banner in half (side by side, stacked on narrow screens; the first in this list is on the left).
+                Use a number instead of true (featured: 1) to put that game first wherever it is in the list.
     featuredFit "full" to show the whole cover picture in the banner (on the right, with a
                 blurred copy behind the text) instead of zooming in to fill it. Wider screens only.
     isNew       true to show a "NEW" badge
@@ -58,8 +59,6 @@ window.SAHURHUB_GAMES = [
     colors: ["#ffd23f", "#2fb6ff"],
     url: "games/turbo-town/",
     cover: "covers/turbo-town.jpg",
-    featured: true,
-    featuredFit: "full",
     isNew: true
   },
   {
@@ -206,6 +205,7 @@ window.SAHURHUB_GAMES = [
     colors: ["#ff6a2b", "#0d1517"],
     url: "games/skidfire/",
     cover: "covers/skidfire.jpg",
+    featured: 1,
     isNew: true
   }
 ];

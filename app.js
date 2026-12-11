@@ -1111,9 +1111,12 @@
   function startPlayerCount() {
     if (!window.SahurHubPlayers || !playersEl) return;
     var countEl = playersEl.querySelector('.pl-count');
+    playersEl.addEventListener('click', openPlayingNow);
     window.SahurHubPlayers.start(function (n, games) {
       updatePlaying(games);
       var live = typeof n === 'number';
+      lastPlayerCount = live ? n : null;
+      if (pnEl) pnDraw();
       playersEl.classList.toggle('is-live', live);
       countEl.textContent = live ? n.toLocaleString() : '-';
       playersEl.title = live ? plural2(n, 'person', 'people') + ' on Hub CLP right now' : 'Player count is offline right now';
@@ -2764,7 +2767,7 @@
   // Red number on the Chat button: unread mentions and direct messages.
   function updateChatBadge(info) {
     chatInfo = info;
-    var n = info.mentions || 0;
+    var n = (info.mentions || 0) + (info.friendRequests || 0); // friend requests count too (2026-12-10)
     var dot = !n && info.unread;
     chatBadge.hidden = !n && !dot;
     chatBadge.classList.toggle('is-dot', dot);
@@ -2814,9 +2817,12 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-12-10-hubclp',
-    date: '10 December 2026',
+    id: '2026-12-11-playnow',
+    date: '11 December 2026',
     items: [
+      { icon: 'live', color: '#30d158', title: 'Playing now', text: 'Press Player Count at the top to see everyone who is signed in and on Hub CLP, and what they are playing. Press Join to open the same opsec.' },
+      { icon: 'users', color: '#0a84ff', title: 'Friends', text: 'Add friends from Playing now or from someone’s profile in the chat. Friends show at the top, and friend requests show on the Chat button.' },
+      { icon: 'sliders', color: '#8e8e93', title: 'You choose', text: 'Don’t want others to see what you’re playing? Turn off Show what I’m playing in Playing now, or in the chat under Settings, My profile.' },
       { icon: 'globe', color: '#5e5ce6', title: 'SahurHub is now Hub CLP', text: 'Same opsecs and the same account, with a new name and a new address: hubclp.github.io. The old address still works. On it, press Move my stuff to bring your theme, favourites, Stats and offline progress with you.' },
       { icon: 'users', color: '#34c759', title: 'Same account', text: 'Your SahurHub account is now your Hub CLP account. On the new address, sign in to Hub CLP Chat once and your coins, shop items, leaderboard times and online progress are all there.' },
       { icon: 'page', color: '#8e8e93', title: 'Privacy Policy and Terms', text: 'Both now use the new name and cover both addresses. The links are at the bottom of Home.' }
@@ -2890,6 +2896,208 @@
     el.classList.remove('open');
     el.classList.add('closing');
     setTimeout(function () { el.remove(); }, reduceMotion() ? 0 : 320);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Playing now (2026-12-10): the Player Count pill opens a window with every signed-in
+  // player on Hub CLP and what they are playing, from Hub CLP Chat (chat.js onPeople), with
+  // Join, friend requests and the "Show what I'm playing" switch. Guests only see how many
+  // devices are on each opsec (the same anonymous counts as the "N playing" labels).
+  // ---------------------------------------------------------------------------
+  var pnEl = null;
+  var pnUnsub = null;
+  var pnSnap = null;
+  var pnTimer = 0;
+  var pnTab = 'everyone';
+  var lastPlayerCount = null;
+
+  function pnForText(ms) {
+    var min = Math.max(1, Math.floor(ms / 60000));
+    return min < 60 ? 'for ' + min + ' min' : 'for ' + Math.floor(min / 60) + ' h ' + (min % 60) + ' min';
+  }
+  function pnStatus(p) {
+    if (!p.game) return 'On Hub CLP';
+    var g = BY_ID[p.game];
+    return g ? 'Playing ' + g.title : 'Playing an opsec';
+  }
+  function pnAvatar(p) {
+    if (p.avatar) return '<img class="pn-av" src="' + escapeHtml(p.avatar) + '" alt="" loading="lazy" decoding="async">';
+    var first = Array.from(p.display || p.name || '?')[0].toUpperCase();
+    return '<span class="pn-av" style="background:' + escapeHtml(p.color || '#7b8794') + '">' + escapeHtml(first) + '</span>';
+  }
+  function pnBtn(action, p, label, primary) {
+    return '<button class="btn ' + (primary ? 'btn-primary' : 'btn-tinted') + ' pn-btn" type="button" data-pn="' + action + '" data-id="' + p.id + '">' +
+      (action === 'join' ? '<span data-icon="play">' + uiIcon('play') + '</span>' : '') + escapeHtml(label) + '</button>';
+  }
+  // One person. sub: what they are doing (or "Offline"). requestRow: Accept/Decline or Cancel.
+  function pnRow(p, requestRow) {
+    var acts = '';
+    var sub = p.since ? pnStatus(p) + ' ' + pnForText(Date.now() - p.since) : p.online ? 'Online' : 'Offline';
+    if (requestRow === 'incoming') acts = pnBtn('accept', p, 'Accept', true) + pnBtn('decline', p, 'Decline');
+    else if (requestRow === 'outgoing') acts = pnBtn('cancel', p, 'Cancel');
+    else if (!p.me) {
+      var g = p.game && BY_ID[p.game];
+      if (g && g.url) acts += pnBtn('join', p, 'Join', true);
+      if (p.friend === 'incoming') acts += pnBtn('accept', p, 'Accept');
+      else if (p.friend === 'outgoing') acts += '<button class="btn btn-tinted pn-btn" type="button" disabled>Requested</button>';
+      else if (!p.friend) acts += pnBtn('add', p, 'Add friend');
+    }
+    return '<li class="pn-row">' +
+      '<button class="pn-who" type="button" data-pn="profile" data-id="' + p.id + '" title="Open @' + escapeHtml(p.name) + '’s profile">' + pnAvatar(p) +
+        '<span class="pn-names"><b>' + escapeHtml(p.display) + (p.me ? ' <small>(you)</small>' : '') + (p.friend === 'friend' ? ' <span class="pn-tag">Friend</span>' : '') + '</b>' +
+        '<span class="pn-sub">' + escapeHtml(requestRow === 'incoming' ? 'Wants to be your friend' : requestRow === 'outgoing' ? 'Request sent' : sub) + '</span></span></button>' +
+      (acts ? '<span class="pn-acts">' + acts + '</span>' : '') + '</li>';
+  }
+  // Guests: anonymous counts per opsec.
+  function pnCounts() {
+    var list = Object.keys(playing).filter(function (id) { return BY_ID[id] && playing[id] > 0; })
+      .sort(function (a, b) { return playing[b] - playing[a]; });
+    if (!list.length) return '<p class="pn-empty">Nobody is playing an opsec right now.</p>';
+    return '<ul class="pn-list">' + list.map(function (id) {
+      var g = BY_ID[id];
+      return '<li class="pn-row"><span class="pn-who is-static"><span class="pn-names"><b>' + escapeHtml(g.title) + '</b>' +
+        '<span class="pn-sub">' + escapeHtml(playingText(playing[id])) + '</span></span></span>' +
+        (g.url ? '<span class="pn-acts"><button class="btn btn-tinted pn-btn" type="button" data-play="' + escapeHtml(id) + '"><span data-icon="play">' + uiIcon('play') + '</span>Play</button></span>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function pnSort(a, b) {
+    if (a.me !== b.me) return a.me ? -1 : 1;
+    var fa = a.friend === 'friend', fb = b.friend === 'friend';
+    if (fa !== fb) return fa ? -1 : 1;
+    if (!!a.game !== !!b.game) return a.game ? -1 : 1;
+    return a.display.localeCompare(b.display);
+  }
+  function pnDraw() {
+    if (!pnEl) return;
+    var s = pnSnap;
+    var eyebrow = pnEl.querySelector('.patch-eyebrow');
+    eyebrow.textContent = typeof lastPlayerCount === 'number' ? plural2(lastPlayerCount, 'person', 'people') + ' on Hub CLP right now' : 'Hub CLP';
+    var html = '';
+    if (!s) html = '<p class="pn-empty">Loading…</p>';
+    else if (s.status === 'failed' || s.status === 'old') {
+      html = '<p class="pn-note">' + (s.status === 'old' ? 'Reload the page to see who’s playing.' : 'Hub CLP Chat could not load. Check your connection.') + '</p>' + pnCounts();
+    } else if (s.status === 'signedout' || s.status === 'banned' || s.status === 'idle') {
+      html = '<p class="pn-note">Sign in to Hub CLP Chat to see who’s playing, join them and add friends.</p>' +
+        (s.status === 'banned' ? '' : '<button class="btn btn-primary pn-signin" type="button" data-pn="chat">Sign in</button>') + pnCounts();
+    } else if (s.status !== 'ready') {
+      html = '<p class="pn-note">Connecting to Hub CLP Chat…</p>' + pnCounts();
+    } else if (!s.available) {
+      html = '<p class="pn-note">Playing now isn’t available right now. Try again in a few minutes.</p>' + pnCounts();
+    } else {
+      var players = s.players.slice().sort(pnSort);
+      var byId = {};
+      players.forEach(function (p) { byId[p.id] = p; });
+      var friends = s.friends.map(function (f) { return byId[f.id] || f; }).sort(function (a, b) {
+        if (!!a.since !== !!b.since) return a.since ? -1 : 1;
+        return pnSort(a, b);
+      });
+      var onFriends = friends.filter(function (f) { return f.since; }).length;
+      html = '<div class="pn-tabs" role="tablist">' +
+        '<button type="button" role="tab" data-pn="tab" data-tab="everyone" aria-selected="' + (pnTab === 'everyone') + '">Everyone <span>' + players.length + '</span></button>' +
+        '<button type="button" role="tab" data-pn="tab" data-tab="friends" aria-selected="' + (pnTab === 'friends') + '">Friends <span>' + onFriends + '/' + friends.length + '</span></button></div>';
+      if (s.incoming.length) html += '<h3 class="pn-head">Friend requests</h3><ul class="pn-list">' + s.incoming.map(function (p) { return pnRow(p, 'incoming'); }).join('') + '</ul>';
+      if (pnTab === 'friends') {
+        html += friends.length ? '<h3 class="pn-head">Friends</h3><ul class="pn-list">' + friends.map(function (p) { return pnRow(p); }).join('') + '</ul>'
+          : '<p class="pn-empty">No friends yet. Press Add friend next to someone in Everyone.</p>';
+        if (s.outgoing.length) html += '<h3 class="pn-head">Sent</h3><ul class="pn-list">' + s.outgoing.map(function (p) { return pnRow(p, 'outgoing'); }).join('') + '</ul>';
+      } else {
+        html += players.length ? '<ul class="pn-list">' + players.map(function (p) { return pnRow(p); }).join('') + '</ul>'
+          : '<p class="pn-empty">Nobody else is signed in and on Hub CLP right now.</p>';
+      }
+      html += '<label class="pn-toggle"><span><b>Show what I’m playing</b><small>' +
+        (s.showPlaying ? 'Other signed-in players can see what you have open.' : 'You are hidden. Nobody can see what you’re playing.') +
+        '</small></span><input type="checkbox" class="pn-switch" data-pn-show' + (s.showPlaying ? ' checked' : '') + '></label>';
+    }
+    pnEl.querySelector('.pn-body').innerHTML = html;
+  }
+  function pnClick(e) {
+    if (e.target.closest('[data-pn-close]')) { closePlayingNow(); return; }
+    if (e.target.closest('[data-play]')) { closePlayingNow(); return; } // the page's own click handler opens it
+    var b = e.target.closest('[data-pn]');
+    if (!b || b.disabled) return;
+    var a = b.getAttribute('data-pn');
+    var id = Number(b.getAttribute('data-id'));
+    if (a === 'tab') { pnTab = b.getAttribute('data-tab'); pnDraw(); return; }
+    if (a === 'chat') { closePlayingNow(); loadChat().then(function (m) { m.open(chatBtn); }).catch(function () {}); return; }
+    if (!chatModule || !pnSnap) return;
+    if (a === 'join') {
+      // Straight away, inside the click, so the browser allows the new tab.
+      var p = pnSnap.players.filter(function (x) { return x.id === id; })[0];
+      if (p && p.game && BY_ID[p.game]) { playGame(BY_ID[p.game]); closePlayingNow(); }
+      return;
+    }
+    if (a === 'profile') { closePlayingNow(); chatModule.openUserProfile(id, chatBtn); return; }
+    if (a === 'add' || a === 'accept' || a === 'decline' || a === 'cancel') {
+      b.disabled = true;
+      chatModule.friendAction(a, id).then(function (d) {
+        showToast({ requested: 'Friend request sent', accepted: 'You are now friends', friends: 'You are already friends', declined: 'Request declined', cancelled: 'Request cancelled' }[d.result] || 'Done');
+      }).catch(function (err) { b.disabled = false; showToast(err.message); });
+    }
+  }
+  function pnChange(e) {
+    var box = e.target;
+    if (!box.hasAttribute || !box.hasAttribute('data-pn-show') || !chatModule) return;
+    var want = box.checked;
+    box.disabled = true;
+    chatModule.setShowPlaying(want).then(function () {
+      showToast(want ? 'Others can see what you’re playing' : 'Nobody can see what you’re playing now');
+    }).catch(function (err) {
+      box.checked = !want;
+      box.disabled = false;
+      showToast(err.message);
+    });
+  }
+  function pnKey(e) {
+    if (e.key === 'Escape' && pnEl) { e.stopPropagation(); e.preventDefault(); closePlayingNow(); }
+  }
+  function openPlayingNow() {
+    if (pnEl) return;
+    var el = document.createElement('div');
+    el.id = 'pnow';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'pn-title');
+    el.innerHTML =
+      '<div class="patch-scrim" data-pn-close></div>' +
+      '<div class="patch-card pn-card" tabindex="-1">' +
+        '<button class="patch-x" type="button" data-pn-close aria-label="Close">' + uiIcon('close') + '</button>' +
+        '<p class="patch-eyebrow"></p>' +
+        '<h2 class="patch-title" id="pn-title">Playing now</h2>' +
+        '<div class="pn-body"></div>' +
+      '</div>';
+    document.body.appendChild(el);
+    pnEl = el;
+    pnSnap = null;
+    el.addEventListener('click', pnClick);
+    el.addEventListener('change', pnChange);
+    document.addEventListener('keydown', pnKey, true);
+    pnDraw();
+    pnTimer = setInterval(pnDraw, 30000); // "for N min"
+    loadChat().then(function (m) {
+      if (pnEl !== el) return;
+      if (!m.onPeople) { pnSnap = { status: 'old' }; pnDraw(); return; }
+      pnUnsub = m.onPeople(function (snap) { pnSnap = snap; pnDraw(); });
+    }).catch(function () {
+      if (pnEl !== el) return;
+      pnSnap = { status: 'failed' };
+      pnDraw();
+    });
+    requestAnimationFrame(function () {
+      el.classList.add('open');
+      el.querySelector('.patch-card').focus({ preventScroll: true });
+    });
+  }
+  function closePlayingNow() {
+    if (!pnEl) return;
+    document.removeEventListener('keydown', pnKey, true);
+    clearInterval(pnTimer);
+    if (pnUnsub) { pnUnsub(); pnUnsub = null; }
+    var el = pnEl;
+    pnEl = null;
+    el.classList.remove('open');
+    el.classList.add('closing');
+    setTimeout(function () { el.remove(); }, reduceMotion() ? 0 : 320);
+    if (playersEl) playersEl.focus({ preventScroll: true });
   }
 
   function openChat() {

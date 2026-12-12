@@ -5,7 +5,7 @@ import { MODE_LIST } from '../shared/modes/list.js';
 import { scoreTable } from './hud.js';
 
 const COLOURS = [['#7dffb0', 'Green'], ['#ffffff', 'White'], ['#5ee7ff', 'Blue'], ['#ffe14d', 'Yellow'], ['#ff7ad9', 'Pink'], ['#ff5a3c', 'Red']];
-const CONTROLS = [['W A S D', 'Move'], ['Mouse', 'Look'], ['1', 'Main weapon'], ['2', 'Pistol'], ['3', 'Knife'], ['B', 'Pick your weapons'], ['Left click', 'Fire, or slash with the knife'], ['Right click', 'Scope (sniper rifle), or stab with the knife'], ['C while running', 'Slide'], ['C while slow', 'Crouch'], ['Space', 'Jump, or cut a slide short'], ['Shift', 'Walk quietly'], ['R', 'Reload'], ['F', 'Look at your weapon'], ['E', 'Plant or defuse the bomb (Bomb Defusal)'], ['Tab (hold)', 'Scores'], ['Enter', 'Chat to everybody in the match (online)'], ['Y', 'Chat to your party (online)'], ['Tab (while chatting)', 'Switch between everybody and your party'], ['Esc', 'Pause, or close the chat']];
+const CONTROLS = [['W A S D', 'Move'], ['Mouse', 'Look'], ['1', 'Main weapon'], ['2', 'Pistol'], ['3', 'Knife'], ['B', 'Pick your weapons'], ['Left click', 'Fire, or slash with the knife'], ['Right click', 'Scope (sniper rifle), or stab with the knife'], ['C while running', 'Slide'], ['C while slow', 'Crouch'], ['Space', 'Jump, or cut a slide short'], ['Shift', 'Walk quietly'], ['R', 'Reload'], ['F', 'Look at your weapon'], ['E', 'Plant or defuse the bomb (Bomb Defusal)'], ['Tab (hold)', 'Scores'], ['Enter', 'Chat to everybody in the match (online). On the main menu: write in the menu chat'], ['Y', 'Chat to your party (online)'], ['Tab (while chatting)', 'Switch between everybody and your party'], ['Esc', 'Pause, or close the chat']];
 const LEVELS = [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']];
 const WHY = [['words', 'Bad words'], ['spam', 'Spam'], ['cheat', 'Cheating'], ['name', 'Bad name'], ['other', 'Something else']];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -47,7 +47,7 @@ export class UI {
       else if (d === 'partykick') act.party('kick', null, v);
       else if (d === 'copy') this.copy(v, b);
       else if (d === 'mute') { act.mute(v, b.dataset.n, true); this.open('players'); }
-      else if (d === 'unmute') { act.mute(v, b.dataset.n, false); this.open('players'); }
+      else if (d === 'unmute') { act.mute(v, b.dataset.n, false); this.open(this.panel === 'settings' ? 'settings' : 'players'); }
       else if (d === 'report') { this.reporting = this.reporting === v ? null : v; this.open('players'); }
       else if (d === 'why') { act.report(this.reporting, v); this.reporting = null; this.open('players'); }
       else act[d]?.();
@@ -159,7 +159,7 @@ export class UI {
 
   // ---------------------------------------------------------------- panels
   controls() { return `<dl class="keys">${CONTROLS.map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl><h3>Chaining slides</h3><p>Every well-timed slide adds about 10% speed, up to 150%. The thin line under the speed meter shows how much of the slide is left. When it turns white, press C again before it runs out.</p><p>You can also slide, jump, and slide again as you land. Sliding downhill lasts longer.</p><h3>Aim</h3><p>Standing, running, crouching and sliding are all equally accurate. Holding fire makes the rifle climb: pull the mouse down to keep it on target.</p><h3>Knife</h3><p>A stab in the back always knocks somebody over. From the front it takes two stabs or three slashes.</p><h3>Weapons</h3><p>Press B to pick your main weapon and pistol. Everything is free. The change happens at once while you are protected after coming in, otherwise the next time you come in.</p>
-      <h3>Online</h3><p>Quick play puts you in a match with other people; bots fill the empty places and step aside when somebody comes in. Room makes a match only people with its code can join. A party (up to 5) joins matches together and stays together between them. Chat with Enter (everybody) or Y (your party). Esc closes the chat.</p>
+      <h3>Online</h3><p>Quick play puts you in a match with other people; bots fill the empty places and step aside when somebody comes in. Room makes a match only people with its code can join. A party (up to 5) joins matches together and stays together between them. In a match, chat with Enter (everybody in it) or Y (your party). Esc closes the chat.</p><p>On the main menu, the chat on the right is for everybody online who is in the menu too (Tab switches to your party). Click a name there to mute or report that person.</p>
       <h3>Free-for-all</h3><p>Everybody against everybody for 10 minutes. Most kills wins. You come back 2 seconds after you go down, and nobody can hurt you for 3 seconds, until you fire. A kill gives you a magazine of spare bullets for that gun.</p>
       <h3>Team Deathmatch</h3><p>Five against five. First team to 75 kills, or the most after 10 minutes. Bullets go through your teammates. Their names show above their heads.</p>
       <h3>Gun Game</h3><p>Everybody starts with the same gun. Every kill swaps it for the next one: 14 guns, then the knife. The first knife kill on the last step wins.</p>
@@ -187,7 +187,12 @@ export class UI {
       ${tick('cross.dot', 'Dot in the middle', c.dot)}${tick('cross.outline', 'Dark outline', c.outline)}
       <h3>On screen</h3>
       ${tick('tips', 'Things to try', s.tips)}${tick('numbers', 'Damage numbers', s.numbers)}${tick('fps', 'Frames per second', s.fps)}${tick('chat', 'Chat (online)', s.chat)}
+      ${this.mutedList()}
       <button class="plain" data-do="reset">Put everything back</button>`;
+  }
+  mutedList() {
+    const l = this.act.mutedList?.() || [];
+    return l.length ? `<div class="mutedlist"><span>Muted in chat (click to unmute)</span>${l.map(([k, n]) => `<button class="plain" data-do="unmute" data-v="${esc(k)}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
   }
   qnote() { return { auto: 'Lowers the sharpness by itself when this computer gets slow.', low: 'For slow computers. Reload the page once to get all of it.', medium: 'Normal sharpness.', high: 'Full sharpness. Best with a graphics card.' }[this.set.quality]; }
   preview() { const t = this.$('try'); if (t) t.innerHTML = crosshair(this.set.cross); }

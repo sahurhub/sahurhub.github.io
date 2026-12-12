@@ -33,7 +33,8 @@ let state = 'loading', kind = null;                                          // 
 // ---------------------------------------------------------------- the server
 const net = new Net(), netState = { status: 'off', name: '', guest: true, admin: false, n: 0, modes: {}, party: null, tries: 0, unread: 0 };
 let room = null, waiting = null;                                                // the online room we are in; a match waiting for its map to load
-const chat = new Chat(set, (to, text) => net.send({ t: 'chat', to, text }), (on) => { input.typing = on; input.clear(); });
+const chat = new Chat(set, (to, text) => net.send({ t: 'chat', to, text }), (on) => { input.typing = on; input.clear(); },
+  { report: (key, why) => act.report(key, why), me: () => netState.key });
 
 // ---------------------------------------------------------------- graphics quality
 const dpr = () => devicePixelRatio || 1;
@@ -56,8 +57,15 @@ function go(s) {
   $('hud').hidden = !(s === 'play' || s === 'wait' || s === 'end' || s === 'arms'); document.body.classList.toggle('playing', s === 'play');
   if (s !== 'arms') arms.hide();
   ui.show({ menu: 'menu', pause: 'pause', wait: 'again', end: 'end' }[s] || null);
-  if (kind === 'online' && s !== 'menu' && s !== 'pause') { if (chat.place !== 'match') chat.where('match'); }
-  else if (s !== 'menu' || ui.panel !== 'party') chat.where('off');
+  chatPlace();
+}
+// where the chat goes: over the game in an online match, on the right of the main menu (everybody in the menu), inside the
+// Party panel (only the party; act.panel puts it there), or nowhere
+function chatPlace() {
+  if (kind === 'online' && state !== 'menu' && state !== 'pause') { if (chat.place !== 'match') chat.where('match'); return; }
+  if (state === 'menu' && ui.panel === 'party' && chat.place === 'menu') return;
+  const lobby = state === 'menu' && !ui.panel && netState.status === 'on' && set.chat;
+  if (lobby || chat.place !== 'off') chat.where(lobby ? 'lobby' : 'off');
 }
 // the weapon menu: lets go of the mouse while it is open; the match carries on
 const arms = new Arms(set, (main, pistol) => {
@@ -109,7 +117,8 @@ const act = {
   online: () => kind === 'online',
   match: () => game.match,
   roomInfo: () => (room ? (room.code ? `Room ${room.code}: send this code to friends so they can join.` : 'Quick play') : ''),
-  panel(p, holder) { if (p === 'party' && holder) { chat.where('menu', holder); netState.unread = 0; } else if (state === 'menu') chat.where('off'); },
+  panel(p, holder) { if (p === 'party' && holder) { chat.where('menu', holder); netState.unread = 0; } else chatPlace(); },
+  mutedList: () => [...chat.muted],
   changed, qualityauto: () => ui.quality('auto'), qualitylow: () => ui.quality('low'), qualitymedium: () => ui.quality('medium'), qualityhigh: () => ui.quality('high'),
   colour() { /* handled below */ },
 };
@@ -131,9 +140,11 @@ net.on = (m) => {
         if (kind === 'online') { kind = null; room = null; waiting = null; input.release(); go('menu'); }
         if (say && (m.was === 'on' || NOTES[m.code])) ui.note(say);
       }
-      ui.refresh(); break;
-    case 'welcome': Object.assign(netState, { name: m.name, guest: m.guest, admin: m.admin, key: m.key }); ui.refresh(); break;
-    case 'online': netState.n = m.n; netState.modes = m.modes || {}; if (state === 'menu') ui.refresh(); break;
+      ui.refresh(); chatPlace(); break;
+    case 'welcome': Object.assign(netState, { name: m.name, guest: m.guest, admin: m.admin, key: m.key }); ui.refresh(); chatPlace(); break;
+    case 'online': netState.n = m.n; netState.modes = m.modes || {}; chat.count(m.menu || 1); if (state === 'menu' && ui.pageNow === 'modes') ui.page('modes'); break;      // (only the Play page shows the numbers)
+    case 'chatlog': if (Array.isArray(m.lines)) chat.history(m.lines); break;
+    case 'unsay': chat.unsay(m.key); break;
     case 'match': joinMatch(m); break;
     case 's': if (waiting) waiting.after.push(m); else if (kind === 'online' && game.match && game.match.online) game.match.receive(m); break;
     case 'left': if (kind === 'online') { kind = null; room = null; input.release(); go('menu'); } break;
@@ -143,7 +154,7 @@ net.on = (m) => {
       ui.refresh(); break;
     case 'chat': {
       const T = game.match && game.match.mode.teams, colour = m.team >= 0 && T ? T[m.team].colour : null;
-      chat.add({ to: m.to, name: m.name, key: m.key, text: m.text, admin: m.admin, colour });
+      chat.add({ to: m.to, id: m.id, name: m.name, key: m.key, text: m.text, admin: m.admin, colour });
       if (m.to === 'party' && state === 'menu' && ui.panel !== 'party') { netState.unread = chat.unread; ui.nav(); }
       break;
     }
@@ -172,6 +183,12 @@ input.onFail = () => { if (state === 'play') go('pause'); };                 // 
 addEventListener('keydown', (e) => {
   if (e.code !== 'Escape') return;
   if (state === 'arms') closeArms(false); else if (state === 'play' && input.free) go('pause'); else if (ui.panel) ui.open(null); else if (state === 'wait') go('pause'); else if (state === 'menu') ui.page('main');
+});
+// Enter on the main menu: write in the menu chat (unless a box or button has the keyboard)
+addEventListener('keydown', (e) => {
+  if ((e.code !== 'Enter' && e.code !== 'NumpadEnter') || state !== 'menu' || chat.place !== 'lobby') return;
+  const a = document.activeElement; if (a && /^(INPUT|BUTTON|TEXTAREA|SELECT|A)$/.test(a.tagName)) return;
+  e.preventDefault(); chat.focus();
 });
 addEventListener('blur', () => { if (state === 'play' && !input.free) go('pause'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') go('pause'); });

@@ -27,7 +27,7 @@
     var KEY = 'sahurhub.maintenance'; // '1' = this device was shut out when it last checked
     var EVERY = 20000;
     // The site font (the same as var(--font) in styles.css).
-    var FONT = 'font-family:var(--font,"InterVariable",-apple-system,"Segoe UI",system-ui,sans-serif);';
+    var FONT = 'font-family:var(--font,"Archivo Hub",-apple-system,"Segoe UI",system-ui,sans-serif);';
     var state = { on: false, owner: false, known: false };
     var screen = null, label = null, timer = 0;
     var root = document.documentElement;
@@ -58,6 +58,7 @@
     // pill colour and its text for the button.
     function look() {
       var themes = {
+        cinema: { bg: '#0c0c0f', text: '#ffffff', muted: '#bcbcc6', accent: '#ffffff', onAccent: '#0c0c0f' },
         christmas: { bg: '#0d0b1f', text: '#ffffff', muted: 'rgba(232,230,248,.66)', accent: '#e5303d', onAccent: '#ffffff' },
         dots: { bg: '#161618', text: '#f5f5f7', muted: 'rgba(235,235,240,.6)', accent: '#f5f5f7', onAccent: '#111113', dots: true },
         saturn: { bg: '#06070e', text: '#f4f1ea', muted: 'rgba(236,230,215,.62)', accent: '#e8c27a', onAccent: '#1a1206' },
@@ -76,7 +77,7 @@
       screen = el('div', '', 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:auto;padding:24px;box-sizing:border-box;color-scheme:dark;background-color:' + c.bg + ';' + dots + 'color:' + c.text + ';text-align:center;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;' + FONT);
       screen.id = 'sh-maintenance';
       var box = el('div', '', 'max-width:430px;width:100%', screen);
-      el('h1', 'Hub CLP is in maintenance', 'font-size:32px;line-height:1.15;letter-spacing:-.03em;margin:0 0 12px;font-weight:800', box);
+      el('h1', 'Hub CLP is in maintenance', 'font-size:32px;line-height:1.15;letter-spacing:-.012em;word-spacing:.06em;margin:0 0 12px;font-weight:800', box);
       el('p', blankTab ? 'We’re working on something. You can close this tab and check Hub CLP again soon.' : 'We’re working on something. Check back soon: this page opens by itself when we’re done.',
         'font-size:17px;line-height:1.55;color:' + c.muted + ';margin:0 0 30px', box);
       var open = el('button', 'Owner sign in', 'background:none;border:0;padding:10px;color:' + c.muted + ';font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer', box);
@@ -109,7 +110,7 @@
       // Without styles.css (play.html, about:blank tabs) the font has to be loaded here. On the
       // hub styles.css has it already, or will in a moment: a second copy of the same font is harmless.
       var fontFace = document.querySelector('link[href*="styles.css"]') ? '' :
-        '@font-face{font-family:"InterVariable";src:url("https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}';
+        '@font-face{font-family:"Archivo Hub";src:url("https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.0/files/archivo-latin-standard-normal.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}';
       var hide = el('style', fontFace + 'html>body{display:none!important}html{background:' + c.bg + '}', '', screen);
       hide.id = 'sh-maintenance-style';
       root.appendChild(screen);

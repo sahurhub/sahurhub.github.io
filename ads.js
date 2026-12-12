@@ -1,7 +1,8 @@
 /*
   Hub CLP ads (Google AdSense). Only index.html loads this file, so opsecs never get ads.
 
-  OFF while ADSENSE_ID is empty: nothing from Google is loaded, and no cookies are used.
+  OFF while ADSENSE_ID is empty: nothing from Google is loaded, no cookies are used, and the
+  ad spaces on the page (.ad-slot in index.html) stay hidden and take up no room.
 
   To switch it on, once the owner has an AdSense account:
     1. In AdSense, open Privacy & messaging and publish the "European regulations" message
@@ -9,18 +10,48 @@
        consent popup: Google wants its own or a certified one in the UK and Europe, and it
        shows it by itself through the script loaded below.
     2. Put the account's id (ca-pub- and 16 digits) in ADSENSE_ID.
+    3. In AdSense, make two display ad units with a fixed size (a wide one and a box) and put
+       their numbers in UNITS. A space without a number stays hidden.
 
   This file also asks for non-personalised ads for everyone, as privacy.html promises, and
   shows "Ad choices" at the bottom of the page, so people can change their answer later.
+
+  To see where the ads will go, open the page on your own computer with ?ads at the end of the
+  address: grey boxes of the right size show in every space.
 */
 (function () {
   'use strict';
 
   var ADSENSE_ID = '';
+  var UNITS = { wide: '', box: '' };
 
-  if (!/^ca-pub-\d{16}$/.test(ADSENSE_ID)) return;
-  if (location.hostname !== 'hubclp.github.io') return; // never on the old address (sahurhub.github.io)
-  if (window.top !== window.self) return; // no ads when another page shows Hub CLP in a frame
+  // "box" is always 300x250. "wide" is the biggest of these that fits when the page opens.
+  var WIDE = [[970, 90], [728, 90], [468, 60], [320, 100]];
+
+  var preview = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]ads\b/.test(location.search);
+  if (!preview) {
+    if (!/^ca-pub-\d{16}$/.test(ADSENSE_ID)) return;
+    if (location.hostname !== 'hubclp.github.io') return; // never on the old address (sahurhub.github.io)
+    if (window.top !== window.self) return; // no ads when another page shows Hub CLP in a frame
+  }
+
+  function fillSpaces(put) {
+    document.querySelectorAll('.ad-slot').forEach(function (slot) {
+      var kind = slot.getAttribute('data-ad');
+      if (!preview && !UNITS[kind]) return;
+      if (slot.classList.contains('ad-stick') && window.innerWidth < 1000) return; // one box is enough on phones
+      slot.hidden = false;
+      var room = slot.clientWidth;
+      var size = kind === 'box' ? [300, 250] : WIDE.filter(function (s) { return s[0] <= room; })[0] || WIDE[WIDE.length - 1];
+      slot.innerHTML = '<small>Advertisement</small><div style="width:' + size[0] + 'px;height:' + size[1] + 'px"></div>';
+      put(slot.lastChild, kind, size);
+    });
+  }
+
+  if (preview) {
+    fillSpaces(function (box, kind, size) { box.className = 'ad-demo'; box.textContent = size[0] + ' x ' + size[1]; });
+    return;
+  }
 
   // Non-personalised ads only. This has to be set before any ad is asked for.
   var ads = window.adsbygoogle = window.adsbygoogle || [];
@@ -45,6 +76,16 @@
       window.googlefc.callbackQueue.push(function () { window.googlefc.showRevocationMessage(); });
     });
   }
+
+  fillSpaces(function (box, kind, size) {
+    var ins = document.createElement('ins');
+    ins.className = 'adsbygoogle';
+    ins.style.cssText = 'display:inline-block;width:' + size[0] + 'px;height:' + size[1] + 'px';
+    ins.setAttribute('data-ad-client', ADSENSE_ID);
+    ins.setAttribute('data-ad-slot', UNITS[kind]);
+    box.appendChild(ins);
+    ads.push({});
+  });
 
   var script = document.createElement('script');
   script.async = true;

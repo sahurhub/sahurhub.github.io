@@ -768,6 +768,33 @@
     previewWidth: 300 // its dots are tiny, so the preview shows a closer-up piece of it
   });
 
+  // ===========================================================================
+  // CINEMA: only used for its Settings preview (a small drawing of the hub in that theme: one big
+  // picture that changes, and the page taking its colour).
+  // ===========================================================================
+  var CINEMA = [[255, 106, 43], [47, 182, 255], [92, 201, 59], [200, 240, 49]];
+  register('cinema', {
+    build: function (ctx, w, h) { return { w: w, h: h }; },
+    draw: function (ctx, sc, t) {
+      var n = t / 2.4, i = Math.floor(n) % CINEMA.length, f = Math.max(0, (n % 1) * 4 - 3);
+      var a = CINEMA[i], b = CINEMA[(i + 1) % CINEMA.length];
+      function tone(k, base) { return 'rgb(' + a.map(function (v, j) { return Math.round(base + (v + (b[j] - v) * f - base) * k); }).join(',') + ')'; }
+      function box(x, y, w, h, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
+      var u = sc.w / 300;
+      ctx.fillStyle = tone(0.2, 14);
+      ctx.fillRect(0, 0, sc.w, sc.h);
+      var g = ctx.createLinearGradient(20 * u, 0, sc.w - 20 * u, 0);
+      g.addColorStop(0, tone(0.3, 20));
+      g.addColorStop(1, tone(1, 14));
+      box(20 * u, 20 * u, sc.w - 40 * u, sc.h * 0.56, 14 * u, g);
+      box(36 * u, sc.h * 0.36, 78 * u, 11 * u, 5 * u, '#fff');
+      box(36 * u, sc.h * 0.36 + 20 * u, 44 * u, 16 * u, 8 * u, '#fff');
+      for (var k = 0; k < 5; k++) box((20 + k * 54) * u, sc.h * 0.56 + 34 * u, 44 * u, 27 * u, 6 * u, k === i ? '#fff' : 'rgba(255,255,255,.2)');
+    },
+    fps: 20,
+    previewWidth: 300
+  });
+
   // ---------------------------------------------------------------------------
   // The moving background on the main page
   // ---------------------------------------------------------------------------
@@ -905,7 +932,7 @@
 
   window.SahurHubScenes = {
     register: register,
-    has: function (id) { return !!REG[id] && id !== 'dots'; },
+    has: function (id) { return !!REG[id] && id !== 'dots' && id !== 'cinema'; },
     start: start,
     stop: stop,
     drawStill: drawStill,

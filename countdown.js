@@ -201,17 +201,19 @@
   }
 
   // ---------------------------------------------------------------------------
-  // The pill and its panel
+  // The School card (index.html #school): what is on now with a clock, the whole day as a row
+  // of blocks (point at one to see its times), and the full list when it is opened.
   // ---------------------------------------------------------------------------
 
-  var pill = document.getElementById('nextup');
-  var glass = document.getElementById('nextup-glass');
-  var panel = document.getElementById('nextup-panel');
+  var pill = document.getElementById('nextup');      // the card's button
+  var card = document.getElementById('school');
+  var dayBar = document.getElementById('sc-day');
+  var panel = document.getElementById('nextup-panel'); // the full list
   var subscribers = [];
   var panelKey = '';
   var timer = 0;
+  var peek = null; // the block of the day the mouse is over
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var smallScreen = window.matchMedia('(max-width: 520px)');
 
   function esc(v) {
     return String(v).replace(/[&<>"']/g, function (c) {
@@ -220,164 +222,168 @@
   }
 
   function minutesText(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
+  function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
 
-  var pillParts = null;
-  function renderPill(st, now) {
-    if (!pill) return;
-    if (!pillParts) {
-      pillParts = {
-        label: pill.querySelector('.nu-label'),
-        time: pill.querySelector('.nu-time'),
-        fill: pill.querySelector('.nu-fill')
-      };
-    }
-    var d = describe(st, now);
-    var shown = smallScreen.matches && d.short ? d.short : d;
-    if (pill.getAttribute('data-type') !== d.type) pill.setAttribute('data-type', d.type);
-    if (pill.getAttribute('data-kind') !== st.kind) pill.setAttribute('data-kind', st.kind);
-    if (pillParts.label.textContent !== shown.label) pillParts.label.textContent = shown.label;
-    if (pillParts.time.textContent !== shown.time) pillParts.time.textContent = shown.time;
-    pill.classList.toggle('has-progress', d.progress !== null);
-    if (d.progress !== null) pillParts.fill.style.width = (Math.min(1, Math.max(0, d.progress)) * 100).toFixed(2) + '%';
-    var spoken = d.label + ' ' + d.time + '. Show schedule';
-    if (pill.getAttribute('aria-label') !== spoken) pill.setAttribute('aria-label', spoken);
-  }
-
-  function headFor(st, now) {
+  // What the card says: small line, name, clock, the word under the clock, bottom line.
+  function cardText(st, now) {
     if (st.kind === 'in') {
-      return { kicker: 'Now', title: st.period.name, sub: 'Ends at ' + st.period.endText, big: clock(st.left), bigNote: 'left', progress: 1 - st.left / st.total, type: st.period.type };
+      var after = PERIODS[st.period.index + 1];
+      return { type: st.period.type, kicker: 'Now', title: st.period.name, clock: clock(st.left), note: 'left',
+        foot: after ? 'Then ' + after.name.toLowerCase() + ' at ' + after.startText : 'Then home at ' + st.period.endText };
     }
     if (st.kind === 'passing') {
-      return { kicker: 'Passing time', title: 'Next: ' + st.next.name, sub: 'Starts at ' + st.next.startText, big: clock(st.until), bigNote: 'to go', progress: 1 - st.until / st.total, type: 'passing' };
+      return { type: 'passing', kicker: 'Next up', title: st.next.name, clock: clock(st.until), note: 'to go', foot: 'Starts at ' + st.next.startText };
     }
     if (st.kind === 'before') {
-      return { kicker: 'Before school', title: 'Next: ' + st.next.name, sub: 'Starts at ' + st.next.startText, big: clock(st.until), bigNote: 'to go', progress: null, type: st.next.type };
+      return { type: st.next.type, kicker: 'Before school', title: st.next.name, clock: clock(st.until), note: 'to go', foot: 'Starts at ' + st.next.startText };
     }
-    if (st.until === null) {
-      return { kicker: 'School’s out', title: 'No school days set', sub: '', big: '', bigNote: '', progress: null, type: 'out' };
+    if (st.until === null) return { type: 'out', kicker: 'School’s out', title: 'No school', clock: '', note: '', foot: 'No school days are set' };
+    return { type: 'out', kicker: 'School’s out', title: 'Back ' + dayName(st.day, now), clock: st.until < 86400000 ? clock(st.until) : until(st.until), note: 'to go',
+      foot: 'Starts at ' + st.next.startText };
+  }
+
+  var parts = null;
+  function renderCard(st, now) {
+    if (!pill || !card) return;
+    if (!parts) {
+      parts = {};
+      ['kicker', 'title', 'clock', 'note', 'foot'].forEach(function (k) { parts[k] = card.querySelector('.sc-' + k); });
+      if (dayBar) {
+        dayBar.innerHTML = PERIODS.map(function (p, i) {
+          var gap = i ? p.start - PERIODS[i - 1].end : 0;
+          return '<i class="sc-block" data-type="' + p.type + '" style="flex-grow:' + (p.end - p.start) + (gap > 0 ? ';margin-left:' + (3 + gap) + 'px' : '') + '"><b></b></i>';
+        }).join('');
+        parts.blocks = Array.prototype.slice.call(dayBar.children);
+      }
     }
-    return { kicker: 'School’s out', title: 'Back ' + dayName(st.day, now) + ' at ' + st.next.startText, sub: '', big: clock(st.until), bigNote: 'to go', progress: null, type: 'out' };
+    var c = cardText(st, now);
+    var shown = c;
+    if (peek !== null && PERIODS[peek]) {
+      var p = PERIODS[peek];
+      var here = st.kind === 'in' && st.period === p;
+      shown = { type: p.type, kicker: here ? 'Now' : (st.kind === 'out' && st.day ? dayName(st.day, now) : 'Today').replace(/^./, function (x) { return x.toUpperCase(); }),
+        title: p.name, clock: p.startText, note: 'to ' + p.endText, foot: (p.end - p.start) + ' minutes long' };
+    }
+    ['kicker', 'title', 'clock', 'note', 'foot'].forEach(function (k) { setText(parts[k], shown[k]); });
+    if (card.getAttribute('data-type') !== shown.type) card.setAttribute('data-type', shown.type);
+    if (card.getAttribute('data-kind') !== st.kind) card.setAttribute('data-kind', st.kind);
+    card.classList.toggle('is-peek', peek !== null);
+    if (parts.blocks) {
+      var min = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      parts.blocks.forEach(function (b, i) {
+        var p = PERIODS[i];
+        var done = st.kind === 'out' ? 0 : Math.min(1, Math.max(0, (min - p.start) / (p.end - p.start)));
+        b.firstChild.style.transform = 'scaleX(' + done.toFixed(4) + ')';
+        b.classList.toggle('is-now', st.kind === 'in' && st.period === p);
+        b.classList.toggle('is-peek', peek === i);
+      });
+    }
+    var spoken = (c.kicker + ': ' + c.title + ', ' + c.clock + ' ' + c.note + '. ' + c.foot + '. Show the whole day');
+    if (pill.getAttribute('aria-label') !== spoken) pill.setAttribute('aria-label', spoken);
   }
 
   function renderPanel(st, now) {
     if (!panel || panel.hidden) return;
     var key = st.kind + '|' + (st.period ? st.period.index : st.next ? st.next.index : '') + '|' + (st.day ? st.day.toDateString() : '') + '|' + now.toDateString();
-    var h = headFor(st, now);
-    if (key !== panelKey) {
-      panelKey = key;
-      var sched = scheduleRows(st, now);
-      var dayTitle = sched.day
-        ? (sched.listingToday ? 'Today, ' : (dayName(sched.day, now) === 'tomorrow' ? 'Tomorrow, ' : '')) +
-          sched.day.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
-        : '';
-      panel.setAttribute('data-type', h.type);
-      panel.innerHTML =
-        '<div class="nu-head">' +
-          '<div class="nu-kicker"></div>' +
-          '<div class="nu-title"></div>' +
-          '<div class="nu-sub"></div>' +
-          '<div class="nu-big"><span class="nu-big-num"></span><small class="nu-big-note"></small></div>' +
-          '<div class="nu-progress"><span></span></div>' +
-        '</div>' +
-        (dayTitle ? '<div class="nu-day">' + esc(dayTitle) + '</div>' : '') +
-        '<ol class="nu-list">' + sched.rows.map(function (r) {
-          if (r.gap) {
-            return '<li class="nu-gap' + (r.state ? ' is-' + r.state : '') + '">Passing time, ' + r.minutes + ' min</li>';
-          }
-          var tag = r.state === 'current' ? '<span class="nu-row-tag">Now</span>' : r.state === 'next' ? '<span class="nu-row-tag nu-row-tag-next">Next</span>' : '';
-          return '<li class="nu-row' + (r.state ? ' is-' + r.state : '') + '" data-type="' + r.period.type + '">' +
-            '<span class="nu-row-dot"></span>' +
-            '<span class="nu-row-name">' + esc(r.period.name) + '</span>' + tag +
-            '<span class="nu-row-time">' + esc(r.period.startText) + '–' + esc(r.period.endText) + '</span>' +
-          '</li>';
-        }).join('') + '</ol>';
-      panel.querySelector('.nu-kicker').textContent = h.kicker;
-      panel.querySelector('.nu-title').textContent = h.title;
-      var sub = panel.querySelector('.nu-sub');
-      sub.textContent = h.sub;
-      sub.hidden = !h.sub;
-      panel.querySelector('.nu-progress').hidden = h.progress === null;
-      panel.querySelector('.nu-big').hidden = !h.big;
-    }
-    panel.querySelector('.nu-big-num').textContent = h.big;
-    panel.querySelector('.nu-big-note').textContent = h.bigNote;
-    if (h.progress !== null) panel.querySelector('.nu-progress span').style.width = (Math.min(1, Math.max(0, h.progress)) * 100).toFixed(2) + '%';
+    if (key === panelKey) return;
+    panelKey = key;
+    var sched = scheduleRows(st, now);
+    var dayTitle = sched.day
+      ? (sched.listingToday ? 'Today, ' : (dayName(sched.day, now) === 'tomorrow' ? 'Tomorrow, ' : '')) +
+        sched.day.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+      : '';
+    panel.innerHTML =
+      (dayTitle ? '<div class="nu-day">' + esc(dayTitle) + '</div>' : '') +
+      '<ol class="nu-list" data-glide=".nu-row">' + sched.rows.map(function (r) {
+        if (r.gap) return '<li class="nu-gap' + (r.state ? ' is-' + r.state : '') + '">' + r.minutes + ' min to get there</li>';
+        var tag = r.state === 'current' ? '<span class="nu-row-tag">Now</span>' : r.state === 'next' ? '<span class="nu-row-tag nu-row-tag-next">Next</span>' : '';
+        return '<li class="nu-row' + (r.state ? ' is-' + r.state : '') + '" data-type="' + r.period.type + '">' +
+          '<span class="nu-row-dot"></span>' +
+          '<span class="nu-row-name">' + esc(r.period.name) + '</span>' + tag +
+          '<span class="nu-row-time">' + esc(r.period.startText) + ' to ' + esc(r.period.endText) + '</span>' +
+        '</li>';
+      }).join('') + '</ol>';
   }
 
   function tick() {
     clearTimeout(timer);
     var now = new Date();
     var st = getStatus(now);
-    renderPill(st, now);
+    renderCard(st, now);
     renderPanel(st, now);
     subscribers.forEach(function (fn) { try { fn(st, describe(st, now)); } catch (e) { /* ignore */ } });
     // Wake up just after the next whole second
     timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 15);
   }
 
+  // The list opens inside the card, so everything under it (an ad, the people playing) moves
+  // down instead of being covered.
   function openPanel() {
     if (!panel || !panel.hidden) return;
     panel.hidden = false;
     panelKey = '';
     pill.setAttribute('aria-expanded', 'true');
+    card.classList.add('is-open');
     tick();
-    if (!reduceMotion.matches) {
-      panel.animate(
-        [{ opacity: 0, transform: 'translateY(-10px) scale(.94)' }, { opacity: 1, transform: 'none' }],
-        { duration: 460, easing: 'cubic-bezier(.34, 1.4, .64, 1)' }
+    if (reduceMotion.matches) return;
+    var h = panel.offsetHeight;
+    panel.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    Array.prototype.forEach.call(panel.querySelectorAll('.nu-day, .nu-list > li'), function (node, i) {
+      node.animate(
+        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 420, delay: 40 + Math.min(i, 16) * 18, easing: 'cubic-bezier(.2, .9, .25, 1)', fill: 'backwards' }
       );
-      Array.prototype.forEach.call(panel.querySelectorAll('.nu-head > *, .nu-day, .nu-list > li'), function (node, i) {
-        node.animate(
-          [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-          { duration: 420, delay: 40 + Math.min(i, 16) * 22, easing: 'cubic-bezier(.2, .9, .25, 1)', fill: 'backwards' }
-        );
-      });
-    }
+    });
   }
 
   function closePanel() {
     if (!panel || panel.hidden) return;
     pill.setAttribute('aria-expanded', 'false');
+    card.classList.remove('is-open');
     if (reduceMotion.matches) { panel.hidden = true; return; }
-    panel.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px) scale(.96)' }],
-      { duration: 180, easing: 'ease-in' }
-    ).onfinish = function () { panel.hidden = true; };
+    panel.animate([{ height: panel.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 240, easing: 'ease-in-out' })
+      .onfinish = function () { if (pill.getAttribute('aria-expanded') === 'false') panel.hidden = true; };
   }
 
   if (pill && panel) {
     pill.addEventListener('click', function () {
-      if (panel.hidden) openPanel(); else closePanel();
+      if (pill.getAttribute('aria-expanded') === 'true') closePanel(); else openPanel();
     });
-    pill.addEventListener('pointerdown', function () {
-      pill.classList.add('is-pressed');
-      if (glass) glass.classList.add('is-pressed');
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden && card.contains(document.activeElement)) { closePanel(); pill.focus({ preventScroll: true }); }
     });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (type) {
-      pill.addEventListener(type, function () {
-        pill.classList.remove('is-pressed');
-        if (glass) glass.classList.remove('is-pressed');
+  }
+  if (dayBar) {
+    // Point at (or slide a finger along) the day to see the times of each block. After a tap they
+    // stay for a moment.
+    var peekTimer = 0;
+    var unpeek = function () { if (peek !== null) { peek = null; tick(); } };
+    var look = function (e) {
+      clearTimeout(peekTimer);
+      var best = null;
+      var near = Infinity;
+      Array.prototype.forEach.call(dayBar.children, function (b, i) {
+        var r = b.getBoundingClientRect();
+        var d = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0;
+        if (d < near) { near = d; best = i; }
+      });
+      if (best !== peek) { peek = best; tick(); }
+    };
+    dayBar.addEventListener('pointermove', look);
+    dayBar.addEventListener('pointerdown', look);
+    ['pointerleave', 'pointercancel'].forEach(function (type) {
+      dayBar.addEventListener(type, function (e) {
+        clearTimeout(peekTimer);
+        if (e.pointerType === 'mouse') unpeek(); else peekTimer = setTimeout(unpeek, 2500);
       });
     });
-    document.addEventListener('pointerdown', function (e) {
-      if (!panel.hidden && !panel.contains(e.target) && !pill.contains(e.target)) closePanel();
-    }, true);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !panel.hidden) { closePanel(); pill.focus({ preventScroll: true }); }
-    });
-    // The glass behind the pill always matches the pill's size.
-    if (glass && window.ResizeObserver) {
-      new ResizeObserver(function () {
-        glass.style.width = pill.offsetWidth + 'px';
-        glass.style.height = pill.offsetHeight + 'px';
-      }).observe(pill);
-    }
+    dayBar.addEventListener('click', function (e) { if (e.detail && matchMedia('(hover: hover)').matches) pill.click(); });
   }
 
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   tick();
 
-  // Used by app.js and Desktop Mode
+  // Used by app.js
   window.SahurHubCountdown = {
     getStatus: getStatus,
     describe: describe,

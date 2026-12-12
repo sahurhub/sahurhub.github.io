@@ -16,8 +16,10 @@
   // asked); a saved auto/light/dark choice now falls back to DEFAULT_THEME.
   // DEFAULT_THEME is used until the visitor picks one (keep in step with the head script in index.html).
   var DEFAULT_THEME = 'christmas';
+  // Cinema (2026-12-12): the page takes the colour of the opsec you are looking at (setAmbient).
   // Christmas, Saturn and Neo Tokyo are text-art scenes drawn by scenes.js / saturn.js.
   var THEMES = [
+    { id: 'cinema', label: 'Cinema' },
     { id: 'christmas', label: 'Christmas' },
     { id: 'dots', label: 'Dots' },
     { id: 'saturn', label: 'Saturn' },
@@ -156,10 +158,11 @@
     close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M4.7 4.7l1.5 1.5M17.8 17.8l1.5 1.5M2.6 12h2.1M19.3 12h2.1M4.7 19.3l1.5-1.5M17.8 6.2l1.5-1.5"/>',
     moon: '<path d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2Z"/>',
-    stats: '<path d="M5.5 19.5v-6.5M12 19.5V5M18.5 19.5v-9.5" stroke-width="2.6"/>',
+    stats: '<path d="M5.5 19.5v-6.5" stroke-width="2.6"/><path d="M12 19.5V5" stroke-width="2.6"/><path d="M18.5 19.5v-9.5" stroke-width="2.6"/>',
     gear: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3.2l1.4.2.5 2.1 1.6.7 1.9-1.1 1.9 1.9-1.1 1.9.7 1.6 2.1.5.2 1.4-.2 1.4-2.1.5-.7 1.6 1.1 1.9-1.9 1.9-1.9-1.1-1.6.7-.5 2.1-1.4.2-1.4-.2-.5-2.1-1.6-.7-1.9 1.1-1.9-1.9 1.1-1.9-.7-1.6-2.1-.5L3.2 12l.2-1.4 2.1-.5.7-1.6-1.1-1.9 1.9-1.9 1.9 1.1 1.6-.7.5-2.1ZM12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 1 0 0-6.4Z"/>',
     play: '<path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.3-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6Z" fill="currentColor" stroke="none"/>',
     chevron: '<path d="m9 5.5 6.5 6.5L9 18.5"/>',
+    flame: '<path d="M12.6 2.2c.6 3.4 5.9 5.6 5.9 11.1a6.5 6.5 0 0 1-13 .2c0-2.4 1.2-4.2 2.7-5.6.2 1.500.8 2.500 1.800 2.900-.3-3.300.6-6.300 2.600-8.600Z" fill="currentColor" stroke="none"/>',
     // Leaderboards button: a cup with two handles on a small stand.
     trophy: '<path d="M7.2 4h9.6v5.2a4.8 4.8 0 0 1-9.6 0Z"/><path d="M7.2 6h-2a1.6 1.6 0 0 0-1.6 1.6c0 2.3 1.8 4 4.2 4M16.8 6h2a1.6 1.6 0 0 1 1.6 1.6c0 2.3-1.8 4-4.2 4"/><path d="M12 14v3M8.4 20.4h7.2M9.7 20.4c.2-2 1-3.4 2.3-3.4s2.1 1.4 2.3 3.4"/>',
     chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z"/><path d="M8.2 9.4h7.6M8.2 12.6h4.6"/>',
@@ -227,10 +230,10 @@
         c2: COLOR_RE.test(colors[1]) ? colors[1] : '#5856d6',
         url: safeUrl(g.url),
         cover: COVER_RE.test(String(g.cover || '')) ? String(g.cover) : '',
+        thumb: COVER_RE.test(String(g.cover || '')) ? String(g.cover).replace(/^covers\//, 'thumbs/') : '', // 720 wide
         newTabOnly: !!g.newTabOnly,
         featured: !!g.featured,
         featuredOrder: typeof g.featured === 'number' && isFinite(g.featured) ? g.featured : 99,
-        featuredFit: g.featuredFit === 'full' ? 'full' : '',
         isNew: !!g.isNew
       };
       game.nTitle = normalize(game.title);
@@ -290,16 +293,12 @@
   var app = $('app');
   var content = $('content');
   var wallpaper = $('wallpaper');
-  var topedge = $('topedge');
-  var compactTitle = $('compact-title');
+  var topbar = $('topbar');
   var scrim = $('scrim');
   var settingsBtn = $('settings-btn');
   var statsBtn = $('stats-btn');
   var streakChip = $('streak-chip');
   var leaderboardBtn = $('leaderboard-btn');
-  var nextupGlass = $('nextup-glass');
-  var chatGlass = $('chat-glass');
-  var playersGlass = $('players-glass');
   var playersEl = $('players');
   var coinChip = $('coin-chip');
   var shopHost = $('shop-host');
@@ -325,13 +324,17 @@
     search: $('view-search')
   };
   var VIEW_ORDER = { home: 0, favorites: 1, recent: 2, shop: 3, search: 4 };
+  // Wide screens have the tabs and the search field in the top bar (styles.css uses the same width).
+  var wideQuery = window.matchMedia('(min-width: 1000px)');
 
   // ---------------------------------------------------------------------------
   // Liquid glass
   // ---------------------------------------------------------------------------
 
   var lg = null;
-  var GLASS_ELEMENTS = [leaderboardBtn, settingsBtn, statsBtn, nextupGlass, chatGlass, playersGlass, tabbar, lensEl, searchbar, searchBtn, sheet];
+  // What is made of glass. On wide screens the tabs and the search field are part of the top bar.
+  var GLASS_ELEMENTS = [topbar, tabbar, lensEl, searchbar, searchBtn, sheet];
+  function glassNow() { return wideQuery.matches ? [topbar, sheet] : GLASS_ELEMENTS; }
 
   // The sheet shows a game's details, Settings, Stats or Leaderboards.
   function sheetIsOpen() { return !!(state.sheetGame || state.settingsOpen || state.statsOpen || state.leaderboardOpen); }
@@ -353,8 +356,7 @@
       shadowOffsetY: 4
     };
     var extra;
-    if (el === settingsBtn || el === leaderboardBtn || el === statsBtn) extra = { blurAmount: 0.3, cornerRadius: 22, zRadius: 16, button: true, shadowSpread: 10 };
-    else if (el === nextupGlass || el === chatGlass || el === playersGlass) extra = { blurAmount: 0.36, cornerRadius: 22, zRadius: 16, shadowSpread: 10 };
+    if (el === topbar) extra = { blurAmount: 0.8, brightness: -0.4, refraction: 0.5, cornerRadius: 0, zRadius: 14, edgeHighlight: 0, shadowOpacity: 0 };
     else if (el === searchBtn) extra = { blurAmount: 0.34, cornerRadius: 31, zRadius: 22, button: true };
     else if (el === lensEl) extra = { blurAmount: 0, refraction: 1.15, chromAberration: 0.14, edgeHighlight: 0.3, specular: 0.7, fresnel: dark ? 0.9 : 1.2, cornerRadius: 40, zRadius: 36, brightness: dark ? -0.08 : 0.08, saturation: 0.15, shadowOpacity: dark ? 0.4 : 0.22, shadowSpread: 16, shadowOffsetY: 6 };
     else if (el === sheet) extra = { blurAmount: 1, refraction: 0.55, cornerRadius: 36, zRadius: 30, brightness: dark ? -0.36 : 0.26, saturation: 0.35, shadowOpacity: dark ? 0.55 : 0.24, shadowSpread: 30, shadowOffsetY: 10 };
@@ -369,7 +371,7 @@
   }
 
   function visibleGlass() {
-    var list = [settingsBtn, leaderboardBtn, statsBtn, nextupGlass, chatGlass, playersGlass, searchBtn, state.searchOpen ? searchbar : tabbar];
+    var list = wideQuery.matches ? [topbar] : [topbar, searchBtn, state.searchOpen ? searchbar : tabbar];
     if (lens.shown) list.push(lensEl);
     if (sheetIsOpen()) list.push(sheet);
     return list;
@@ -455,14 +457,14 @@
       var mod = await modulePromise;
       if (state.glass !== 'liquid') return; // switched back while it was loading
       applyGlassConfigs();
-      lg = await mod.LiquidGlass.init({ root: app, glassElements: GLASS_ELEMENTS });
+      lg = await mod.LiquidGlass.init({ root: app, glassElements: glassNow() });
       if (state.glass !== 'liquid') { stopLiquidGlass(); return; }
       document.documentElement.classList.remove('lg-fallback');
       document.documentElement.classList.add('lg-ready');
-      GLASS_ELEMENTS.forEach(refreshGlassContent);
+      glassNow().forEach(refreshGlassContent);
       // The library clears a glass element when its size changes but does not
       // redraw it by itself, so ask for a redraw whenever one is resized
-      // (for example the countdown pill when its text gets longer).
+      // (for example the top bar when the window changes).
       if (window.ResizeObserver && !glassResizeObserver) {
         glassResizeObserver = new ResizeObserver(function (entries) {
           entries.forEach(function (entry) {
@@ -477,7 +479,7 @@
         });
         GLASS_ELEMENTS.forEach(function (el) { glassResizeObserver.observe(el); });
       }
-      scheduleCapture(150, [content, topedge]);
+      scheduleCapture(150);
       if (sheetIsOpen()) paintScrim(true);
     } catch (err) {
       console.warn('Hub CLP: liquid glass could not start, using the simple frosted look instead.', err);
@@ -506,6 +508,13 @@
     syncSettings();
     document.dispatchEvent(new CustomEvent('sahurhub:glass', { detail: mode }));
     showToast(mode === 'liquid' ? 'Liquid glass on' : 'Simple glass on');
+  }
+
+  // The set of glass elements depends on the width, so start again when that changes sides.
+  function restartGlass() {
+    if (!lg) return;
+    stopLiquidGlass();
+    startLiquidGlass(false);
   }
 
   function initGlass() {
@@ -566,6 +575,7 @@
   };
 
   function drawWallpaper() {
+    if (currentSkin() === 'cinema') { setAmbient(); paintAmbient(); return; }
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     var w = window.innerWidth;
     var h = window.innerHeight;
@@ -595,6 +605,46 @@
     if (lg) lg.markChanged(wallpaper);
   }
 
+  // Cinema theme: the whole page takes a little of the colour of the opsec in the big picture, or
+  // of the card under the mouse (hover.js). It is one flat colour on a tiny canvas stretched over
+  // the page, so fading between colours costs next to nothing.
+  var ambient = { now: null, to: null, id: null };
+
+  function hexRgb(hex) {
+    var h = hex.slice(1);
+    if (h.length < 6) h = h.replace(/./g, '$&$&');
+    return [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
+  }
+  function setAmbient(id) {
+    if (id !== undefined) ambient.id = id;
+    var g = BY_ID[ambient.id] || heroGame;
+    var c = g ? hexRgb(g.c1) : [12, 12, 15];
+    var much = BY_ID[ambient.id] ? 0.19 : 0.12;
+    ambient.to = [12, 12, 15].map(function (v, i) { return v + (c[i] - v) * much; });
+    if (currentSkin() !== 'cinema') { ambient.now = ambient.to; return; }
+    if (!ambient.now || reduceMotion()) { ambient.now = ambient.to.slice(); paintAmbient(); return; }
+    startTick(ambientTick);
+  }
+  function ambientTick(dt) {
+    var k = 1 - Math.exp(-dt * 6);
+    var busy = false;
+    ambient.now = ambient.now.map(function (v, i) {
+      var d = ambient.to[i] - v;
+      if (Math.abs(d) > 0.2) { busy = true; return v + d * k; }
+      return ambient.to[i];
+    });
+    if (currentSkin() !== 'cinema') return false;
+    paintAmbient();
+    return busy;
+  }
+  function paintAmbient() {
+    if (wallpaper.width !== 2) wallpaper.width = wallpaper.height = 2;
+    var ctx = wallpaper.getContext('2d');
+    ctx.fillStyle = 'rgb(' + ambient.now.map(function (v) { return v.toFixed(1); }).join(' ') + ')';
+    ctx.fillRect(0, 0, 2, 2);
+    if (lg) lg.markChanged(wallpaper);
+  }
+
   // A grid of small round dots (the Dots theme).
   function drawDotGrid(ctx, w, h, d) {
     ctx.fillStyle = d.color;
@@ -609,9 +659,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Theme (christmas / dots / saturn), with a circular reveal
+  // Theme, with a circular reveal
   // ---------------------------------------------------------------------------
-  // Every theme is the dark theme plus data-skin="christmas" / "dots" / "saturn", so
+  // Every theme is the dark theme plus data-skin="cinema" / "christmas" / "dots"..., so
   // everything that checks for dark mode keeps working.
 
   function themeChoice() {
@@ -619,7 +669,7 @@
     return THEMES.some(function (t) { return t.id === saved; }) ? saved : DEFAULT_THEME;
   }
 
-  var SKINS = { christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c' }; // skin -> browser bar colour
+  var SKINS = { cinema: '#0c0c0f', christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c' }; // skin -> browser bar colour
 
   function currentSkin() { return document.documentElement.getAttribute('data-skin') || null; }
   function isChristmas() { return currentSkin() === 'christmas'; }
@@ -644,7 +694,7 @@
     paintScrim(sheetIsOpen());
     updateChristmas();
     syncSettings();
-    scheduleCapture(420, [content, topedge]);
+    scheduleCapture(420);
     document.dispatchEvent(new CustomEvent('sahurhub:theme'));
   }
 
@@ -681,11 +731,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Christmas theme: falling snow, string lights, a Santa hat and a countdown
+  // Christmas theme: falling snow, a Santa hat and a countdown
   // ---------------------------------------------------------------------------
 
-  var homeSubtitle = null;
-  var lightsEl = null;
   // Fewer flakes and 30 frames a second on slower devices.
   var lowEndDevice = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
   // Snow falls behind the page. It flows around the pointer, and a click throws
@@ -707,43 +755,10 @@
   }
 
   function updateChristmas() {
-    var on = isChristmas();
-    var sub = views.home.querySelector('.subtitle');
-    if (homeSubtitle === null) homeSubtitle = sub.textContent;
-    sub.textContent = on ? christmasLine() : homeSubtitle;
-    // The old string of lights along the top is gone: the Christmas scene has its own.
-    if (lightsEl) { lightsEl.remove(); lightsEl = null; }
+    $('xmas-line').hidden = !isChristmas();
+    $('xmas-line').textContent = christmasLine();
     updateScene();
     updateSnow();
-  }
-
-  // A string of twinkling lights hanging across the top of the screen.
-  function buildLights() {
-    var w = window.innerWidth;
-    var gap = w < 520 ? 34 : 44;
-    var span = gap * 3;
-    var sag = 13;
-    var colors = ['#ff3b30', '#ffd60a', '#30d158', '#0a84ff', '#ff9f0a'];
-    var path = '';
-    var bulbs = '';
-    var n = 0;
-    for (var x0 = -gap; x0 < w + span; x0 += span) {
-      path += 'M' + x0 + ' 0Q' + (x0 + span / 2) + ' ' + sag * 2 + ' ' + (x0 + span) + ' 0';
-      [1 / 6, 3 / 6, 5 / 6].forEach(function (t) {
-        var x = x0 + t * span;
-        var y = 4 * sag * t * (1 - t);
-        bulbs += '<i class="bulb" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;--c:' + colors[n % colors.length] +
-          ';animation-delay:-' + ((n * 0.37) % 2.4).toFixed(2) + 's;animation-duration:' + (1.8 + (n % 4) * 0.35).toFixed(2) + 's"></i>';
-        n++;
-      });
-    }
-    if (!lightsEl) {
-      lightsEl = document.createElement('div');
-      lightsEl.id = 'xmas-lights';
-      lightsEl.setAttribute('aria-hidden', 'true');
-      app.appendChild(lightsEl);
-    }
-    lightsEl.innerHTML = '<svg class="wire" width="' + w + '" height="' + (sag * 2 + 4) + '"><path d="' + path + '"/></svg>' + bulbs;
   }
 
   function snowMult() {
@@ -1077,13 +1092,12 @@
     return streak;
   }
 
-  // The "Streak" pill under the Stats button.
+  // The number on the Stats button: days in a row.
   function updateStreakChip() {
     if (!window.SahurHubStats || !streakChip) return;
     var n = streakOf(window.SahurHubStats.load());
-    streakChip.querySelector('.streak-fire').textContent = '\u{1F525}';
-    streakChip.querySelector('.streak-text').textContent = 'Streak: ' + n;
-    streakChip.setAttribute('aria-label', 'Streak: ' + plural2(n, 'day', 'days') + '. Open stats');
+    streakChip.querySelector('.streak-text').textContent = n;
+    statsBtn.setAttribute('aria-label', 'Your stats. Streak: ' + plural2(n, 'day', 'days'));
   }
 
   // "N playing" on opsec cards and in their details (2026-11-22). Opsec tabs (about:blank and
@@ -1103,9 +1117,10 @@
       el.hidden = !n;
       if (n) el.querySelector('.playing-n').textContent = playingText(n);
     });
+    renderNow();
   }
 
-  // "Player Count" pill: presence.js pings the chat server every 30 s and gets back how
+  // "N online" in the top bar: presence.js pings the chat server every 30 s and gets back how
   // many devices are on Hub CLP right now. The dot is green while the number is live and
   // grey (with "-") when the server can't be reached.
   function startPlayerCount() {
@@ -1120,6 +1135,7 @@
       playersEl.classList.toggle('is-live', live);
       countEl.textContent = live ? n.toLocaleString() : '-';
       playersEl.title = live ? plural2(n, 'person', 'people') + ' on Hub CLP right now' : 'Player count is offline right now';
+      playersEl.setAttribute('aria-label', playersEl.title + '. See who is playing');
     });
   }
 
@@ -1789,27 +1805,38 @@
     return out;
   }
 
+  // A small copy of the cover for cards, the rail and lists (thumbs/<id>.jpg, 720 wide). If an
+  // opsec has none, the full cover is used instead (setupEvents, "error").
+  function thumbImg(g, cls) {
+    return '<img class="' + cls + '" src="' + escapeHtml(g.thumb) + '" data-full="' + escapeHtml(g.cover) + '" alt="" decoding="async" draggable="false">';
+  }
+  function smallArt(g) { return g.cover ? thumbImg(g, 'cover') : glyph(g.icon); }
+
+  // The NEW label only means something while most opsecs don't have it.
+  var SHOW_NEW = GAMES.filter(function (g) { return g.isNew; }).length * 2 <= GAMES.length;
+
+  // hover.js tilts .card-art, slides .cover and moves .card-shine.
   function createCard(g) {
     var card = document.createElement('div');
     card.className = 'card';
     card.dataset.id = g.id;
     card.setAttribute('style', artStyle(g));
     var badges = '';
-    if (g.isNew) badges += '<span class="badge badge-new">NEW</span>';
-    if (!g.url) badges += '<span class="badge">SOON</span>';
+    if (g.isNew && SHOW_NEW) badges += '<span class="badge badge-new">New</span>';
+    if (!g.url) badges += '<span class="badge">Soon</span>';
     if (g.url) badges += playingHtml(g.id);
     // Play button on the picture: shows on hover and goes straight into the game.
     var playBtn = g.url
-      ? '<button class="card-play" type="button" data-play="' + escapeHtml(g.id) + '" aria-label="' + escapeHtml('Play ' + g.title) + '">' + uiIcon('play') + '</button>'
+      ? '<button class="card-play" type="button" data-play="' + escapeHtml(g.id) + '" aria-label="' + escapeHtml('Play ' + g.title) + '">' + uiIcon('play') + '<span>Play</span></button>'
       : '';
     card.innerHTML =
       '<button class="card-hit" type="button" data-open="' + escapeHtml(g.id) + '" aria-label="' + escapeHtml(g.title + ', ' + g.category + '. Open details') + '"></button>' +
-      '<div class="card-art">' + gameArt(g) + playBtn + '</div>' +
+      '<div class="card-art">' + smallArt(g) + '<span class="card-shine" aria-hidden="true"></span>' + playBtn +
+        '<button class="fav-btn" type="button" data-fav="' + escapeHtml(g.id) + '"></button></div>' +
       '<div class="card-body">' +
         '<h3 class="card-title"></h3>' +
         '<div class="card-meta"><span>' + escapeHtml(g.category) + '</span>' + badges + '</div>' +
-      '</div>' +
-      '<button class="fav-btn" type="button" data-fav="' + escapeHtml(g.id) + '"></button>';
+      '</div>';
     favButtonState(card.querySelector('.fav-btn'), g.id);
     return card;
   }
@@ -1894,42 +1921,135 @@
 
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
-  // One or two opsecs can be featured (featured: true in games.js). Two split the banner in half: side by side on
-  // wider screens, one above the other on narrow ones (.featured-pair in styles.css). A number instead of true
-  // (featured: 1) puts that one first; otherwise they keep their order in games.js.
-  function renderFeatured() {
-    var slot = $('featured-slot');
-    var list = GAMES.filter(function (x) { return x.featured; })
+  // ---------------------------------------------------------------------------
+  // The big picture (hero) and the row of covers under it (rail)
+  // ---------------------------------------------------------------------------
+
+  var heroEl = $('hero');
+  var heroImgs = heroEl.querySelectorAll('.hero-move img');
+  var heroTop = 0;
+  var heroGame = null;
+  var heroTimer = 0;
+  var railEl = $('rail');
+
+  // Featured opsecs first (featured in games.js; a number puts one earlier), then what this
+  // browser played last, then the rest in games.js order.
+  function railGames() {
+    var list = GAMES.filter(function (g) { return g.featured; })
       .map(function (g, i) { return { g: g, i: i }; })
       .sort(function (a, b) { return (a.g.featuredOrder - b.g.featuredOrder) || (a.i - b.i); })
-      .map(function (x) { return x.g; })
-      .slice(0, 2);
-    if (!list.length) { slot.innerHTML = ''; return; }
-    if (list.length === 1) { slot.innerHTML = featuredHtml(list[0], false); return; }
-    slot.innerHTML = '<div class="featured-pair">' + list.map(function (g) { return featuredHtml(g, true); }).join('') + '</div>';
+      .map(function (x) { return x.g; });
+    state.recent.map(function (r) { return BY_ID[r.id]; }).concat(GAMES).forEach(function (g) {
+      if (g && list.indexOf(g) === -1) list.push(g);
+    });
+    return list;
   }
 
-  function featuredHtml(g, half) {
-    // featuredFit "full": the whole picture on the right with a blurred copy behind (styles.css). Not used on a
-    // half-width banner, which is close enough to 16:9 to show the cover normally.
-    var full = !half && !!(g.cover && g.featuredFit === 'full');
-    return '<article class="featured' + (g.cover ? ' has-cover' : '') + (full ? ' fit-full' : '') + '" style="' + artStyle(g) + '">' +
-        (full ? '<span class="featured-backdrop" aria-hidden="true">' + coverImg(g, 'featured-backdrop-img') + '</span>' : '') +
-        (g.cover ? coverImg(g, 'featured-cover') : '') +
-        '<span class="featured-clip" aria-hidden="true"><span class="featured-shine"></span></span>' +
-        '<span class="snowcap" aria-hidden="true"></span>' +
-        '<button class="featured-hit" type="button" data-open="' + escapeHtml(g.id) + '" aria-label="' + escapeHtml(g.title + ', featured opsec. Open details') + '"></button>' +
-        (g.cover ? '' : '<div class="featured-art">' + glyph(g.icon) + '</div>') +
-        '<div class="featured-text">' +
-          '<p class="featured-kicker">FEATURED</p>' +
-          '<h2 class="featured-title">' + escapeHtml(g.title) + '</h2>' +
-          '<p class="featured-desc">' + escapeHtml(g.description) + '</p>' +
-          '<div class="featured-actions">' +
-            '<button class="btn btn-light" type="button" data-play="' + escapeHtml(g.id) + '"><span data-icon="play">' + uiIcon('play') + '</span>Play</button>' +
-            '<button class="btn btn-ghost" type="button" data-open="' + escapeHtml(g.id) + '">Details</button>' +
-          '</div>' +
-        '</div>' +
-      '</article>';
+  function renderRail() {
+    railEl.innerHTML = railGames().map(function (g) {
+      return '<button class="rail-item" type="button" data-hero="' + escapeHtml(g.id) + '" style="' + artStyle(g) + '" aria-pressed="' + (g === heroGame) + '" aria-label="' + escapeHtml(g.title) + '">' +
+        (g.cover ? thumbImg(g, '') : glyph(g.icon)) + '</button>';
+    }).join('');
+    syncRail();
+  }
+  // The arrows at the ends only show while there is more that way.
+  function syncRail() {
+    var left = railEl.scrollLeft;
+    $('rail-wrap').classList.toggle('more-back', left > 8);
+    $('rail-wrap').classList.toggle('more-on', left < railEl.scrollWidth - railEl.clientWidth - 8);
+  }
+
+  function heroMeta(g) {
+    var last = state.recent.filter(function (r) { return r.id === g.id; })[0];
+    return '<span>' + escapeHtml(g.category) + '</span>' + (g.url ? playingHtml(g.id) : '<span>Coming soon</span>') +
+      (last ? '<span>Played ' + escapeHtml(timeAgo(last.t).replace(/^./, function (c) { return c.toLowerCase(); })) + '</span>' : '');
+  }
+  function syncHeroFav() {
+    var btn = heroEl.querySelector('.btn-fav');
+    if (!btn || !heroGame) return;
+    var fav = isFavorite(heroGame.id);
+    btn.classList.toggle('is-fav', fav);
+    btn.setAttribute('aria-pressed', fav ? 'true' : 'false');
+    btn.setAttribute('aria-label', (fav ? 'Remove ' : 'Add ') + heroGame.title + (fav ? ' from favorites' : ' to favorites'));
+    btn.innerHTML = '<span data-icon="heart">' + uiIcon('heart', fav) + '</span>';
+  }
+
+  // Show an opsec in the big picture. follow: also bring its cover into view in the rail.
+  function showHero(g, follow) {
+    clearTimeout(heroTimer);
+    if (!g) return;
+    if (g !== heroGame) {
+      var first = !heroGame;
+      heroGame = g;
+      heroEl.style.setProperty('--c1', g.c1);
+      setAmbient();
+
+      // The small copy shows at once (the rail already loaded it); the sharp one takes over when it is ready.
+      var old = heroImgs[heroTop];
+      var pic = heroImgs[heroTop ^= 1];
+      pic.style.zIndex = 1;
+      old.style.zIndex = 0;
+      pic.classList.add('on');
+      old.classList.remove('on');
+      if (g.cover) {
+        pic.src = g.thumb;
+        var sharp = new Image();
+        sharp.src = g.cover;
+        sharp.decode().then(function () { if (heroGame === g) pic.src = g.cover; }).catch(function () {});
+      } else pic.removeAttribute('src');
+
+      var title = $('hero-title');
+      title.setAttribute('aria-label', g.title);
+      title.innerHTML = g.title.split(' ').map(function (w) {
+        return '<span class="w" aria-hidden="true">' + Array.from(w).map(function (c) { return '<span class="l">' + escapeHtml(c) + '</span>'; }).join('') + '</span>';
+      }).join(' ');
+      $('hero-desc').textContent = g.description;
+      $('hero-acts').innerHTML =
+        '<button class="btn btn-light" type="button" data-play="' + escapeHtml(g.id) + '" data-pull><span data-icon="play">' + uiIcon('play') + '</span>Play</button>' +
+        '<button class="btn btn-ghost" type="button" data-open="' + escapeHtml(g.id) + '" data-pull>Details</button>' +
+        '<button class="btn btn-ghost btn-fav" type="button" data-fav-hero="' + escapeHtml(g.id) + '" data-pull></button>';
+      syncHeroFav();
+      railEl.querySelectorAll('[data-hero]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.hero === g.id ? 'true' : 'false'); });
+
+      if (!first && !reduceMotion()) {
+        pic.animate([{ opacity: 0, transform: 'scale(1.14)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: EASE_OUT });
+        old.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 700 });
+        title.querySelectorAll('.l').forEach(function (l, i) {
+          l.animate([{ opacity: 0, transform: 'translateY(.7em) rotate(9deg)' }, { opacity: 1, transform: 'none' }],
+            { duration: 560, delay: i * 18, easing: SPRING, fill: 'backwards' });
+        });
+        [$('hero-meta'), $('hero-desc')].forEach(function (el, i) {
+          el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 460, delay: 70 + i * 50, easing: EASE_SOFT, fill: 'backwards' });
+        });
+      }
+      scheduleCapture(800);
+    }
+    $('hero-meta').innerHTML = heroMeta(g);
+    if (follow) {
+      var b = railEl.querySelector('[aria-pressed="true"]');
+      if (b) railEl.scrollTo({ left: b.offsetLeft - (railEl.clientWidth - b.offsetWidth) / 2, behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }
+  }
+
+  // Pointing at a small cover shows it in the big picture. The short wait stops it flashing
+  // through every opsec when the mouse only crosses the row.
+  function onRailOver(e) {
+    if (e.pointerType !== 'mouse') return;
+    var b = e.target.closest('[data-hero]');
+    clearTimeout(heroTimer);
+    if (b) heroTimer = setTimeout(function () { showHero(BY_ID[b.dataset.hero]); }, 90);
+  }
+  // Left and right arrow keys move along the row while the big picture is on screen.
+  function heroKey(e) {
+    var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d || e.altKey || e.ctrlKey || e.metaKey || state.view !== 'home' || app.scrollTop > heroEl.offsetHeight) return;
+    e.preventDefault();
+    var list = railGames();
+    var g = list[(list.indexOf(heroGame) + d + list.length) % list.length];
+    var moveFocus = railEl.contains(document.activeElement);
+    showHero(g, true);
+    if (moveFocus) railEl.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   }
 
   function timeAgo(t) {
@@ -1945,33 +2065,53 @@
     return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
 
-  function renderRecentRow() {
-    var block = $('recent-block');
-    var row = $('recent-row');
-    var items = state.recent.slice(0, 8);
-    block.hidden = items.length === 0;
-    row.innerHTML = items.map(function (r) {
-      var g = BY_ID[r.id];
-      // Like a card: an invisible button opens details, the Play button on the
-      // picture goes straight into the game.
-      var playBtn = g.url
-        ? '<button class="mini-play" type="button" data-play="' + escapeHtml(g.id) + '" aria-label="' + escapeHtml('Play ' + g.title) + '">' + uiIcon('play') + '</button>'
-        : '';
-      return '<div class="mini" style="' + artStyle(g) + '">' +
-        '<button class="mini-hit" type="button" data-open="' + escapeHtml(g.id) + '" aria-label="' + escapeHtml(g.title + ', played ' + timeAgo(r.t) + '. Open details') + '"></button>' +
-        '<div class="mini-art">' + gameArt(g) + playBtn + '</div>' +
-        '<div class="mini-title">' + escapeHtml(g.title) + '</div>' +
-        '<div class="mini-meta">' + escapeHtml(timeAgo(r.t)) + '</div>' +
-      '</div>';
-    }).join('');
-  }
-
   function renderHome(entering) {
     var list = GAMES.filter(inCategory);
-    $('home-count').textContent = state.category === 'All' ? plural(list.length, 'opsec') : plural(list.length, 'opsec') + ' in ' + state.category;
+    $('home-count').textContent = state.category === 'All' ? '' : plural(list.length, 'opsec');
     $('home-empty').hidden = GAMES.length > 0;
-    renderRecentRow();
     updateGrid($('home-grid'), list, { entering: entering });
+  }
+
+  // ---------------------------------------------------------------------------
+  // "Playing now" in the side column: friends and other signed-in players with Join, or for
+  // guests how many people are in each opsec. "See everyone" opens the full window.
+  // ---------------------------------------------------------------------------
+
+  var nowSnap = null; // who is on, from the chat (chat.js onPeople)
+  var nowHtml = '';
+
+  function nowRow(art, name, sub, gameId, label, spoken) {
+    return '<li class="now-row">' + art + '<span class="now-names"><b>' + escapeHtml(name) + '</b><span>' + escapeHtml(sub) + '</span></span>' +
+      (gameId ? '<button class="btn" type="button" data-play="' + escapeHtml(gameId) + '" aria-label="' + escapeHtml(spoken) + '">' + label + '</button>' : '') + '</li>';
+  }
+  function renderNow() {
+    var s = nowSnap;
+    var rows = [];
+    var note = '';
+    var more = '';
+    if (s && s.status === 'ready' && s.available) {
+      var people = s.players.filter(function (p) { return !p.me && (p.friend === 'friend' || p.game); }).sort(pnSort).slice(0, 4);
+      rows = people.map(function (p) {
+        var g = p.game && BY_ID[p.game];
+        return nowRow(pnAvatar(p), p.display, g ? g.title : 'On Hub CLP', g && g.url ? g.id : '', 'Join', 'Join ' + p.display + (g ? ' in ' + g.title : ''));
+      });
+      if (!rows.length) note = s.friends.length ? 'None of your friends are on right now.' : 'Nobody else is in an opsec right now. Friends you add show here.';
+      more = '<button class="btn now-more" type="button" data-now="all">' + (s.incoming.length ? plural2(s.incoming.length, 'friend request', 'friend requests') : 'See everyone') + '</button>';
+    } else {
+      rows = Object.keys(playing).filter(function (id) { return BY_ID[id] && BY_ID[id].url && playing[id] > 0; })
+        .sort(function (a, b) { return playing[b] - playing[a]; }).slice(0, 4)
+        .map(function (id) {
+          var g = BY_ID[id];
+          return nowRow(g.cover ? thumbImg(g, 'now-art') : '', g.title, playingText(playing[id]), id, 'Play', 'Play ' + g.title);
+        });
+      if (!rows.length) note = 'Nobody is in an opsec right now.';
+      // Signed out: how to see friends. (Signed in, the chat is still connecting.)
+      if (!storage.getRaw(CHAT_SESSION_KEY)) more = '<button class="btn now-more" type="button" data-now="chat">Sign in to see friends</button>';
+    }
+    var html = (note ? '<p class="now-note">' + note + '</p>' : '<ul class="now-list" data-glide=".now-row">' + rows.join('') + '</ul>') + more;
+    if (html === nowHtml) return;
+    nowHtml = html;
+    $('now-body').innerHTML = html;
   }
 
   function renderFavorites(entering) {
@@ -1989,7 +2129,7 @@
     listEl.innerHTML = state.recent.map(function (r) {
       var g = BY_ID[r.id];
       return '<button class="list-row" type="button" data-open="' + escapeHtml(g.id) + '" style="' + artStyle(g) + '">' +
-        '<span class="list-icon">' + gameArt(g) + '</span>' +
+        '<span class="list-icon">' + smallArt(g) + '</span>' +
         '<span class="list-text"><span class="list-title">' + escapeHtml(g.title) + '</span>' +
         '<span class="list-sub">' + escapeHtml(g.category + ' · ' + timeAgo(r.t)) + '</span></span>' +
         '<span class="list-chev">' + uiIcon('chevron') + '</span>' +
@@ -2083,26 +2223,28 @@
 
   var searchTimer = 0;
   function onSearchInput() {
+    if (!state.searchOpen) openSearch();
     state.query = searchInput.value;
     searchbar.classList.toggle('has-text', searchInput.value.length > 0);
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () { renderSearch(false); }, 90);
   }
 
+  // Wide screens have the search field in the top bar all the time; typing or clicking in it
+  // opens the Search page. On phones the search button swaps the bottom tabs for the field.
   function openSearch() {
     if (state.searchOpen) { searchInput.focus({ preventScroll: true }); return; }
     if (sheetIsOpen()) closeSheet(true);
     state.searchOpen = true;
     document.body.classList.add('searching');
-    searchbar.inert = false;
-    tabbar.inert = true;
+    syncBars();
     searchBtn.setAttribute('aria-label', 'Close search');
     // Focus right away (inside the tap) so phones open the keyboard.
     searchInput.focus({ preventScroll: true });
     showView('search');
   }
 
-  function closeSearch() {
+  function closeSearch(view) {
     if (!state.searchOpen) return;
     state.searchOpen = false;
     state.query = '';
@@ -2110,10 +2252,29 @@
     searchbar.classList.remove('has-text');
     document.body.classList.remove('searching');
     searchInput.blur();
-    searchbar.inert = true;
-    tabbar.inert = false;
+    syncBars();
     searchBtn.setAttribute('aria-label', 'Search opsecs (press /)');
-    showView(state.lastTab);
+    showView(view || state.lastTab);
+  }
+
+  // Phones: only the bar that shows can be used.
+  function syncBars() {
+    searchbar.inert = !wideQuery.matches && !state.searchOpen;
+    tabbar.inert = !wideQuery.matches && state.searchOpen;
+  }
+
+  // Puts the tabs and the search field over their empty slots in the top bar (wide screens).
+  function placeBar() {
+    var root = document.documentElement.style;
+    root.setProperty('--sbw', (app.offsetWidth - app.clientWidth) + 'px');
+    if (!wideQuery.matches) return;
+    root.setProperty('--tabs-w', tabbar.offsetWidth + 'px');
+    var tabsAt = $('tabs-slot').getBoundingClientRect();
+    var slot = $('search-slot').getBoundingClientRect();
+    var w = Math.min(slot.width - 6, 400);
+    root.setProperty('--tabs-x', tabsAt.left + 'px');
+    root.setProperty('--search-x', (slot.right - w - 6) + 'px');
+    root.setProperty('--search-w', w + 'px');
   }
 
   // ---------------------------------------------------------------------------
@@ -2150,16 +2311,17 @@
       views[name].classList.add('is-active');
       state.view = name;
       app.scrollTop = 0;
+      setAmbient(null);
       animateViewIn(name, prev);
     }
     renderView(name, changed);
     views[name].querySelectorAll('.chips').forEach(function (c) { placePill(c, false); });
     updateTabs(true);
-    compactTitle.textContent = views[name].getAttribute('data-title');
-    scheduleCapture(700, [content, topedge]);
+    scheduleCapture(700);
   }
 
   function selectTab(name) {
+    if (state.searchOpen) { closeSearch(name); return; }
     if (name === state.view) {
       app.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
       return;
@@ -2269,7 +2431,7 @@
   }
 
   function lensDown(e) {
-    if (e.button !== 0 || state.searchOpen || reduceMotion()) return;
+    if (e.button !== 0 || wideQuery.matches || state.searchOpen || reduceMotion()) return;
     lens.geo = lensGeometry();
     sizeLens(lens.geo);
     lens.active = true;
@@ -2317,84 +2479,6 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Cards and the featured banner tilt toward the mouse, with a moving reflection
-  // ---------------------------------------------------------------------------
-
-  var tilts = new Map();
-  var hoverTilt = null;
-
-  function tiltState(el) {
-    var s = tilts.get(el);
-    if (!s) {
-      s = { rx: 0, ry: 0, lift: 0, mx: 50, my: 0, trx: 0, try_: 0, tlift: 0, tmx: 50, tmy: 0, featured: el.classList.contains('featured') };
-      tilts.set(el, s);
-    }
-    return s;
-  }
-
-  function onTiltMove(e) {
-    if (e.pointerType !== 'mouse' || reduceMotion() || !finePointer.matches) return;
-    var el = e.target.closest('.card, .featured');
-    if (el !== hoverTilt) {
-      if (hoverTilt) endTilt(hoverTilt);
-      hoverTilt = el;
-      if (el) el.classList.add('is-tilting');
-    }
-    if (!el) return;
-    var r = el.getBoundingClientRect();
-    var px = clamp((e.clientX - r.left) / r.width, 0, 1);
-    var py = clamp((e.clientY - r.top) / r.height, 0, 1);
-    var s = tiltState(el);
-    var max = s.featured ? 4 : 10;
-    s.trx = (0.5 - py) * max;
-    s.try_ = (px - 0.5) * max;
-    s.tlift = 1;
-    s.tmx = px * 100;
-    s.tmy = py * 100;
-    startTick(tiltTick);
-  }
-
-  function endTilt(el) {
-    var s = tiltState(el);
-    s.trx = 0;
-    s.try_ = 0;
-    s.tlift = 0;
-    el.classList.remove('is-tilting');
-    startTick(tiltTick);
-  }
-
-  function tiltTick(dt) {
-    var k = 1 - Math.exp(-dt * 11);
-    var running = false;
-    tilts.forEach(function (s, el) {
-      s.rx += (s.trx - s.rx) * k;
-      s.ry += (s.try_ - s.ry) * k;
-      s.lift += (s.tlift - s.lift) * k;
-      s.mx += (s.tmx - s.mx) * k;
-      s.my += (s.tmy - s.my) * k;
-      if (s.featured) {
-        el.style.transform = 'perspective(1400px) rotateX(' + s.rx.toFixed(2) + 'deg) rotateY(' + s.ry.toFixed(2) + 'deg) translateY(' + (-3 * s.lift).toFixed(2) + 'px)';
-        el.style.setProperty('--px', (s.ry / 4).toFixed(3));
-        el.style.setProperty('--py', (-s.rx / 4).toFixed(3));
-      } else {
-        el.style.transform = 'perspective(800px) rotateX(' + s.rx.toFixed(2) + 'deg) rotateY(' + s.ry.toFixed(2) + 'deg) translateY(' + (-6 * s.lift).toFixed(2) + 'px) scale(' + (1 + 0.025 * s.lift).toFixed(4) + ')';
-      }
-      el.style.setProperty('--mx', s.mx.toFixed(1) + '%');
-      el.style.setProperty('--my', s.my.toFixed(1) + '%');
-      var settled = Math.abs(s.trx - s.rx) < 0.02 && Math.abs(s.try_ - s.ry) < 0.02 && Math.abs(s.tlift - s.lift) < 0.004;
-      if (settled && s.tlift === 0) {
-        el.style.removeProperty('transform');
-        el.style.removeProperty('--px');
-        el.style.removeProperty('--py');
-        tilts.delete(el);
-      } else {
-        running = true;
-      }
-    });
-    return running;
-  }
-
-  // ---------------------------------------------------------------------------
   // Favorites and recently played
   // ---------------------------------------------------------------------------
 
@@ -2439,6 +2523,7 @@
     storage.set(KEYS.favorites, state.favorites);
     document.querySelectorAll('.fav-btn[data-fav="' + CSS.escape(id) + '"]').forEach(function (btn) { favButtonState(btn, id); });
     if (state.sheetGame && state.sheetGame.id === id) syncSheetFav();
+    syncHeroFav();
     if (!was && sourceBtn) { bounce(sourceBtn); burst(sourceBtn); }
     if (state.view === 'favorites') renderFavorites(false);
     showToast(was ? 'Removed from Favorites' : 'Added to Favorites');
@@ -2446,10 +2531,16 @@
     document.dispatchEvent(new CustomEvent('sahurhub:favorites'));
   }
 
+  // The rail shows what you played last near the front, and the big picture says when.
+  function recentChanged() {
+    renderRail();
+    showHero(heroGame);
+  }
+
   function addRecent(id) {
     state.recent = [{ id: id, t: Date.now() }].concat(state.recent.filter(function (r) { return r.id !== id; })).slice(0, MAX_RECENT);
     storage.set(KEYS.recent, state.recent);
-    renderRecentRow();
+    recentChanged();
     if (state.view === 'recent') renderRecent();
     scheduleCapture(500);
   }
@@ -2457,7 +2548,7 @@
   function clearRecent() {
     state.recent = [];
     storage.set(KEYS.recent, state.recent);
-    renderRecentRow();
+    recentChanged();
     renderRecent();
     showToast('Recently played cleared');
     scheduleCapture(300);
@@ -2601,7 +2692,7 @@
       '<div class="sheet-art">' + gameArt(g) + '</div>' +
       '<h2 class="sheet-title" id="sheet-title">' + escapeHtml(g.title) + '</h2>' +
       '<div class="sheet-sub"><span>' + escapeHtml(g.category) + '</span>' +
-        (g.isNew ? '<span class="badge badge-new">NEW</span>' : '') +
+        (g.isNew && SHOW_NEW ? '<span class="badge badge-new">New</span>' : '') +
         (g.url ? playingHtml(g.id, true) : '<span class="badge">COMING SOON</span>') + '</div>' +
       '<p class="sheet-desc">' + escapeHtml(g.description) + '</p>' +
       '<div class="sheet-tags">' + tags.map(function (t) { return '<span>' + escapeHtml(t) + '</span>'; }).join('') + '</div>' +
@@ -2755,6 +2846,7 @@
         chatModule = res[1];
         chatModule.onBadge(updateChatBadge);
         if (chatModule.onWallet) chatModule.onWallet(updateCoins);
+        if (chatModule.onPeople) chatModule.onPeople(function (snap) { nowSnap = snap; renderNow(); });
         return chatModule;
       }).catch(function (err) {
         chatLoading = null;
@@ -2798,7 +2890,7 @@
     });
   }
 
-  // Coin count under the Chat button (only for people signed in to the chat).
+  // Coin count in the top bar (only for people signed in to the chat).
   function updateCoins(info) {
     var w = info && info.wallet;
     coinChip.hidden = !w;
@@ -2817,9 +2909,12 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-12-11-playnow',
-    date: '11 December 2026',
+    id: '2026-12-12-cinema',
+    date: '12 December 2026',
     items: [
+      { icon: 'monitor', color: '#ff6a2b', title: 'A whole new look', text: 'One opsec fills the top of the page. Point at the row of covers under it, or use the left and right arrow keys, to flick through them. Opsecs you played last are near the front.' },
+      { icon: 'clock', color: '#0a84ff', title: 'School times', text: 'What’s on now, how long is left and your whole day are at the top. Point at a block to see its times, or press the card for the full list.' },
+      { icon: 'dots', color: '#bf5af2', title: 'New theme: Cinema', text: 'The whole page takes the colour of the opsec you point at. Pick it in Settings. Christmas, Dots, Saturn and Neo Tokyo are still there too.' },
       { icon: 'live', color: '#30d158', title: 'Playing now', text: 'Press Player Count at the top to see everyone who is signed in and on Hub CLP, and what they are playing. Press Join to open the same opsec.' },
       { icon: 'users', color: '#0a84ff', title: 'Friends', text: 'Add friends from Playing now or from someone’s profile in the chat. Friends show at the top, and friend requests show on the Chat button.' },
       { icon: 'sliders', color: '#8e8e93', title: 'You choose', text: 'Don’t want others to see what you’re playing? Turn off Show what I’m playing in Playing now, or in the chat under Settings, My profile.' },
@@ -3143,6 +3238,7 @@
     getGlass: function () { return state.glass; },
     setGlass: setGlass,
     toast: showToast,
+    ambient: setAmbient,
     reduceMotion: reduceMotion,
     glassUrl: LIQUID_GLASS_URL,
     chat: {
@@ -3160,6 +3256,33 @@
 
     var favBtn = target.closest('[data-fav]');
     if (favBtn) { toggleFavorite(favBtn.getAttribute('data-fav'), favBtn); return; }
+
+    var railGo = target.closest('[data-rail]');
+    if (railGo) {
+      railEl.scrollBy({ left: railGo.getAttribute('data-rail') * railEl.clientWidth * 0.8, behavior: reduceMotion() ? 'auto' : 'smooth' });
+      return;
+    }
+
+    // A cover in the rail: show it in the big picture, or open its details if it is there already.
+    var pick = target.closest('[data-hero]');
+    if (pick) {
+      var picked = BY_ID[pick.getAttribute('data-hero')];
+      if (picked === heroGame) openSheet(picked); else showHero(picked, true);
+      return;
+    }
+
+    var favHero = target.closest('[data-fav-hero]');
+    if (favHero) {
+      toggleFavorite(favHero.getAttribute('data-fav-hero'), null);
+      if (favHero.classList.contains('is-fav')) { bounce(favHero.querySelector('[data-icon]')); burst(favHero); }
+      return;
+    }
+
+    var nowBtn = target.closest('[data-now]');
+    if (nowBtn) {
+      if (nowBtn.getAttribute('data-now') === 'chat') openChat(); else openPlayingNow();
+      return;
+    }
 
     var favSheet = target.closest('[data-fav-sheet]');
     if (favSheet) {
@@ -3222,7 +3345,7 @@
     }
 
     var go = target.closest('[data-goto]');
-    if (go) { showView(go.getAttribute('data-goto')); return; }
+    if (go) { selectTab(go.getAttribute('data-goto')); return; }
   }
 
   // Large title fades and shrinks a little as the page scrolls (like iOS).
@@ -3234,11 +3357,10 @@
     scrollFrame = requestAnimationFrame(function () {
       scrollFrame = 0;
       var y = app.scrollTop;
-      var show = y > 64;
+      var show = y > 8;
       if (show !== edgeShown) {
         edgeShown = show;
-        topedge.classList.toggle('show', show);
-        scheduleCapture(380, [topedge]);
+        topbar.classList.toggle('show', show); // solid once the page has scrolled
       }
       var header = views[state.view].querySelector('.view-header');
       if (!header) return;
@@ -3259,9 +3381,9 @@
     resizeTimer = setTimeout(function () {
       drawWallpaper();
       if (sheetIsOpen()) paintScrim(true);
-      if (lightsEl) buildLights();
       if (snow.canvas) sizeSnow();
       moveIndicator(false);
+      syncRail();
       document.querySelectorAll('.chips').forEach(function (c) { placePill(c, false); });
     }, 120);
   }
@@ -3287,8 +3409,30 @@
     app.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
 
-    content.addEventListener('pointermove', onTiltMove, { passive: true });
-    content.addEventListener('pointerleave', function () { if (hoverTilt) { endTilt(hoverTilt); hoverTilt = null; } });
+    topbar.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-goto]')) return;
+      if (sheetIsOpen()) closeSheet(true);
+      selectTab('home');
+    });
+    railEl.addEventListener('scroll', syncRail, { passive: true });
+    railEl.addEventListener('pointerover', onRailOver, { passive: true });
+    railEl.addEventListener('pointerleave', function () { clearTimeout(heroTimer); });
+    // No small copy of a cover: use the full one.
+    document.addEventListener('error', function (e) {
+      var full = e.target && e.target.getAttribute && e.target.getAttribute('data-full');
+      if (full) { e.target.removeAttribute('data-full'); e.target.src = full; }
+    }, true);
+    // The top bar's empty slots move with its buttons (coins, a longer number) and the scrollbar.
+    if (window.ResizeObserver) {
+      var barWatch = new ResizeObserver(placeBar);
+      [app, content, tabbar, $('tabs-slot'), $('search-slot')].forEach(function (el) { barWatch.observe(el); });
+    }
+    wideQuery.addEventListener('change', function () {
+      syncBars();
+      placeBar();
+      moveIndicator(false);
+      restartGlass();
+    });
     content.addEventListener('pointerdown', function (e) {
       var card = e.target.closest('.card');
       if (card && !e.target.closest('.fav-btn, .card-play')) card.classList.add('is-pressed');
@@ -3308,7 +3452,6 @@
       bounce(statsBtn.querySelector('[data-icon]'));
       openStats();
     });
-    streakChip.addEventListener('click', openStats);
     coinChip.querySelector('.coin-ico').innerHTML = COIN_SVG;
     coinChip.addEventListener('click', function () {
       if (sheetIsOpen()) closeSheet();
@@ -3335,17 +3478,8 @@
     });
 
     chatBtn.addEventListener('click', openChat);
-    chatBtn.addEventListener('pointerdown', function () {
-      chatBtn.classList.add('is-pressed');
-      chatGlass.classList.add('is-pressed');
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (type) {
-      chatBtn.addEventListener(type, function () {
-        chatBtn.classList.remove('is-pressed');
-        chatGlass.classList.remove('is-pressed');
-      });
-    });
-
+    // On wide screens the field always shows: clicking it (or typing) opens the Search page.
+    searchInput.addEventListener('click', openSearch);
     tabbar.addEventListener('pointerdown', lensDown);
     tabbar.addEventListener('pointermove', lensMove);
     tabbar.addEventListener('pointerup', lensUp);
@@ -3400,6 +3534,7 @@
         e.preventDefault();
         openSearch();
       }
+      if (!typing && !sheetIsOpen() && !pnEl && !patchEl) heroKey(e);
     });
 
     window.addEventListener('sahurhub:maintenance', syncMaintenance);
@@ -3412,24 +3547,14 @@
 
   function intro() {
     if (reduceMotion()) return;
-    var header = views.home.querySelector('.view-header');
-    header.animate(
-      [{ opacity: 0, transform: 'translateY(26px)', filter: 'blur(12px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
-      { duration: 950, easing: EASE_SOFT, fill: 'backwards' }
-    );
-    document.querySelectorAll('.featured').forEach(function (featured, i) {
-      featured.animate(
-        [{ opacity: 0, transform: 'translateY(34px) scale(.95)' }, { opacity: 1, transform: 'none' }],
-        { duration: 1000, delay: 120 + i * 110, easing: EASE_SOFT, fill: 'backwards' }
-      );
+    [heroEl, $('school'), $('now')].forEach(function (el, i) {
+      el.animate([{ opacity: 0, transform: 'translateY(30px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+        { duration: 900, delay: i * 90, easing: EASE_SOFT, fill: 'backwards' });
     });
-    var promo = document.querySelector('.promo');
-    if (promo) {
-      promo.animate(
-        [{ opacity: 0, transform: 'translateY(24px) scale(.97)' }, { opacity: 1, transform: 'none' }],
-        { duration: 900, delay: 200, easing: EASE_SOFT, fill: 'backwards' }
-      );
-    }
+    railEl.querySelectorAll('.rail-item').forEach(function (el, i) {
+      el.animate([{ opacity: 0, transform: 'translateY(40px) scale(.8)' }, { opacity: 1, transform: 'none' }],
+        { duration: 700, delay: 160 + Math.min(i, 9) * 45, easing: SPRING, fill: 'backwards' });
+    });
     views.home.querySelectorAll('.section-head, .chip').forEach(function (el, i) {
       el.animate(
         [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
@@ -3448,22 +3573,27 @@
     }
     updateStreakChip();
     startPlayerCount();
-    $('today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
+    renderRail();
+    showHero(railGames()[0]);
+    renderNow();
     drawWallpaper();
     requestAnimationFrame(function () { document.documentElement.classList.add('wallpaper-ready'); });
 
-    renderFeatured();
     updateChristmas();
     renderChips($('home-chips'));
     renderChips($('search-chips'));
     renderHome(true);
     placePill($('home-chips'), false);
+    syncBars();
+    placeBar();
     updateTabs(false);
     intro();
     if (document.fonts) {
       document.fonts.ready.then(function () {
+        placeBar();
         moveIndicator(false);
+        syncRail();
         document.querySelectorAll('.chips').forEach(function (c) { placePill(c, false); });
       });
     }

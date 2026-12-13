@@ -3210,6 +3210,7 @@
         '<h2 class="move-title" id="move-title">HUB CLP WILL BE MOVING</h2>' +
         '<p class="move-text" id="move-text">For extra security, Hub CLP now has more than one link, and each link has a limit on how many people can use it. ' +
           '<b>Take a screenshot of these links or save them somewhere safe</b> so you can always get back to Hub CLP.</p>' +
+        '<p class="move-pick">Soon, choose one of these links at random and use it instead of the one you use now.</p>' +
         '<ol class="move-links">' + MOVE_LINKS.map(function (u) {
           return '<li>' + escapeHtml(u.replace(/^https:\/\//, '')) + '</li>';
         }).join('') + '</ol>' +

@@ -1237,6 +1237,7 @@ html.lg-ready .glass > canvas:first-child { animation: glassIn 0.6s var(--ease-o
 .move-title { margin: 6px 0 12px; font-size: clamp(28px, 7.4vw, 42px); line-height: 1.05; font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase; color: #ff2d2d; text-shadow: 0 0 18px rgba(255, 45, 45, 0.75); animation: move-flash 1.2s ease-in-out infinite; }
 .move-text { margin: 0 0 16px; font-size: 16px; line-height: 1.5; font-weight: 650; color: #ff6b6b; }
 .move-text b { color: #fff; font-weight: 800; }
+.move-pick { margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; background: #ff2d2d; color: #fff; font-size: 16px; line-height: 1.4; font-weight: 800; }
 .move-links { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
 .move-links li { padding: 11px 14px; border-radius: 14px; background: rgba(255, 45, 45, 0.12); border: 1px solid rgba(255, 45, 45, 0.5); font: 700 16px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #fff; word-break: break-all; -webkit-user-select: all; user-select: all; }
 .move-actions { display: flex; gap: 10px; }

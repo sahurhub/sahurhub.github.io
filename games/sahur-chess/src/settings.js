@@ -61,6 +61,8 @@ const DEFAULTS = {
   liveLabels: true,     // move labels during bot/casual/local games
   figurines: true,
   iconSet: 'lucide',    // lucide | phosphor | tabler (see iconsets.js)
+  publicChat: true,     // the public chat box on the menu pages (chat.js)
+  gameChat: true,       // the chat with your opponent in online games
   // Chromebooks and other slower computers: the eval bar thinks less deeply during games, so the
   // board stays smooth while a bot is thinking. On by default when the computer has 4 or fewer cores.
   lightEngine: (navigator.hardwareConcurrency || 4) <= 4,

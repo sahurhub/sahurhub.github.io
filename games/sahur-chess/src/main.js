@@ -11,10 +11,14 @@ import * as History from './history.js';
 import * as Openings from './openings.js';
 import { TCS } from '../shared/tc.js';
 import './account.js';
+import { initPublicChat } from './chat.js';
 
 S.apply();
 const app = document.getElementById('app');
 let current = null; // { destroy() }
+// The public chat box: on the menu pages, not on pages with a board (it would cover the side panel).
+const publicChat = initPublicChat();
+const BOARD_PAGES = ['play', 'analysis', 'review', 'g'];
 
 // ---------- top bar ----------
 const soundBtn = document.getElementById('btn-sound');
@@ -102,6 +106,7 @@ async function route() {
   });
   placeNavInd(firstRoute);
   firstRoute = false;
+  publicChat.setPage(!BOARD_PAGES.includes(parts[0]));
   window.scrollTo(0, 0);
   current = (await page(parts, query)) || null;
   playPageIn();
@@ -294,6 +299,9 @@ function openSettings() {
         toggle('showEvalBar', 'Eval bar', 'Bot, pass-and-play and analysis games. Never shown during rated games.'),
         toggle('liveLabels', 'Move ratings while playing', 'Bot, casual and pass-and-play games. Rated games show them after the game.'),
         toggle('lightEngine', 'Light engine', 'For Chromebooks and slower computers: the eval bar thinks less deeply, so the board stays smooth. Move ratings and reviews are not affected.')),
+      h('div', { class: 'set-group' }, h('div', { class: 'opt-label' }, 'Chat'),
+        toggle('publicChat', 'Public chat box', 'The chat with everyone on Sahur Chess, at the bottom right of the menu pages. T opens it.'),
+        toggle('gameChat', 'Chat in online games', 'Talk to your opponent. Off: you see none of their messages.')),
       h('div', { class: 'set-group' }, h('div', { class: 'opt-label' }, 'Sound'), toggle('sound', 'Sounds on'),
         h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: S.get('volume'), style: { width: '100%', accentColor: 'var(--accent)' }, oninput: (e) => S.set('volume', +e.target.value), onchange: () => Sound.play('move') })),
       h('div', { class: 'foot', style: { justifyContent: 'space-between' } }, h('button', { class: 'btn small ghost', onclick: openCredits }, 'Credits and licences')));

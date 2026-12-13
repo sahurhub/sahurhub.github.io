@@ -46,7 +46,8 @@ export class GameView {
       navBtn('flip', 'flip', 'Flip board'));
     this.actionsEl = h('div', { class: 'side-actions' });
     this.extraEl = h('div', { class: 'side-extra' });
-    this.side = h('aside', { class: 'side' }, this.sideHead, this.openingEl, this.extraEl, this.movesEl, this.msgEl, this.navEl, this.actionsEl);
+    this.chatEl = h('div', { class: 'side-chat' }); // the players' chat in online games (chat.js)
+    this.side = h('aside', { class: 'side' }, this.sideHead, this.openingEl, this.extraEl, this.movesEl, this.msgEl, this.navEl, this.actionsEl, this.chatEl);
 
     this.root = h('div', { class: 'game' }, left, this.side);
     container.append(this.root);
@@ -194,6 +195,10 @@ export class GameView {
   setActions(buttons) {
     this.actionsEl.innerHTML = '';
     buttons.filter(Boolean).forEach((b) => this.actionsEl.append(b));
+  }
+  setChat(content) {
+    this.chatEl.innerHTML = '';
+    if (content) this.chatEl.append(content);
   }
   showMessage(content) {
     this.msgEl.innerHTML = '';

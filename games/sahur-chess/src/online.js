@@ -10,6 +10,7 @@ import { TCS, TC_BY_ID, POOL_NAMES } from '../shared/tc.js';
 import * as Sound from './sound.js';
 import * as History from './history.js';
 import { letterAvatar } from './avatars.js';
+import { GameChat } from './chat.js';
 
 const other = (c) => (c === 'w' ? 'b' : 'w');
 const tcLabel = (id) => { const t = TC_BY_ID[id]; return t ? `${t.id} ${t.kind}` : id || 'No clock'; };
@@ -237,6 +238,11 @@ class OnlineGame extends GameController {
     this.subs.on('rematch', (m) => { if (mine(m)) this.onRematch(m); });
     this.subs.on('error', (m) => { if (!m.id || mine(m)) toast(m.msg); });
     this.subs.on('status', (s) => { this.connLost = s.status !== 'open'; this.paintMsg(); });
+    // the chat with your opponent (players only: spectators don't see it)
+    if (you && this.view.setChat) {
+      this.chat = new GameChat(game);
+      this.view.setChat(this.chat.root);
+    }
     this.timers.push(setInterval(() => this.tick(), 100));
     if (game.status === 'ended') {
       this.srvEnded = true;
@@ -249,7 +255,7 @@ class OnlineGame extends GameController {
     this.paintMsg();
   }
 
-  destroy() { this.subs.off(); super.destroy(); }
+  destroy() { this.subs.off(); if (this.chat) this.chat.destroy(); super.destroy(); }
 
   userColor() { return this.g.status === 'playing' && this.you ? this.you : null; }
   allowPremove() { return true; }
@@ -399,6 +405,7 @@ class OnlineGame extends GameController {
     this.rematchOffer = game.rematchOffer || null;
     for (const c of ['w', 'b']) { if (game.gone[c] && !this.gone[c]) this.goneAt[c] = performance.now(); this.gone[c] = game.gone[c]; }
     if (this.watchEl) this.watchEl.textContent = game.watchers ? `${game.watchers} watching` : '';
+    if (this.chat && game.chat) this.chat.setLines(game.chat);
     if (game.status === 'ended' && !this.srvEnded) { this.onSrvEnd({ result: game.result, reason: game.reason, diff: game.diff, clocks: game.clocks, running: null, first: null }); return; }
     this.setActions();
     this.render({ animate: false });
@@ -413,6 +420,7 @@ class OnlineGame extends GameController {
     this.srvEnded = true;
     this.g.status = 'ended';
     this.diff = m.diff || null;
+    if (this.chat) this.chat.ended();
     if (m.clocks) this.clockState({ ...m, running: null });
     this.running = null;
     this.drawOffer = null;

@@ -35,6 +35,37 @@
 */
 window.SAHURHUB_GAMES = [
   {
+    "id": "destruction-simulator",
+    "title": "Destruction Simulator",
+    "category": "Simulator",
+    "tags": [
+      "destruction",
+      "sandbox",
+      "build",
+      "rebuild",
+      "voxel",
+      "blocks",
+      "city",
+      "brickbay",
+      "multiplayer",
+      "online",
+      "offline",
+      "singleplayer",
+      "friends",
+      "3d",
+      "simulator"
+    ],
+    "description": "Fly over Brickbay, pull towers apart with a black hole or send a meteor storm through the streets. Every tool is yours from the start. Rebuild your favourite spots and go again, solo or with up to seven friends.",
+    "icon": "cube",
+    "colors": [
+      "#ffb321",
+      "#e14135"
+    ],
+    "url": "games/destruction-simulator/",
+    "cover": "covers/destruction-simulator.jpg",
+    "isNew": true
+  },
+  {
     // The game's files are in games/delivery-rush/ in this repository.
     id: "delivery-rush",
     title: "Delivery Rush",

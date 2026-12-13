@@ -1121,20 +1121,23 @@
   }
 
   // "N online" in the top bar: presence.js pings the chat server every 30 s and gets back how
-  // many devices are on Hub CLP right now. The dot is green while the number is live and
+  // many people are on Hub CLP right now (a signed-in account counts once on all its devices)
+  // and how many of them are guests, who the chat and Playing now can't list. The dot is green while the number is live and
   // grey (with "-") when the server can't be reached.
   function startPlayerCount() {
     if (!window.SahurHubPlayers || !playersEl) return;
     var countEl = playersEl.querySelector('.pl-count');
     playersEl.addEventListener('click', openPlayingNow);
-    window.SahurHubPlayers.start(function (n, games) {
+    window.SahurHubPlayers.start(function (n, games, guests) {
       updatePlaying(games);
       var live = typeof n === 'number';
       lastPlayerCount = live ? n : null;
+      lastGuestCount = live && typeof guests === 'number' ? Math.min(guests, n) : null;
       if (pnEl) pnDraw();
       playersEl.classList.toggle('is-live', live);
       countEl.textContent = live ? n.toLocaleString() : '-';
-      playersEl.title = live ? plural2(n, 'person', 'people') + ' on Hub CLP right now' : 'Player count is offline right now';
+      playersEl.title = !live ? 'Player count is offline right now'
+        : plural2(n, 'person', 'people') + ' on Hub CLP right now' + (lastGuestCount ? ': ' + (n - lastGuestCount).toLocaleString() + ' signed in, ' + plural2(lastGuestCount, 'guest', 'guests') : '');
       playersEl.setAttribute('aria-label', playersEl.title + '. See who is playing');
     });
   }
@@ -3005,6 +3008,7 @@
   var pnTimer = 0;
   var pnTab = 'everyone';
   var lastPlayerCount = null;
+  var lastGuestCount = null; // how many of lastPlayerCount aren't signed in
 
   function pnForText(ms) {
     var min = Math.max(1, Math.floor(ms / 60000));
@@ -3098,6 +3102,8 @@
       } else {
         html += players.length ? '<ul class="pn-list">' + players.map(function (p) { return pnRow(p); }).join('') + '</ul>'
           : '<p class="pn-empty">Nobody else is signed in and on Hub CLP right now.</p>';
+        // The rest of the number at the top: people who aren't signed in can't be listed.
+        if (lastGuestCount) html += '<p class="pn-empty">Plus ' + plural2(lastGuestCount, 'guest', 'guests') + ' on Hub CLP who ' + (lastGuestCount === 1 ? 'isn’t' : 'aren’t') + ' signed in, so they can’t be listed.</p>';
       }
       html += '<label class="pn-toggle"><span><b>Show what I’m playing</b><small>' +
         (s.showPlaying ? 'Other signed-in players can see what you have open.' : 'You are hidden. Nobody can see what you’re playing.') +

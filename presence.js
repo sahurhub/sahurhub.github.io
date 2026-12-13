@@ -5,9 +5,10 @@
   opens for opsecs - tells the Hub CLP Chat server "this device is here" every
   30 seconds. It only sends a random code that this browser keeps
   (localStorage "sahurhub.presence"): no names, no accounts, and the server keeps
-  no IPs and saves nothing to disk. The server counts the devices it heard from in
+  no IPs and saves nothing to disk. The server counts the people it heard from in
   the last 2.5 minutes and answers with that number. Several Hub CLP tabs on one
-  device count as one player.
+  device count as one player, and (since 2026-12-13) a signed-in account counts once however
+  many browsers or devices it uses. The answer also says how many of them are guests.
 
   Coins (2026-11-22): if this browser is signed in to Hub CLP Chat, the ping also
   carries its chat sign-in and says whether the page is really being used (on
@@ -26,7 +27,8 @@
   // kind: 'site' (the hub: needs a click, key or scroll in the last 5 minutes to earn
   // coins) or 'game' (an opsec: being on screen is enough).
   // game: the opsec's id in an opsec tab, so the hub can show "N playing" (2026-11-22).
-  // onCount(count, games): games = { opsec id: how many devices are playing it }.
+  // onCount(count, games, guests): games = { opsec id: how many people are playing it },
+  // guests = how many of count aren't signed in (null from an older server).
   function pinger(base, onCount, kind, game) {
     var KEY = 'sahurhub.presence';
     var EVERY = 30000;
@@ -68,8 +70,8 @@
       // Sent as plain text so the browser doesn't need an extra permission check first.
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit' })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { if (onCount) onCount(d && typeof d.count === 'number' ? d.count : null, d && d.games && typeof d.games === 'object' ? d.games : null); })
-        .catch(function () { if (onCount) onCount(null, null); });
+        .then(function (d) { if (onCount) onCount(d && typeof d.count === 'number' ? d.count : null, d && d.games && typeof d.games === 'object' ? d.games : null, d && typeof d.guests === 'number' ? d.guests : null); })
+        .catch(function () { if (onCount) onCount(null, null, null); });
     }
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') ping();
@@ -88,7 +90,7 @@
 
   window.SahurHubPlayers = {
     base: BASE,
-    // start(onCount, kind, game): onCount(count, games) after every answer, onCount(null, null)
+    // start(onCount, kind, game): onCount(count, games, guests) after every answer, onCount(null, null, null)
     // when the server can't be reached. kind: 'site' (default, the hub) or 'game' (play.html,
     // with the opsec's id as game).
     start: function (onCount, kind, game) { pinger(BASE, onCount, kind || 'site', game || ''); },

@@ -62,7 +62,11 @@
         christmas: { bg: '#0d0b1f', text: '#ffffff', muted: 'rgba(232,230,248,.66)', accent: '#e5303d', onAccent: '#ffffff' },
         dots: { bg: '#161618', text: '#f5f5f7', muted: 'rgba(235,235,240,.6)', accent: '#f5f5f7', onAccent: '#111113', dots: true },
         saturn: { bg: '#06070e', text: '#f4f1ea', muted: 'rgba(236,230,215,.62)', accent: '#e8c27a', onAccent: '#1a1206' },
-        tokyo: { bg: '#0b0a1f', text: '#f3f0ff', muted: 'rgba(230,225,255,.64)', accent: '#ff5fb0', onAccent: '#1a0612' }
+        tokyo: { bg: '#0b0a1f', text: '#f3f0ff', muted: 'rgba(230,225,255,.64)', accent: '#ff5fb0', onAccent: '#1a0612' },
+        aurora: { bg: '#04101f', text: '#eefcf6', muted: 'rgba(220,245,235,.64)', accent: '#6ff7b8', onAccent: '#03231a' },
+        synthwave: { bg: '#0d0220', text: '#fff0fb', muted: 'rgba(255,225,245,.64)', accent: '#3df2ff', onAccent: '#021a20' },
+        deepsea: { bg: '#021428', text: '#effaff', muted: 'rgba(215,240,255,.64)', accent: '#ff9478', onAccent: '#2a0c05' },
+        fireflies: { bg: '#06121e', text: '#f6fbe9', muted: 'rgba(235,245,215,.64)', accent: '#d8f75c', onAccent: '#1a2205' }
       };
       var skin = root.getAttribute('data-skin') || read('sahurhub.theme');
       return Object.prototype.hasOwnProperty.call(themes, skin) ? themes[skin] : themes.christmas;

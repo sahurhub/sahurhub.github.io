@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hub CLP</title>
   <link rel="icon" href="favicon.svg?v=20261210" type="image/svg+xml">
-  <script src="maintenance.js?v=20261212c"></script>
+  <script src="maintenance.js?v=20261213c"></script>
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b10; color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
     .msg { height: 100%; display: grid; place-content: center; gap: 14px; text-align: center; padding: 16px; }
     .msg a { color: #0a84ff; font-weight: 600; }
+    /* Going from Hub CLP into an opsec here (and back) fades instead of flashing (2026-12-13). */
+    @view-transition { navigation: auto; }
   </style>
 </head>
 <body>
@@ -20,6 +22,7 @@
   <script src="games.js?v=518f4f3721"></script>
   <script src="stats.js?v=20261114d"></script>
   <script src="presence.js?v=20261213p"></script>
+  <script src="launch.js?v=20261213a"></script>
   <script>
     (function () {
       var id = new URLSearchParams(location.search).get('g');
@@ -38,6 +41,13 @@
       frame.setAttribute('allowfullscreen', '');
       frame.addEventListener('load', function () { frame.focus(); });
       document.body.appendChild(frame);
+      // The loading screen with the opsec's cover and colours (launch.js).
+      if (window.HubLaunch) {
+        var abs = function (u) { return u ? new URL(u, location.href).href : ''; };
+        var cover = /^[a-z0-9_\-.\/]+\.(png|jpe?g|webp|gif|avif)$/i.test(String(g.cover || '')) ? g.cover : '';
+        var colors = Array.isArray(g.colors) ? g.colors : [];
+        window.HubLaunch.show({ title: g.title, category: g.category, cover: abs(cover), thumb: /^covers\//.test(cover) ? abs(cover.replace(/^covers\//, 'thumbs/')) : '', c1: colors[0], c2: colors[1] });
+      }
       // Time spent here counts toward this opsec in Stats.
       if (window.SahurHubStats) window.SahurHubStats.track('game', g.id);
       // Playing here counts as being on Hub CLP for the Player Count.

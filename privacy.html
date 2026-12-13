@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg?v=20261210" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.0/files/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261212c">
+  <link rel="stylesheet" href="styles.css?v=20261213c">
   <link rel="stylesheet" href="legal.css?v=20261212c">
   <script>
     // Pick the theme before the page draws, the same way as index.html (keep the two in
@@ -27,12 +27,12 @@
       } catch (e) {}
       try { theme = localStorage.getItem('sahurhub.theme'); } catch (e) {}
       // No theme picked yet (or an old one): Christmas is the default, like DEFAULT_THEME in app.js.
-      if (['cinema', 'christmas', 'dots', 'saturn', 'tokyo'].indexOf(theme) === -1) theme = 'christmas';
+      if (['cinema', 'christmas', 'dots', 'saturn', 'tokyo', 'aurora', 'synthwave', 'deepsea', 'fireflies'].indexOf(theme) === -1) theme = 'christmas';
       var root = document.documentElement;
       root.setAttribute('data-theme', 'dark');
       root.setAttribute('data-skin', theme);
       // The browser bar colour for each theme (SKINS in app.js).
-      var bar = { cinema: '#0c0c0f', christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c' };
+      var bar = { cinema: '#0c0c0f', christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c', aurora: '#030d1c', synthwave: '#0a0118', deepsea: '#0c5f8a', fireflies: '#020711' };
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', bar[theme]);
     })();
@@ -173,6 +173,7 @@
 </main>
 <script src="scenes.js?v=20261212c"></script>
 <script src="saturn.js?v=20261128t"></script>
+<script src="worlds.js?v=20261213a"></script>
 <script>
   // The theme's moving picture behind the page (Christmas, Saturn and Neo Tokyo), like on the
   // hub, and a still one when the device asks for less motion. Dots has no picture: legal.css

@@ -18,12 +18,17 @@
   var DEFAULT_THEME = 'christmas';
   // Cinema (2026-12-12): the page takes the colour of the opsec you are looking at (setAmbient).
   // Christmas, Saturn and Neo Tokyo are text-art scenes drawn by scenes.js / saturn.js.
+  // Aurora, Synthwave, Deep Sea and Fireflies (2026-12-13) are painted scenes from worlds.js.
   var THEMES = [
     { id: 'cinema', label: 'Cinema' },
     { id: 'christmas', label: 'Christmas' },
     { id: 'dots', label: 'Dots' },
     { id: 'saturn', label: 'Saturn' },
-    { id: 'tokyo', label: 'Neo Tokyo' }
+    { id: 'tokyo', label: 'Neo Tokyo' },
+    { id: 'aurora', label: 'Aurora' },
+    { id: 'synthwave', label: 'Synthwave' },
+    { id: 'deepsea', label: 'Deep Sea' },
+    { id: 'fireflies', label: 'Fireflies' }
   ];
   // Christmas snow amount (Settings > Theme, when Christmas is picked).
   var SNOW_LEVELS = [
@@ -571,7 +576,12 @@
         [0.12, 0.15, 0.6, [40, 60, 150, 0.12]],
         [0.88, 0.88, 0.55, [130, 80, 40, 0.08]]
       ]
-    }
+    },
+    // The painted scenes (worlds.js draws them on top): the colour under them while they start.
+    aurora: { base: ['#04101f', '#0b3144'], blobs: [] },
+    synthwave: { base: ['#0d0220', '#3a0d4f'], blobs: [] },
+    deepsea: { base: ['#08487a', '#010a1c'], blobs: [] },
+    fireflies: { base: ['#06121e', '#18394a'], blobs: [] }
   };
 
   function drawWallpaper() {
@@ -669,7 +679,7 @@
     return THEMES.some(function (t) { return t.id === saved; }) ? saved : DEFAULT_THEME;
   }
 
-  var SKINS = { cinema: '#0c0c0f', christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c' }; // skin -> browser bar colour
+  var SKINS = { cinema: '#0c0c0f', christmas: '#0b0a1d', dots: '#161618', saturn: '#06070e', tokyo: '#080a1c', aurora: '#030d1c', synthwave: '#0a0118', deepsea: '#0c5f8a', fireflies: '#020711' }; // skin -> browser bar colour
 
   function currentSkin() { return document.documentElement.getAttribute('data-skin') || null; }
   function isChristmas() { return currentSkin() === 'christmas'; }
@@ -711,7 +721,11 @@
     var x = r ? r.left + r.width / 2 : window.innerWidth - 40;
     var y = r ? r.top + r.height / 2 : 40;
     var radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    // The class keeps the circle's styles (styles.css) to this change, so page changes still fade.
+    var root = document.documentElement;
+    root.classList.add('theme-reveal');
     var transition = document.startViewTransition(apply);
+    transition.finished.then(function () { root.classList.remove('theme-reveal'); }, function () { root.classList.remove('theme-reveal'); });
     transition.ready.then(function () {
       document.documentElement.animate(
         { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'] },
@@ -1951,7 +1965,7 @@
   function renderRail() {
     railEl.innerHTML = railGames().map(function (g) {
       return '<button class="rail-item" type="button" data-hero="' + escapeHtml(g.id) + '" style="' + artStyle(g) + '" aria-pressed="' + (g === heroGame) + '" aria-label="' + escapeHtml(g.title) + '">' +
-        (g.cover ? thumbImg(g, '') : glyph(g.icon)) + '</button>';
+        (g.cover ? thumbImg(g, '') : glyph(g.icon)) + (g.url ? playingHtml(g.id) : '') + '<span class="auto-bar" aria-hidden="true"></span></button>';
     }).join('');
     syncRail();
   }
@@ -2014,6 +2028,12 @@
       syncHeroFav();
       railEl.querySelectorAll('[data-hero]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.hero === g.id ? 'true' : 'false'); });
 
+      // The picture slowly moves closer while it is shown, like a film camera (2026-12-13).
+      // On its own property (scale), so it adds to the other moves instead of replacing them.
+      if (!reduceMotion() && pic.animate) {
+        if (pic.kenBurns) pic.kenBurns.cancel();
+        try { pic.kenBurns = pic.animate([{ scale: '1' }, { scale: '1.08' }], { duration: 14000, easing: 'cubic-bezier(.3,0,.45,1)', fill: 'forwards' }); } catch (e) { /* ignore */ }
+      }
       if (!first && !reduceMotion()) {
         pic.animate([{ opacity: 0, transform: 'scale(1.14)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: EASE_OUT });
         old.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 700 });
@@ -2033,6 +2053,56 @@
       var b = railEl.querySelector('[aria-pressed="true"]');
       if (b) railEl.scrollTo({ left: b.offsetLeft - (railEl.clientWidth - b.offsetWidth) / 2, behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
+  }
+
+  // The big picture plays by itself (2026-12-13): every 8 seconds it moves on to the next opsec
+  // in the row, like a trailer. A thin bar on the chosen small cover shows the time left. That
+  // bar is a CSS animation, so it costs nothing while it runs, and its end is what moves on.
+  // It waits while the mouse or the keyboard is on the big picture or the row, while anything is
+  // open over the page, while the page is scrolled down or in a background tab. Off with
+  // "reduce motion" and on touch screens, where there is no mouse to show it what to wait for.
+  var autoHold = { pointer: false, focus: false };
+  function heroAutoOn() { return finePointer.matches && !reduceMotion(); }
+  function heroAutoWait() {
+    return document.hidden || state.view !== 'home' || state.searchOpen || sheetIsOpen() || !!pnEl || !!patchEl ||
+      !!(chatModule && chatModule.isOpen && chatModule.isOpen()) || autoHold.pointer || autoHold.focus ||
+      app.scrollTop > heroEl.offsetHeight * 0.6;
+  }
+  function syncHeroAuto() {
+    var wrap = $('rail-wrap');
+    var on = heroAutoOn();
+    wrap.classList.toggle('auto-off', !on);
+    wrap.classList.toggle('auto-wait', on && heroAutoWait());
+  }
+  function setupHeroAuto() {
+    var wrap = $('rail-wrap');
+    [heroEl, wrap].forEach(function (el) {
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { autoHold.pointer = true; syncHeroAuto(); } });
+      el.addEventListener('pointerleave', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        // Going straight from the big picture to the row (or back) still counts as on them.
+        var to = e.relatedTarget;
+        autoHold.pointer = !!(to && to.closest && to.closest('#hero, #rail-wrap'));
+        syncHeroAuto();
+      });
+      el.addEventListener('focusin', function () { autoHold.focus = true; syncHeroAuto(); });
+      el.addEventListener('focusout', function (e) {
+        autoHold.focus = !!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#hero, #rail-wrap'));
+        syncHeroAuto();
+      });
+    });
+    document.addEventListener('visibilitychange', syncHeroAuto);
+    app.addEventListener('scroll', syncHeroAuto, { passive: true });
+    // Windows opening and closing are many separate places; a cheap look twice a second covers them all.
+    setInterval(syncHeroAuto, 500);
+    railEl.addEventListener('animationend', function (e) {
+      if (e.animationName !== 'auto-fill' || !heroGame) return;
+      var b = e.target.closest('[data-hero]');
+      if (!b || b.getAttribute('aria-pressed') !== 'true' || !heroAutoOn() || heroAutoWait()) return;
+      var list = railGames();
+      showHero(list[(list.indexOf(heroGame) + 1) % list.length], true);
+    });
+    syncHeroAuto();
   }
 
   // Pointing at a small cover shows it in the big picture. The short wait stops it flashing
@@ -2578,6 +2648,13 @@
     window.open(url, '_blank', 'noopener');
   }
 
+  // What the loading screen (launch.js) shows for an opsec. Full addresses, because the
+  // about:blank tab has no address of its own to work them out from.
+  function launchInfo(g) {
+    function abs(u) { return u ? new URL(u, location.href).href : ''; }
+    return { title: g.title, category: g.category, cover: abs(g.cover), thumb: abs(g.thumb), c1: g.c1, c2: g.c2 };
+  }
+
   // Opens a new about:blank tab with the game filling it, so the address bar
   // only says about:blank.
   function openInBlank(url, gameId) {
@@ -2601,6 +2678,12 @@
       frame.setAttribute('allowfullscreen', '');
       frame.addEventListener('load', function () { try { frame.focus(); } catch (e) { /* ignore */ } });
       d.body.appendChild(frame);
+      // The loading screen with the opsec's cover and colours (launch.js).
+      if (window.HubLaunch && BY_ID[gameId]) {
+        var cover = d.createElement('script');
+        cover.textContent = '(' + window.HubLaunch.source + ')(' + JSON.stringify(launchInfo(BY_ID[gameId])) + ');';
+        d.body.appendChild(cover);
+      }
       // Stats: count time in this tab (it runs there, so it keeps counting
       // even if the Hub CLP tab is closed).
       if (window.SahurHubStats && gameId) {
@@ -2912,21 +2995,18 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-12-12-cinema',
-    date: '12 December 2026',
+    id: '2026-12-13-polish',
+    date: '13 December 2026',
     items: [
-      { icon: 'monitor', color: '#ff6a2b', title: 'A whole new look', text: 'One opsec fills the top of the page. Point at the row of covers under it, or use the left and right arrow keys, to flick through them. Opsecs you played last are near the front.' },
-      { icon: 'clock', color: '#0a84ff', title: 'School times', text: 'What’s on now, how long is left and your whole day are at the top. Point at a block to see its times, or press the card for the full list.' },
-      { icon: 'dots', color: '#bf5af2', title: 'New theme: Cinema', text: 'The whole page takes the colour of the opsec you point at. Pick it in Settings. Christmas, Dots, Saturn and Neo Tokyo are still there too.' },
-      { icon: 'live', color: '#30d158', title: 'Playing now', text: 'Press Player Count at the top to see everyone who is signed in and on Hub CLP, and what they are playing. Press Join to open the same opsec.' },
-      { icon: 'users', color: '#0a84ff', title: 'Friends', text: 'Add friends from Playing now or from someone’s profile in the chat. Friends show at the top, and friend requests show on the Chat button.' },
-      { icon: 'sliders', color: '#8e8e93', title: 'You choose', text: 'Don’t want others to see what you’re playing? Turn off Show what I’m playing in Playing now, or in the chat under Settings, My profile.' },
-      { icon: 'globe', color: '#5e5ce6', title: 'SahurHub is now Hub CLP', text: 'Same opsecs and the same account, with a new name and a new address: hubclp.github.io. The old address still works. On it, press Move my stuff to bring your theme, favourites, Stats and offline progress with you.' },
-      { icon: 'users', color: '#34c759', title: 'Same account', text: 'Your SahurHub account is now your Hub CLP account. On the new address, sign in to Hub CLP Chat once and your coins, shop items, leaderboard times and online progress are all there.' },
-      { icon: 'page', color: '#8e8e93', title: 'Privacy Policy and Terms', text: 'Both now use the new name and cover both addresses. The links are at the bottom of Home.' }
+      { icon: 'dots', color: '#bf5af2', title: 'Four new themes', text: 'Aurora, Synthwave, Deep Sea and Fireflies: moving painted pictures behind the page. Pick one in Settings. Christmas is still the default.' },
+      { icon: 'play', color: '#ff375f', title: 'Loading screens', text: 'Starting an opsec now shows its cover and a loading bar in its own colours until it is ready, instead of a black page.' },
+      { icon: 'monitor', color: '#ff6a2b', title: 'The big picture plays by itself', text: 'Every few seconds it moves on to the next opsec, like a trailer. The line under the chosen cover shows when. Point at it and it waits for you.' },
+      { icon: 'live', color: '#30d158', title: 'Who’s playing what', text: 'The small covers under the big picture show how many people are in each opsec right now.' },
+      { icon: 'users', color: '#0a84ff', title: 'A truer player count', text: 'Player Count now counts people, not browsers, so someone on two devices counts once. Point at it to see how many are signed in and how many are guests.' }
     ]
   };
   var PATCH_ICONS = {
+    play: '<svg viewBox="0 0 24 24"><path fill="#fff" d="M8.2 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9.7 4.4a1 1 0 0 0-1.5.8Z"/></svg>',
     page: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.4h6.6L18.4 8v11a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 19V5.2A1.8 1.8 0 0 1 7 3.4Z"/><path d="M13.4 3.6v4.6h4.8M8.8 12.4h6M8.8 16.2h4"/></svg>',
     trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 4h9.6v5.2a4.8 4.8 0 0 1-9.6 0Z"/><path d="M7.2 6h-2a1.6 1.6 0 0 0-1.6 1.6c0 2.3 1.8 4 4.2 4M16.8 6h2a1.6 1.6 0 0 1 1.6 1.6c0 2.3-1.8 4-4.2 4"/><path d="M12 14v3M8.4 20.4h7.2M9.7 20.4c.2-2 1-3.4 2.3-3.4s2.1 1.4 2.3 3.4"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></svg>',
@@ -3582,6 +3662,7 @@
 
     renderRail();
     showHero(railGames()[0]);
+    setupHeroAuto();
     renderNow();
     drawWallpaper();
     requestAnimationFrame(function () { document.documentElement.classList.add('wallpaper-ready'); });

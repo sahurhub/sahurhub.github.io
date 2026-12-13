@@ -1204,6 +1204,54 @@ html.lg-ready .glass > canvas:first-child { animation: glassIn 0.6s var(--ease-o
 .patch-ok { width: 100%; height: 48px; margin-top: 22px; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .patch-card, .patch-scrim { transition: none; } }
 
+/* Move notice (2026-12-13): red, flashing about once a second (never faster: fast flashing can
+   cause seizures), and the Close button stays off for 30 seconds (app.js showMoveNotice). */
+#move { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: max(16px, var(--safe-top)) 16px max(16px, var(--safe-bottom)); }
+.move-scrim { position: absolute; inset: 0; background: rgba(24, 0, 0, 0.74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity 0.3s ease; }
+.move-card {
+  position: relative;
+  width: min(540px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 22px 20px;
+  border-radius: 28px;
+  outline: none;
+  text-align: center;
+  color: #fff;
+  background: #1c0306;
+  border: 3px solid #ff2d2d;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 0.3s ease, transform 0.5s var(--spring);
+  animation: move-glow 1.2s ease-in-out infinite;
+}
+#move.open .move-scrim, #move.open .move-card { opacity: 1; }
+#move.open .move-card { transform: none; }
+#move.closing .move-scrim, #move.closing .move-card { opacity: 0; }
+#move.closing .move-card { transform: scale(0.97); transition: opacity 0.2s ease, transform 0.3s ease; }
+.move-sign { width: 60px; height: 60px; margin: 0 auto 8px; color: #ff2d2d; filter: drop-shadow(0 0 12px rgba(255, 45, 45, 0.8)); animation: move-flash 1.2s ease-in-out infinite; }
+.move-sign svg { width: 100%; height: 100%; display: block; }
+.move-eyebrow { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #ff8a8a; }
+.move-title { margin: 6px 0 12px; font-size: clamp(28px, 7.4vw, 42px); line-height: 1.05; font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase; color: #ff2d2d; text-shadow: 0 0 18px rgba(255, 45, 45, 0.75); animation: move-flash 1.2s ease-in-out infinite; }
+.move-text { margin: 0 0 16px; font-size: 16px; line-height: 1.5; font-weight: 650; color: #ff6b6b; }
+.move-text b { color: #fff; font-weight: 800; }
+.move-links { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.move-links li { padding: 11px 14px; border-radius: 14px; background: rgba(255, 45, 45, 0.12); border: 1px solid rgba(255, 45, 45, 0.5); font: 700 16px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #fff; word-break: break-all; -webkit-user-select: all; user-select: all; }
+.move-actions { display: flex; gap: 10px; }
+.move-actions .btn { flex: 1; height: 50px; font-size: 16px; font-weight: 750; border-radius: 999px; }
+.move-copy { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.move-ok { background: #ff2d2d; color: #fff; }
+.move-ok:disabled { background: rgba(255, 45, 45, 0.22); color: rgba(255, 255, 255, 0.55); cursor: not-allowed; }
+.move-wait { margin: 10px 0 0; font-size: 13.5px; font-weight: 700; color: #ff8a8a; }
+@keyframes move-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes move-glow {
+  0%, 100% { border-color: #ff2d2d; box-shadow: 0 0 34px rgba(255, 45, 45, 0.7), 0 30px 80px rgba(0, 0, 0, 0.6); }
+  50% { border-color: #6e0b0b; box-shadow: 0 0 6px rgba(255, 45, 45, 0.15), 0 30px 80px rgba(0, 0, 0, 0.6); }
+}
+@media (prefers-reduced-motion: reduce) { .move-card, .move-title, .move-sign { animation: none; } .move-card, .move-scrim { transition: none; } }
+
 /* "Playing now" window (2026-12-10): opens from the Player Count pill, built like What's new. */
 .pn-card { width: min(560px, 100%); min-height: min(420px, 100%); }
 .pn-tabs { display: flex; gap: 4px; padding: 3px; margin: 0 0 14px; border-radius: 14px; background: var(--fill); }

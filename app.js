@@ -3107,8 +3107,10 @@
   var patchEl = null;
 
   function schedulePatchNotes() {
-    if (storage.getRaw(PATCH_KEY) === PATCH.id) return;
+    var move = moveNoticeDue();
+    if (!move && storage.getRaw(PATCH_KEY) === PATCH.id) return;
     setTimeout(function () {
+      if (move) { showMoveNotice(); return; } // the move warning always comes first; What's new follows it
       if (sheetIsOpen()) return; // try again on the next visit
       showPatchNotes();
     }, 1100);
@@ -3157,6 +3159,157 @@
     el.classList.remove('open');
     el.classList.add('closing');
     setTimeout(function () { el.remove(); }, reduceMotion() ? 0 : 320);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Move notice (2026-12-13): a red, flashing warning that Hub CLP now lives on several
+  // links with limits, listing every link so people can screenshot or copy them. For the
+  // first 30 seconds it can't be closed at all (no X, no Escape, no clicking outside; only
+  // seconds while it is on screen count, not while the tab is hidden or the link lock screen
+  // covers the page). It comes back on every visit until it has
+  // been closed once in this browser (localStorage "sahurhub.moveSeen" = MOVE_ID).
+  // What's new waits until it is closed. To show it again to everyone, change MOVE_ID.
+  // The flashing is slow (about once a second) and stops for people who ask their device
+  // for less motion.
+  // ---------------------------------------------------------------------------
+  var MOVE_KEY = 'sahurhub.moveSeen';
+  var MOVE_ID = '2026-12-13-links';
+  var MOVE_WAIT = 30;
+  var MOVE_LINKS = [
+    'https://hubclp.github.io',
+    'https://sahurhub.github.io',
+    'https://velvet-harbor-12.pages.dev',
+    'https://quiet-lantern-83.pages.dev',
+    'https://copper-meadow-29.pages.dev',
+    'https://silver-thistle-66.pages.dev',
+    'https://amber-kite-47.pages.dev'
+  ];
+  var MOVE_SIGN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4.5M12 17.2h.01"/></svg>';
+  var moveEl = null;
+  var moveTimer = 0;
+  var moveCanClose = false;
+
+  function moveNoticeDue() { return storage.getRaw(MOVE_KEY) !== MOVE_ID; }
+
+  function showMoveNotice() {
+    if (moveEl) return;
+    var left = MOVE_WAIT * 1000;
+    var last = Date.now();
+    moveCanClose = false;
+    var el = document.createElement('div');
+    el.id = 'move';
+    el.setAttribute('role', 'alertdialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'move-title');
+    el.setAttribute('aria-describedby', 'move-text');
+    el.innerHTML =
+      '<div class="move-scrim"></div>' +
+      '<div class="move-card" tabindex="-1">' +
+        '<div class="move-sign" aria-hidden="true">' + MOVE_SIGN + '</div>' +
+        '<p class="move-eyebrow">Important · please read</p>' +
+        '<h2 class="move-title" id="move-title">HUB CLP WILL BE MOVING</h2>' +
+        '<p class="move-text" id="move-text">For extra security, Hub CLP now has more than one link, and each link has a limit on how many people can use it. ' +
+          '<b>Take a screenshot of these links or save them somewhere safe</b> so you can always get back to Hub CLP.</p>' +
+        '<ol class="move-links">' + MOVE_LINKS.map(function (u) {
+          return '<li>' + escapeHtml(u.replace(/^https:\/\//, '')) + '</li>';
+        }).join('') + '</ol>' +
+        '<div class="move-actions">' +
+          '<button class="btn move-copy" type="button" data-move-copy>Copy all links</button>' +
+          '<button class="btn move-ok" type="button" data-move-close disabled>Close (' + MOVE_WAIT + ')</button>' +
+        '</div>' +
+        '<p class="move-wait" aria-live="polite">You can close this in ' + MOVE_WAIT + ' seconds.</p>' +
+      '</div>';
+    document.body.appendChild(el);
+    moveEl = el;
+    var ok = el.querySelector('.move-ok');
+    var waitEl = el.querySelector('.move-wait');
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-move-copy]')) copyMoveLinks(e.target.closest('[data-move-copy]'));
+      else if (e.target.closest('[data-move-close]') && moveCanClose) closeMoveNotice();
+    });
+    document.addEventListener('keydown', moveKey, true);
+    moveTimer = setInterval(function () {
+      var now = Date.now();
+      if (!moveHidden()) left -= Math.min(now - last, 1500); // only time it's on screen counts
+      last = now;
+      var s = Math.max(0, Math.ceil(left / 1000));
+      if (s > 0) {
+        ok.textContent = 'Close (' + s + ')';
+        waitEl.textContent = 'You can close this in ' + s + (s === 1 ? ' second.' : ' seconds.');
+        return;
+      }
+      clearInterval(moveTimer);
+      moveTimer = 0;
+      moveCanClose = true;
+      ok.disabled = false;
+      ok.textContent = 'Close';
+      waitEl.textContent = 'You can close this now. Make sure you saved the links.';
+    }, 250);
+    requestAnimationFrame(function () {
+      el.classList.add('open');
+      el.querySelector('.move-card').focus({ preventScroll: true });
+    });
+  }
+
+  // The link lock screen (gate.js) and maintenance screen sit outside <body> and hide it.
+  function moveHidden() { return document.hidden || getComputedStyle(document.body).display === 'none'; }
+
+  function moveKey(e) {
+    if (!moveEl) return;
+    if (!document.body.contains(e.target)) return; // typing on the lock or maintenance screen
+    if (e.key === 'Escape') {
+      e.preventDefault(); e.stopPropagation();
+      if (moveCanClose) closeMoveNotice();
+      return;
+    }
+    if (e.key === 'Tab') {
+      // Tab only moves between the notice's own buttons, never to the page behind it.
+      e.preventDefault(); e.stopPropagation();
+      var btns = Array.prototype.filter.call(moveEl.querySelectorAll('button'), function (b) { return !b.disabled; });
+      if (!btns.length) return;
+      var i = btns.indexOf(document.activeElement);
+      btns[(i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus();
+      return;
+    }
+    // Enter/Space only act on the notice's own buttons; other keys never reach the hub's shortcuts.
+    if ((e.key === 'Enter' || e.key === ' ') && !moveEl.contains(document.activeElement)) e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function copyMoveLinks(btn) {
+    var text = MOVE_LINKS.join('\n');
+    function done(ok) {
+      btn.textContent = ok ? 'Copied!' : 'Copy failed, take a screenshot';
+      setTimeout(function () { if (btn.isConnected) btn.textContent = 'Copy all links'; }, 2500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove();
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+
+  function closeMoveNotice() {
+    if (!moveEl || !moveCanClose) return;
+    storage.setRaw(MOVE_KEY, MOVE_ID); // closed after the wait: don't show it again in this browser
+    document.removeEventListener('keydown', moveKey, true);
+    if (moveTimer) { clearInterval(moveTimer); moveTimer = 0; }
+    var el = moveEl;
+    moveEl = null;
+    el.classList.remove('open');
+    el.classList.add('closing');
+    setTimeout(function () { el.remove(); }, reduceMotion() ? 0 : 320);
+    // Then What's new, if this browser hasn't seen it yet.
+    if (storage.getRaw(PATCH_KEY) !== PATCH.id) setTimeout(function () { if (!sheetIsOpen()) showPatchNotes(); }, 700);
   }
 
   // ---------------------------------------------------------------------------

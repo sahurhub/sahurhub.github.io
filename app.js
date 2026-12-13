@@ -1029,7 +1029,83 @@
           '<button class="seg-btn" type="button" data-maintenance="on" aria-pressed="false">On</button>' +
         '</div>' +
         '<p class="set-note">When it is on, only owners can use Hub CLP. Everyone else sees that it is in maintenance, and any opsec they are playing closes.</p>' +
+      '</section>' +
+      // Owners only: link limits (gate.js). Filled in by loadLinks() when the server says this is an owner.
+      '<section class="set-group" id="set-links" hidden>' +
+        '<h3 class="set-title">Links (owners only)</h3>' +
+        '<p class="set-note">Every address Hub CLP is on is a link. hubclp.github.io is open to everyone. On the others, an account takes a spot on the first one it signs in on, and then that is the only one it can use. Removing an account frees its spot, and it can’t come back to that link unless you let it back in. Owners don’t use a spot.</p>' +
+        '<div id="links-list"></div>' +
       '</section>';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Links (owners only, added 2026-12-13): see and free spots on each link (gate.js, chat server).
+  // ---------------------------------------------------------------------------
+  var linksData = null;
+  function linkAgo(t) {
+    if (!t) return '';
+    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60);
+    if (h < 48) return h + ' h ago';
+    return Math.round(h / 24) + ' days ago';
+  }
+  function renderLinks() {
+    var list = $('links-list');
+    if (!list || !linksData) return;
+    list.innerHTML = linksData.links.map(function (l) {
+      if (l.open) {
+        return '<div class="lk-card"><div class="lk-head"><b class="lk-title">' + escapeHtml(l.name) + '</b>' +
+          '<span class="lk-badge">No limit</span></div>' +
+          '<p class="lk-empty lk-open">Open to everyone, like before. Accounts don’t take a spot here, and every account can use it.</p></div>';
+      }
+      var full = l.used >= l.max;
+      var who = l.members.length ? l.members.map(function (m) {
+        return '<li class="lk-row">' +
+          '<span class="lk-who"><b>' + escapeHtml(m.display) + '</b> <span class="lk-name">@' + escapeHtml(m.name) + '</span>' +
+            '<span class="lk-seen' + (m.online ? ' is-on' : '') + '">' + (m.online ? 'Online' : escapeHtml(linkAgo(m.lastSeen))) + '</span></span>' +
+          '<button class="btn btn-tinted lk-btn" type="button" data-link-op="remove" data-user="' + m.id + '" data-name="' + escapeHtml(m.name) + '" data-link-name="' + escapeHtml(l.name) + '">Remove</button>' +
+        '</li>';
+      }).join('') : '<li class="lk-empty">No accounts yet</li>';
+      var removed = l.removed && l.removed.length ? '<details class="lk-removed"><summary>Removed from this link (' + l.removed.length + ')</summary><ul class="lk-list">' +
+        l.removed.map(function (m) {
+          return '<li class="lk-row"><span class="lk-who"><b>' + escapeHtml(m.display) + '</b> <span class="lk-name">@' + escapeHtml(m.name) + '</span></span>' +
+            '<button class="btn btn-tinted lk-btn" type="button" data-link-op="allow" data-user="' + m.id + '" data-link="' + escapeHtml(l.link) + '">Let back in</button></li>';
+        }).join('') + '</ul></details>' : '';
+      return '<div class="lk-card">' +
+        '<div class="lk-head"><b class="lk-title">' + escapeHtml(l.name) + '</b>' +
+          '<span class="lk-badge' + (full ? ' is-full' : '') + '">' + (full ? 'Full' : (l.max - l.used) + ' free') + '</span>' +
+          '<span class="lk-count">' + l.used + ' / ' + l.max + '</span></div>' +
+        '<div class="lk-max"><label>Spots <input type="number" min="1" max="' + linksData.max + '" value="' + l.max + '" data-link-max="' + escapeHtml(l.link) + '"></label>' +
+          '<button class="btn btn-tinted lk-btn" type="button" data-link-op="max" data-link="' + escapeHtml(l.link) + '">Save</button></div>' +
+        '<ul class="lk-list">' + who + '</ul>' + removed +
+      '</div>';
+    }).join('');
+  }
+  function linksCall(body) {
+    return window.SahurHubGate.links(body).then(function (d) { linksData = d; renderLinks(); return d; });
+  }
+  function loadLinks() {
+    var box = $('set-links');
+    if (!box || !window.SahurHubGate) return;
+    linksCall({ op: 'get' }).then(function () { box.hidden = false; })
+      .catch(function () { box.hidden = true; }); // not an owner (or the server can't be reached)
+  }
+  function onLinkButton(b) {
+    var op = b.getAttribute('data-link-op');
+    var fail = function (e) { showToast(e && e.message && e.message !== 'Failed to fetch' ? e.message : 'The server could not be reached'); };
+    if (op === 'remove') {
+      if (!window.confirm('Remove @' + b.getAttribute('data-name') + ' from ' + b.getAttribute('data-link-name') + '? Their spot is freed straight away, and they can’t use that link again unless you let them back in.')) return;
+      linksCall({ op: 'remove', user: Number(b.getAttribute('data-user')) }).then(function () { showToast('Removed @' + b.getAttribute('data-name')); }).catch(fail);
+    } else if (op === 'allow') {
+      linksCall({ op: 'allow', user: Number(b.getAttribute('data-user')), link: b.getAttribute('data-link') }).then(function () { showToast('They can take a spot there again'); }).catch(fail);
+    } else if (op === 'max') {
+      var link = b.getAttribute('data-link');
+      var input = Array.prototype.filter.call(document.querySelectorAll('[data-link-max]'), function (x) { return x.getAttribute('data-link-max') === link; })[0];
+      var max = input ? Number(input.value) : NaN;
+      linksCall({ op: 'max', link: link, max: max }).then(function () { showToast('Spots saved'); }).catch(fail);
+    }
   }
 
   // Maintenance mode switch (maintenance.js asks the chat server, which checks who is an owner).
@@ -1074,6 +1150,7 @@
     if (window.SahurHubScenes) window.SahurHubScenes.previews(sheetBody, { still: reduceMotion() });
     syncMaintenance();
     if (window.SahurHubMaintenance) window.SahurHubMaintenance.check(); // up to date, e.g. just signed in
+    loadLinks();
   }
 
   // ---------------------------------------------------------------------------
@@ -2703,6 +2780,12 @@
         guard.textContent = '(' + window.SahurHubMaintenance.guardSource + ')(' + JSON.stringify(window.SahurHubMaintenance.base) + ', "game");';
         d.body.appendChild(guard);
       }
+      // Link limits close opsecs in this tab too if this account loses its spot (gate.js).
+      if (window.SahurHubGate && window.SahurHubGate.gateSource && !window.SahurHubGate.open) {
+        var gateScript = d.createElement('script');
+        gateScript.textContent = '(' + window.SahurHubGate.gateSource + ')(' + JSON.stringify(window.SahurHubGate.base) + ', "game");';
+        d.body.appendChild(gateScript);
+      }
       w.opener = null;
     } catch (e) {
       w.location.href = url;
@@ -3388,6 +3471,8 @@
 
     var maintBtn = target.closest('[data-maintenance]');
     if (maintBtn) { setMaintenance(maintBtn.getAttribute('data-maintenance') === 'on'); return; }
+    var linkBtn = target.closest('[data-link-op]');
+    if (linkBtn) { onLinkButton(linkBtn); return; }
     var glassOpt = target.closest('[data-set-glass]');
     if (glassOpt) { setGlass(glassOpt.getAttribute('data-set-glass')); return; }
 

@@ -37,10 +37,12 @@
 
   function fillSpaces(put) {
     document.querySelectorAll('.ad-slot').forEach(function (slot) {
+      if (slot.getAttribute('data-filled')) return; // fill() can run again for new spaces
       var kind = slot.getAttribute('data-ad');
       if (!preview && !UNITS[kind]) return;
       if (slot.classList.contains('ad-stick') && window.innerWidth < 1000) return; // one box is enough on phones
       slot.hidden = false;
+      slot.setAttribute('data-filled', '1');
       var room = slot.clientWidth;
       var size = kind === 'box' ? [300, 250] : WIDE.filter(function (s) { return s[0] <= room; })[0] || WIDE[WIDE.length - 1];
       slot.innerHTML = '<small>Advertisement</small><div style="width:' + size[0] + 'px;height:' + size[1] + 'px"></div>';
@@ -48,8 +50,11 @@
     });
   }
 
+  // SahurHubAds.fill() fills spaces added later, like the one on the link limits screen (gate.js).
   if (preview) {
-    fillSpaces(function (box, kind, size) { box.className = 'ad-demo'; box.textContent = size[0] + ' x ' + size[1]; });
+    var demo = function (box, kind, size) { box.className = 'ad-demo'; box.textContent = size[0] + ' x ' + size[1]; };
+    fillSpaces(demo);
+    window.SahurHubAds = { fill: function () { fillSpaces(demo); } };
     return;
   }
 
@@ -77,7 +82,7 @@
     });
   }
 
-  fillSpaces(function (box, kind, size) {
+  var real = function (box, kind, size) {
     var ins = document.createElement('ins');
     ins.className = 'adsbygoogle';
     ins.style.cssText = 'display:inline-block;width:' + size[0] + 'px;height:' + size[1] + 'px';
@@ -85,7 +90,9 @@
     ins.setAttribute('data-ad-slot', UNITS[kind]);
     box.appendChild(ins);
     ads.push({});
-  });
+  };
+  fillSpaces(real);
+  window.SahurHubAds = { fill: function () { fillSpaces(real); } };
 
   var script = document.createElement('script');
   script.async = true;

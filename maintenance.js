@@ -151,6 +151,7 @@
     window.SahurHubMaintenance = {
       state: function () { return state; },
       check: check,
+      look: look, // the screen colours for the visitor's theme (gate.js uses them too)
       // Owners only: the server refuses anyone else.
       set: function (on) { return call('/api/maintenance', auth({ op: 'set', on: !!on })).then(function (d) { apply(d); return d; }); }
     };

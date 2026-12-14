@@ -3173,16 +3173,16 @@
   // for less motion.
   // ---------------------------------------------------------------------------
   var MOVE_KEY = 'sahurhub.moveSeen';
-  var MOVE_ID = '2026-12-13-links';
+  var MOVE_ID = '2026-12-14-github-links'; // changed when the Cloudflare links became GitHub ones, so everyone sees the new list
   var MOVE_WAIT = 30;
   var MOVE_LINKS = [
     'https://hubclp.github.io',
     'https://sahurhub.github.io',
-    'https://velvet-harbor-12.pages.dev',
-    'https://quiet-lantern-83.pages.dev',
-    'https://copper-meadow-29.pages.dev',
-    'https://silver-thistle-66.pages.dev',
-    'https://amber-kite-47.pages.dev'
+    'https://zappity.github.io',
+    'https://vonkle.github.io',
+    'https://kwazzle.github.io',
+    'https://vortly.github.io',
+    'https://wuzzly.github.io'
   ];
   var MOVE_SIGN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4.5M12 17.2h.01"/></svg>';
   var moveEl = null;

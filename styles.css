@@ -90,7 +90,8 @@ html, body {
 body { overflow: hidden; word-spacing: 0.05em; }
 
 /* Nothing on the site can be highlighted or dragged (pictures, text, buttons),
-   except the places where you type. "body .ch-app" also covers the chat window. */
+   except the places where you type and chat messages (so you can copy what people said).
+   "body .ch-app" also covers the chat window. */
 body,
 body .ch-app {
   -webkit-user-select: none;
@@ -99,7 +100,8 @@ body .ch-app {
 }
 input,
 textarea,
-[contenteditable="true"] {
+[contenteditable="true"],
+body .ch-app .ch-msg-body {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;

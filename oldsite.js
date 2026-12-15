@@ -11,11 +11,18 @@
       It opens move.html on the new address and hands the things over with postMessage, only to
       that exact address. The chat sign-in is NOT moved: people sign in again on the new address.
 
+  OFF since 2026-12-15: hubclp has a limited number of spots now, and an account with a spot on the
+  old address can't use it, so these buttons would only lead to "This link is locked".
+  Set ON to true to bring the banner back.
+
   Testing on this PC: the hub on port 8765 acts as the old address when the URL has ?oldsite,
   and port 8766 (the "hubclp" entry in .claude/launch.json) acts as the new one.
 */
 (function () {
   'use strict';
+
+  var ON = false;
+  if (!ON) return;
 
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var NEW_SITE = LOCAL ? location.protocol + '//' + location.hostname + ':8766' : 'https://hubclp.79-72-86-205.backname.io';

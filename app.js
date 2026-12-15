@@ -1034,7 +1034,7 @@
       // Owners only: link limits (gate.js). Filled in by loadLinks() when the server says this is an owner.
       '<section class="set-group" id="set-links" hidden>' +
         '<h3 class="set-title">Links (owners only)</h3>' +
-        '<p class="set-note">Every address Hub CLP is on is a link. hubclp.79-72-86-205.backname.io is open to everyone. On the others, an account takes a spot on the first one it signs in on, and then that is the only one it can use. Removing an account frees its spot, and it can’t come back to that link unless you let it back in. Owners don’t use a spot.</p>' +
+        '<p class="set-note">Every address Hub CLP is on is a link with its own number of spots. An account takes a spot on the first one it signs in on, and then that is the only one it can use. Removing an account frees its spot, and it can’t come back to that link unless you let it back in. Owners don’t use a spot.</p>' +
         '<div id="links-list"></div>' +
       '</section>';
   }

@@ -35,6 +35,17 @@
 */
 window.SAHURHUB_GAMES = [
   {
+    id: "clpcraft",
+    title: "CLPCraft",
+    category: "Sandbox",
+    tags: ["clp craft", "blocks", "building", "crafting", "exploration", "sandbox", "3d"],
+    description: "Explore a world of blocks, gather materials and build a place of your own.",
+    icon: "cube",
+    colors: ["#80ce46", "#137d78"],
+    url: "games/clpcraft/",
+    isNew: true
+  },
+  {
     "id": "destruction-simulator",
     "title": "Destruction Simulator",
     "category": "Simulator",

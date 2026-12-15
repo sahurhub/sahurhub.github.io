@@ -43,6 +43,7 @@ window.SAHURHUB_GAMES = [
     icon: "cube",
     colors: ["#80ce46", "#137d78"],
     url: "games/clpcraft/",
+    cover: "covers/clpcraft.jpg",
     isNew: true
   },
   {

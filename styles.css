@@ -758,7 +758,8 @@ html:not(.lg-ready) #topbar.show { background: var(--bar); }
 .coin-ico svg { display: block; width: 100%; height: 100%; }
 .streak { display: flex; align-items: center; gap: 3px; }
 #topbar .streak [data-icon] { width: 17px; height: 19px; color: #ff9b2f; }
-#chat-btn.is-loading [data-icon] { animation: pulse 0.9s ease-in-out infinite; }
+#chat-btn.is-loading [data-icon], #browse-btn.is-loading [data-icon] { animation: pulse 0.9s ease-in-out infinite; }
+#topbar #browse-btn.is-active { background: var(--button-on); color: var(--button-ink); }
 @keyframes pulse { 50% { opacity: 0.35; transform: scale(0.88); } }
 #topbar #chat-btn { overflow: visible; }
 #topbar #chat-btn::before { /* the red badge sticks out, so here the fill is cut to the button itself */
@@ -788,7 +789,7 @@ html:not(.lg-ready) #topbar.show { background: var(--bar); }
 .chat-badge.is-dot { top: 1px; right: 1px; min-width: 12px; width: 12px; height: 12px; padding: 0; }
 @keyframes badgePop { from { transform: scale(0); } }
 #players:not(.is-live) .pl-label { display: none; }
-@media (max-width: 1239px) { .pl-label, .chat-label { display: none; } }
+@media (max-width: 1339px) { .pl-label, .chat-label, .browse-label { display: none; } }
 @media (max-width: 1119px) { #topbar #coin-chip { display: none; } }
 @media (min-width: 601px) and (max-width: 1119px) { .streak { display: none; } } /* room for the search field */ /* the Shop shows the coins */
 @media (max-width: 600px) {
@@ -800,8 +801,11 @@ html:not(.lg-ready) #topbar.show { background: var(--bar); }
   #topbar #players { padding: 0 5px; gap: 6px; }
   #topbar #stats-btn { padding: 0 9px; gap: 5px; }
 }
-@media (max-width: 380px) { .streak { display: none; } }
-@media (max-width: 340px) { .brand-name { display: none; } }
+/* Small phones: the bar has six buttons since Browse came back, so the streak number and then
+   the word Hub step aside (the streak is in Stats too). */
+@media (max-width: 480px) { .streak { display: none; } #topbar #stats-btn { padding: 0; } }
+@media (max-width: 430px) { .brand-name { display: none; } }
+@media (max-width: 370px) { #topbar { gap: 2px; } #topbar .tb-btn { min-width: 39px; padding: 0; } }
 
 /* Each icon does its own little thing. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

@@ -309,6 +309,7 @@
   var shopHost = $('shop-host');
   var chatBtn = $('chat-btn');
   var chatBadge = chatBtn.querySelector('.chat-badge');
+  var browseBtn = $('browse-btn');
   var tabbar = $('tabbar');
   var tabIndicator = $('tab-indicator');
   var tabs = Array.prototype.slice.call(tabbar.querySelectorAll('.tab'));
@@ -2383,6 +2384,7 @@
   // Wide screens have the search field in the top bar all the time; typing or clicking in it
   // opens the Search page. On phones the search button swaps the bottom tabs for the field.
   function openSearch() {
+    closeBrowse();
     if (state.searchOpen) { searchInput.focus({ preventScroll: true }); return; }
     if (sheetIsOpen()) closeSheet(true);
     state.searchOpen = true;
@@ -2471,6 +2473,7 @@
   }
 
   function selectTab(name) {
+    closeBrowse();
     if (state.searchOpen) { closeSearch(name); return; }
     if (name === state.view) {
       app.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
@@ -2876,6 +2879,7 @@
 
   // Slides the sheet in (shared by game details, Settings, Stats and Leaderboards).
   function showSheet() {
+    closeBrowse(); // Browse would cover it; its tabs stay as they are
     sheetBody.scrollTop = 0;
     sheet.inert = false;
     sheet.classList.add('open');
@@ -3078,14 +3082,11 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-12-13-polish',
-    date: '13 December 2026',
+    id: '2026-12-15-browse',
+    date: '15 December 2026',
     items: [
-      { icon: 'dots', color: '#bf5af2', title: 'Four new themes', text: 'Aurora, Synthwave, Deep Sea and Fireflies: moving painted pictures behind the page. Pick one in Settings. Christmas is still the default.' },
-      { icon: 'play', color: '#ff375f', title: 'Loading screens', text: 'Starting an opsec now shows its cover and a loading bar in its own colours until it is ready, instead of a black page.' },
-      { icon: 'monitor', color: '#ff6a2b', title: 'The big picture plays by itself', text: 'Every few seconds it moves on to the next opsec, like a trailer. The line under the chosen cover shows when. Point at it and it waits for you.' },
-      { icon: 'live', color: '#30d158', title: 'Who’s playing what', text: 'The small covers under the big picture show how many people are in each opsec right now.' },
-      { icon: 'users', color: '#0a84ff', title: 'A truer player count', text: 'Player Count now counts people, not browsers, so someone on two devices counts once. Point at it to see how many are signed in and how many are guests.' }
+      { icon: 'globe', color: '#0a84ff', title: 'Browse is back', text: 'The web browser inside Hub CLP: press Browse in the bar at the top. It has tabs, an ad blocker, zoom and shortcuts. You need to be signed in to Hub CLP Chat to use it.' },
+      { icon: 'bag', color: '#ff9f0a', title: 'Browse themes in the Shop', text: 'Themes for the Browse sidebar are in the Shop again. If you bought one before, it’s still yours.' }
     ]
   };
   var PATCH_ICONS = {
@@ -3528,6 +3529,72 @@
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // Browse: a web browser inside Hub CLP (taken out on 2026-12-07 for the ads, back on
+  // 2026-12-15). browse.js and browse.css load the first time the Browse button is pressed.
+  // Websites run on the Browse server's own address, never on this one.
+  // ---------------------------------------------------------------------------
+
+  var BROWSE_VERSION = '?v=20261215br';
+  var browseModule = null;
+  var browseLoading = null;
+
+  function loadBrowse() {
+    if (browseModule) return Promise.resolve(browseModule);
+    if (!browseLoading) {
+      var css = new Promise(function (resolve) {
+        if (document.getElementById('browse-css')) { resolve(); return; }
+        var link = document.createElement('link');
+        link.id = 'browse-css';
+        link.rel = 'stylesheet';
+        link.href = 'browse.css' + BROWSE_VERSION;
+        link.onload = resolve;
+        link.onerror = resolve;
+        document.head.appendChild(link);
+      });
+      browseLoading = Promise.all([css, import('./browse.js' + BROWSE_VERSION)]).then(function (res) {
+        browseModule = res[1];
+        return browseModule;
+      });
+      browseLoading.catch(function () { browseLoading = null; });
+    }
+    return browseLoading;
+  }
+
+  // What Browse uses from the hub.
+  var browseApi = {
+    loadChat: loadChat,
+    openChat: function () { loadChat().then(function (m) { m.open(chatBtn); }); },
+    openShop: function () { selectTab('shop'); }, // closes Browse too
+    toast: showToast,
+    onChange: function (open) {
+      document.body.classList.toggle('browse-open', open);
+      browseBtn.classList.toggle('is-active', open);
+      browseBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+      browseBtn.setAttribute('aria-label', open ? 'Close Browse' : 'Open Browse');
+      if (open) {
+        if (sheetIsOpen()) closeSheet(true);
+        if (state.searchOpen) closeSearch();
+      }
+      refreshGlass();
+    }
+  };
+
+  function browseIsOpen() { return !!(browseModule && browseModule.isOpen()); }
+  function closeBrowse() { if (browseIsOpen()) browseModule.close(); }
+
+  function toggleBrowse() {
+    browseBtn.classList.add('is-loading');
+    loadBrowse().then(function (m) {
+      browseBtn.classList.remove('is-loading');
+      if (m.isOpen()) m.close(); else m.open(browseApi);
+    }).catch(function (err) {
+      browseBtn.classList.remove('is-loading');
+      console.warn('Hub CLP: Browse could not load.', err);
+      showToast('Browse could not load. Check your connection.');
+    });
+  }
+
   // Helpers other Hub CLP code may use from here (the chat uses toast). The members only
   // Desktop Mode used (its wallpaper, the dot grid, the countdown and the old setTheme name)
   // were taken out with it on 2026-12-03.
@@ -3801,6 +3868,7 @@
     });
 
     chatBtn.addEventListener('click', openChat);
+    browseBtn.addEventListener('click', toggleBrowse);
     // On wide screens the field always shows: clicking it (or typing) opens the Search page.
     searchInput.addEventListener('click', openSearch);
     tabbar.addEventListener('pointerdown', lensDown);
@@ -3857,7 +3925,7 @@
         e.preventDefault();
         openSearch();
       }
-      if (!typing && !sheetIsOpen() && !pnEl && !patchEl) heroKey(e);
+      if (!typing && !sheetIsOpen() && !pnEl && !patchEl && !browseIsOpen()) heroKey(e);
     });
 
     window.addEventListener('sahurhub:maintenance', syncMaintenance);

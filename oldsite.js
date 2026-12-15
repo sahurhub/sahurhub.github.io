@@ -1,5 +1,6 @@
 /*
-  Hub CLP used to be SahurHub. Its main address is now hubclp.github.io, and the old address,
+  Hub CLP used to be SahurHub. Its main address is now hubclp.79-72-86-205.backname.io
+  (our own server; GitHub suspended the hubclp account in December 2026), and the old address,
   sahurhub.github.io, still shows the very same site (the same files are published to both).
 
   On the OLD address only, this puts a banner at the top of Home with two buttons:
@@ -17,7 +18,7 @@
   'use strict';
 
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var NEW_SITE = LOCAL ? location.protocol + '//' + location.hostname + ':8766' : 'https://hubclp.github.io';
+  var NEW_SITE = LOCAL ? location.protocol + '//' + location.hostname + ':8766' : 'https://hubclp.79-72-86-205.backname.io';
   var isOld = LOCAL ? /[?&]oldsite(?:[&=]|$)/.test(location.search) : location.hostname === 'sahurhub.github.io';
   if (!isOld) return;
 
@@ -29,7 +30,7 @@
   slot.innerHTML =
     '<div class="moved-text">' +
       '<b>SahurHub is now Hub CLP</b>' +
-      '<p>Same opsecs and the same account, at a new address: <span class="moved-url">hubclp.github.io</span>. ' +
+      '<p>Same opsecs and the same account, at a new address: <span class="moved-url">hubclp.79-72-86-205.backname.io</span>. ' +
       'Your account, coins and online progress are already there. Things saved in this browser, like your theme, ' +
       'favourites, Stats and offline opsec progress, can be moved with the button.</p>' +
     '</div>' +

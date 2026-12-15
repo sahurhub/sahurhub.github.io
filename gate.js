@@ -1,7 +1,8 @@
 /*
   Hub CLP link limits (added 2026-12-13).
 
-  hubclp.github.io is open to everyone, as before (OPEN below: nothing here runs there). Every
+  hubclp.79-72-86-205.backname.io (on our own server since 2026-12-15) and hubclp.github.io are
+  open to everyone (OPEN below: nothing here runs there). Every
   other address Hub CLP is on (sahurhub.github.io and any others) is a "link" with a number of
   spots (25 unless an owner changes it). An account takes a spot on the first of those links it
   signs in on while there is room, and after that it only works on that link (and the open one).
@@ -28,8 +29,8 @@
   // On a local preview it talks to the chat's test copy (through an SSH tunnel), like chat.js.
   var BASE = LOCAL ? 'http://localhost:10002' : 'https://chat-79-72-86-205.nip.io';
   // Links open to everyone, with no spots and no screen (the same list as OPEN_LINKS in the chat
-  // server). On this PC port 8766 plays hubclp.github.io, like in oldsite.js.
-  var OPEN = LOCAL ? ['http://localhost:8766'] : ['https://hubclp.github.io'];
+  // server). On this PC port 8766 plays the open address, like in oldsite.js.
+  var OPEN = LOCAL ? ['http://localhost:8766'] : ['https://hubclp.79-72-86-205.backname.io', 'https://hubclp.github.io'];
   var isOpen = OPEN.indexOf(location.origin) >= 0;
 
   // open: this link is open to everyone. Then nothing is covered or checked; only the owners'

@@ -1033,7 +1033,7 @@
       // Owners only: link limits (gate.js). Filled in by loadLinks() when the server says this is an owner.
       '<section class="set-group" id="set-links" hidden>' +
         '<h3 class="set-title">Links (owners only)</h3>' +
-        '<p class="set-note">Every address Hub CLP is on is a link. hubclp.github.io is open to everyone. On the others, an account takes a spot on the first one it signs in on, and then that is the only one it can use. Removing an account frees its spot, and it can’t come back to that link unless you let it back in. Owners don’t use a spot.</p>' +
+        '<p class="set-note">Every address Hub CLP is on is a link. hubclp.79-72-86-205.backname.io is open to everyone. On the others, an account takes a spot on the first one it signs in on, and then that is the only one it can use. Removing an account frees its spot, and it can’t come back to that link unless you let it back in. Owners don’t use a spot.</p>' +
         '<div id="links-list"></div>' +
       '</section>';
   }
@@ -3173,16 +3173,14 @@
   // for less motion.
   // ---------------------------------------------------------------------------
   var MOVE_KEY = 'sahurhub.moveSeen';
-  var MOVE_ID = '2026-12-14-github-links'; // changed when the Cloudflare links became GitHub ones, so everyone sees the new list
+  var MOVE_ID = '2026-12-15-backname-links'; // changed when the links moved to our own server, so everyone sees the new list
   var MOVE_WAIT = 30;
   var MOVE_LINKS = [
-    'https://hubclp.github.io',
+    'https://hubclp.79-72-86-205.backname.io',
     'https://sahurhub.github.io',
-    'https://zappity.github.io',
-    'https://vonkle.github.io',
-    'https://kwazzle.github.io',
-    'https://vortly.github.io',
-    'https://wuzzly.github.io'
+    'https://zappity.79-72-86-205.backname.io',
+    'https://vonkle.79-72-86-205.backname.io',
+    'https://kwazzle.79-72-86-205.backname.io'
   ];
   var MOVE_SIGN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4.5M12 17.2h.01"/></svg>';
   var moveEl = null;
@@ -3212,7 +3210,7 @@
           '<b>Take a screenshot of these links or save them somewhere safe</b> so you can always get back to Hub CLP.</p>' +
         '<p class="move-pick">Soon, choose one of these links at random and use it instead of the one you use now.</p>' +
         '<ol class="move-links">' + MOVE_LINKS.map(function (u) {
-          return '<li>' + escapeHtml(u.replace(/^https:\/\//, '')) + '</li>';
+          return '<li>' + escapeHtml(u.replace(/^https:\/\//, '')).replace(/\./g, '.<wbr>') + '</li>';
         }).join('') + '</ol>' +
         '<div class="move-actions">' +
           '<button class="btn move-copy" type="button" data-move-copy>Copy all links</button>' +

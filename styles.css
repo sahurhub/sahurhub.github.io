@@ -1239,7 +1239,7 @@ html.lg-ready .glass > canvas:first-child { animation: glassIn 0.6s var(--ease-o
 .move-text b { color: #fff; font-weight: 800; }
 .move-pick { margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; background: #ff2d2d; color: #fff; font-size: 16px; line-height: 1.4; font-weight: 800; }
 .move-links { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
-.move-links li { padding: 11px 14px; border-radius: 14px; background: rgba(255, 45, 45, 0.12); border: 1px solid rgba(255, 45, 45, 0.5); font: 700 16px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #fff; word-break: break-all; -webkit-user-select: all; user-select: all; }
+.move-links li { padding: 11px 8px; border-radius: 14px; background: rgba(255, 45, 45, 0.12); border: 1px solid rgba(255, 45, 45, 0.5); font: 700 clamp(11px, 3.5vw, 16px)/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #fff; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
 .move-actions { display: flex; gap: 10px; }
 .move-actions .btn { flex: 1; height: 50px; font-size: 16px; font-weight: 750; border-radius: 999px; }
 .move-copy { background: rgba(255, 255, 255, 0.12); color: #fff; }

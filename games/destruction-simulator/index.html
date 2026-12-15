@@ -1125,7 +1125,7 @@ function hud(){
  $('flash').style.opacity=opts.shake?shake*2.6:0;
 }
 // Private, short-lived sessions. The authoritative server always supplies the map delta.
-const isHub=location.protocol==='https:'&&/\.(github\.io|pages\.dev)$/.test(location.hostname);
+const isHub=location.protocol==='https:'&&/\.(github\.io|backname\.io)$/.test(location.hostname);
 const roomEndpoint=isHub?'wss://destruction-79-72-86-205.nip.io/play':(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/play';
 function chatSession(){
  if(!isHub)return null;

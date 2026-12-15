@@ -3082,10 +3082,11 @@
 
   var PATCH_KEY = 'sahurhub.patchSeen';
   var PATCH = {
-    id: '2026-12-15-browse',
+    id: '2026-12-15-browse2',
     date: '15 December 2026',
     items: [
-      { icon: 'globe', color: '#0a84ff', title: 'Browse is back', text: 'The web browser inside Hub CLP: press Browse in the bar at the top. It has tabs, an ad blocker, zoom and shortcuts. You need to be signed in to Hub CLP Chat to use it.' },
+      { icon: 'globe', color: '#0a84ff', title: 'Browse is back', text: 'The web browser inside Hub CLP, now with the same look as the rest of the hub. Press Browse in the bar at the top. You need to be signed in to Hub CLP Chat to use it.' },
+      { icon: 'page', color: '#30d158', title: 'Browse fixes', text: 'Websites don’t say “Not found” any more, and Back stays inside Browse.' },
       { icon: 'bag', color: '#ff9f0a', title: 'Browse themes in the Shop', text: 'Themes for the Browse sidebar are in the Shop again. If you bought one before, it’s still yours.' }
     ]
   };
@@ -3535,7 +3536,7 @@
   // Websites run on the Browse server's own address, never on this one.
   // ---------------------------------------------------------------------------
 
-  var BROWSE_VERSION = '?v=20261215br';
+  var BROWSE_VERSION = '?v=20261215bs';
   var browseModule = null;
   var browseLoading = null;
 

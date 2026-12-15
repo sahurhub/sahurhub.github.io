@@ -16,12 +16,17 @@
   (search engine, start page wallpaper, compact sidebar, dark mode for websites, sidebar
   themes from the Shop), reopen closed tab, zoom and mute per tab. Open tabs (and their zoom
   and mute) are saved on the device, so they come back next time.
+
+  2026-12-15 (second update): new look that matches the Cinema layout of the hub. The start page
+  sits on the hub's own theme and uses the hub's cards (.grid/.card, so hover.js moves them too),
+  search engines are chips, settings open in a dialog like the hub's. Back and Forward use a list
+  kept for every tab (host.js), never the browser's own history: that took people out of Hub CLP.
 */
 
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // The local preview talks to the test copies of the servers through SSH tunnels.
 const CHAT = LOCAL ? 'http://localhost:10002' : 'https://chat-79-72-86-205.nip.io';
-const BROWSE = LOCAL ? 'http://localhost:10008' : 'https://browse-79-72-86-205.nip.io';
+const BROWSE = LOCAL ? 'http://127.0.0.1:10008' : 'https://browse-79-72-86-205.nip.io';
 const BROWSE_ORIGIN = new URL(BROWSE).origin;
 const TABS_KEY = 'sahurhub.browse.tabs';
 const PREFS_KEY = 'sahurhub.browse.prefs';
@@ -38,7 +43,7 @@ const ENGINES = [
   { id: 'google', name: 'Google', note: 'Often blocked in Browse', url: 'https://www.google.com/search?q=' }
 ];
 const WALLPAPERS = [
-  { id: 'dots', name: 'Dots' }, { id: 'plain', name: 'Plain' }, { id: 'aurora', name: 'Aurora' },
+  { id: 'hub', name: 'Hub theme' }, { id: 'dots', name: 'Dots' }, { id: 'plain', name: 'Plain' }, { id: 'aurora', name: 'Aurora' },
   { id: 'sunset', name: 'Sunset' }, { id: 'ocean', name: 'Ocean' }, { id: 'midnight', name: 'Midnight' }
 ];
 
@@ -59,12 +64,18 @@ function saveShortcuts() { try { localStorage.setItem(SHORTCUTS_KEY, JSON.string
 let quickEdit = false;
 
 // Sidebar width (drag the handle between the sidebar and the website).
-const SIDE_MIN = 200;
+const SIDE_MIN = 220;
 const SIDE_MAX = 440;
-const SIDE_DEFAULT = 256;
+const SIDE_DEFAULT = 264;
 
-let prefs = { engine: 'brave', wallpaper: 'dots', compact: false, darkSites: false, sideWidth: SIDE_DEFAULT };
-try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch (e) {}
+let prefs = { engine: 'brave', wallpaper: 'hub', compact: false, darkSites: false, sideWidth: SIDE_DEFAULT };
+try {
+  const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+  // Dots was the standard picture before the new look, so it was saved for everyone: start those on the hub's theme.
+  if (saved.look !== 2) { if (saved.wallpaper === 'dots') delete saved.wallpaper; if (saved.sideWidth === 256) delete saved.sideWidth; }
+  prefs = Object.assign(prefs, saved);
+} catch (e) {}
+prefs.look = 2;
 function engine() { return ENGINES.find((x) => x.id === prefs.engine) || ENGINES[0]; }
 function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
 
@@ -89,6 +100,7 @@ const ICONS = {
   check: '<path d="m5.5 12.5 4.2 4.2 8.8-9.4"/>',
   volume: '<path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   muted: '<path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3Z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>',
+  go: '<path d="M5 12h13.5"/><path d="m12.5 6 6 6-6 6"/>',
   sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
   bag: '<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
 };
@@ -99,6 +111,8 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+// How an address looks while you are not typing in it: "youtube.com/feed", not "https://www.youtube.com/feed".
+function shortUrl(url) { return String(url).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); }
 // The letter on a tab: "W" for en.wikipedia.org, "B" for bbc.co.uk.
 function siteLetter(host) {
   const parts = String(host || '').split('.').filter(Boolean);
@@ -173,7 +187,7 @@ let hostFrame = null;
 let hostHello = false;
 let ticket = null; // { value, owner, at, ttl }
 let ticketPromise = null;
-let tabs = []; // { id, url, title, loading, ads, opened, zoom, muted, audible }
+let tabs = []; // { id, url, title, loading, blank, back, forward, ads, opened, zoom, muted, audible }
 let activeId = null;
 let nextId = 1;
 let closed = []; // recently closed tabs: { url, title, zoom, muted }
@@ -183,6 +197,7 @@ let chatMod = null;
 let wallet = null;
 const tabEls = new Map();
 let selBox = null; // where the tab selection pill was last drawn
+let seenTab = null; // the open tab that was last scrolled into view
 let shownMsg = '';
 let startShown = false;
 
@@ -195,7 +210,7 @@ function build() {
   root.innerHTML = `
     <aside class="br-side">
       <div class="br-head">
-        <span class="br-title">${ico('globe')}<span>Browse</span></span>
+        <h2 class="br-title">Browse</h2>
         <button class="br-iconbtn br-compact-btn" type="button" data-act="compact" aria-label="Compact sidebar" title="Compact sidebar">${ico('sidebar')}</button>
         <button class="br-iconbtn br-x" type="button" data-act="exit" aria-label="Back to Hub CLP" title="Back to Hub CLP">${ico('close')}</button>
       </div>
@@ -203,7 +218,7 @@ function build() {
         <span class="br-addr-ico">${ico('search')}</span>
         <input class="br-addr-input" type="text" inputmode="url" spellcheck="false" autocapitalize="off" aria-label="Address">
       </form>
-      <div class="br-nav">
+      <div class="br-nav" data-glide=".br-iconbtn:not(:disabled)">
         <button class="br-iconbtn" type="button" data-act="back" aria-label="Back" title="Back">${ico('back')}</button>
         <button class="br-iconbtn" type="button" data-act="forward" aria-label="Forward" title="Forward">${ico('forward')}</button>
         <button class="br-iconbtn" type="button" data-act="reload" aria-label="Reload" title="Reload">${ico('reload')}</button>
@@ -219,7 +234,7 @@ function build() {
         </div>
         <button class="br-iconbtn br-sm br-mute" type="button" data-act="mute" aria-label="Mute tab" title="Mute tab">${ico('volume')}</button>
       </div>
-      <div class="br-tabs" role="tablist" aria-label="Tabs"><span class="br-tab-sel" aria-hidden="true"></span></div>
+      <div class="br-tabs" role="tablist" aria-label="Tabs" data-glide=".br-tab:not(.is-active)"><span class="br-tab-sel" aria-hidden="true"></span></div>
       <div class="br-newrow">
         <button class="br-newtab" type="button" data-act="newtab" title="New tab">${ico('plus')}<span>New tab</span></button>
         <button class="br-iconbtn br-sm" type="button" data-act="reopen" aria-label="Reopen closed tab" title="Reopen closed tab">${ico('reopen')}</button>
@@ -233,27 +248,27 @@ function build() {
     <section class="br-main">
       <div class="br-card">
         <div class="br-host"></div>
+        <div class="br-wait" hidden></div>
         <div class="br-start" hidden>
           <div class="br-start-in">
-            <div class="br-start-logo">${ico('globe')}</div>
-            <h2>Browse</h2>
-            <form class="br-start-form" autocomplete="off">
+            <h1 class="large-title">Search the web</h1>
+            <form class="br-search" autocomplete="off">
               <span>${ico('search')}</span>
-              <input type="text" spellcheck="false" autocapitalize="off" aria-label="Search or address">
+              <input type="text" inputmode="url" spellcheck="false" autocapitalize="off" aria-label="Search or web address">
+              <button class="btn btn-primary" type="submit" aria-label="Go" title="Go">${ico('go')}</button>
             </form>
+            <div class="br-chips" role="group" aria-label="Search engine" data-glide=".br-chip"><span class="br-chip-pill" aria-hidden="true"></span>${ENGINES.map((x) => `<button class="br-chip" type="button" data-act="engine" data-engine="${x.id}" title="${esc(x.note)}"><span>${esc(x.name)}</span></button>`).join('')}</div>
             <div class="br-quick">
-              <div class="br-quick-head"><span>Quick open</span><button class="br-link" type="button" data-act="quick-edit">Edit</button></div>
-              <div class="br-quick-grid"></div>
+              <div class="br-quick-head"><h2 class="section-title">Quick open</h2><button class="btn" type="button" data-act="quick-edit">Edit</button></div>
+              <div class="grid br-quick-grid"></div>
             </div>
-            <p class="br-start-note">${ico('shield')}Ads and trackers are blocked</p>
           </div>
-        </div>
-        <div class="br-msg" hidden></div>
+        </div>        <div class="br-msg" hidden></div>
         <div class="br-loadbar" hidden></div>
-        <div class="br-scrim" hidden></div>
-        <div class="br-panel" hidden role="dialog"></div>
       </div>
-    </section>`;
+    </section>
+    <div class="br-scrim" hidden></div>
+    <div class="br-panel" hidden role="dialog" aria-modal="true"></div>`;
   el.side = root.querySelector('.br-side');
   el.head = root.querySelector('.br-head');
   el.addr = root.querySelector('.br-addr');
@@ -270,7 +285,9 @@ function build() {
   el.card = root.querySelector('.br-card');
   el.host = root.querySelector('.br-host');
   el.start = root.querySelector('.br-start');
-  el.startForm = root.querySelector('.br-start-form');
+  el.startForm = root.querySelector('.br-search');
+  el.chips = root.querySelector('.br-chips');
+  el.wait = root.querySelector('.br-wait');
   el.startInput = el.startForm.querySelector('input');
   el.quick = root.querySelector('.br-quick');
   el.quickGrid = root.querySelector('.br-quick-grid');
@@ -288,14 +305,14 @@ function build() {
 
   root.addEventListener('click', onClick);
   root.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest('.br-iconbtn, .br-newtab, .br-zoom-val, .br-tab, .br-engine, .br-wall, .br-theme, .br-btn, .br-qt-btn, .br-qt-del');
+    const b = e.target.closest('.br-iconbtn, .br-newtab, .br-zoom-val, .br-tab, .br-engine, .br-wall, .br-theme, .br-switch, .br-del');
     if (b && !b.disabled) b.classList.add('is-pressed');
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => root.addEventListener(t, () => {
     root.querySelectorAll('.is-pressed').forEach((n) => n.classList.remove('is-pressed'));
   }, true));
   el.addr.addEventListener('submit', (e) => { e.preventDefault(); navigate(el.addrInput.value); el.addrInput.blur(); });
-  el.addrInput.addEventListener('focus', () => { el.addrInput.select(); if (prefs.compact && !narrow()) peek(true); });
+  el.addrInput.addEventListener('focus', () => { const t = active(); if (t && t.url) el.addrInput.value = t.url; el.addrInput.select(); if (prefs.compact && !narrow()) peek(true); });
   el.addrInput.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== el.addrInput) peek(false); }, 120); render(); });
   el.addr.addEventListener('click', () => { if (prefs.compact && !narrow()) { peek(true); el.addrInput.focus(); } });
   el.startForm.addEventListener('submit', (e) => { e.preventDefault(); navigate(el.startInput.value); el.startInput.value = ''; });
@@ -314,6 +331,12 @@ function build() {
     addShortcut(e.target);
   });
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel) { e.stopPropagation(); closePanel(); } });
+  // Alt + arrow and the side buttons of a mouse mean Browse's Back and Forward, not the browser's own
+  const ownBack = (e, by) => { if (!opened) return; e.preventDefault(); goBack(by); };
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) ownBack(e, e.key === 'ArrowLeft' ? -1 : 1);
+  });
+  document.addEventListener('mouseup', (e) => { if (e.button === 3 || e.button === 4) ownBack(e, e.button === 3 ? -1 : 1); });
   document.addEventListener('fullscreenchange', render);
   window.addEventListener('message', onHostMessage);
   window.addEventListener('resize', () => { if (opened) queueRender(); });
@@ -350,32 +373,21 @@ export function close() {
   if (api && api.onChange) api.onChange(false);
   const done = () => { if (!opened) root.hidden = true; };
   if (REDUCE.matches) { done(); return; }
-  const o = pillOrigin(el.card);
-  el.card.style.transformOrigin = o;
-  ease(el.card, [{ transform: 'scale(1)', opacity: 1, filter: 'blur(0)' }, { transform: 'scale(.18)', opacity: 0, filter: 'blur(10px)' }], 260, EASE_IN, { fill: 'forwards' });
-  const a = ease(el.side, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-28px) scale(.96)', opacity: 0 }], 230, EASE_IN, { fill: 'forwards' });
+  ease(el.card, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(18px) scale(.985)', opacity: 0 }], 200, EASE_IN, { fill: 'forwards' });
+  const a = ease(el.side, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-28px)', opacity: 0 }], 200, EASE_IN, { fill: 'forwards' });
   (a ? a.finished : Promise.resolve()).then(done, done);
-}
-
-// The Browse button's middle, as a transform-origin inside el (so the window grows out of it).
-function pillOrigin(node) {
-  const btn = document.getElementById('browse-btn');
-  const c = node.getBoundingClientRect();
-  if (!btn) return 'top right';
-  const b = btn.getBoundingClientRect();
-  return (b.left + b.width / 2 - c.left) + 'px ' + (b.top + b.height / 2 - c.top) + 'px';
 }
 
 function animateOpen() {
   if (REDUCE.matches) return;
-  el.card.style.transformOrigin = pillOrigin(el.card);
-  spring(el.card, [{ transform: 'scale(.12)' }, { transform: 'scale(1)' }], SPRING.soft);
-  ease(el.card, [{ opacity: 0, filter: 'blur(14px)' }, { opacity: 1, filter: 'blur(0)' }], 380);
-  spring(el.side, [{ transform: 'translateX(-40px) scale(.94)' }, { transform: 'none' }], SPRING.soft, { delay: 40, fill: 'backwards' });
-  ease(el.side, [{ opacity: 0 }, { opacity: 1 }], 300, EASE_OUT, { delay: 40, fill: 'backwards' });
-  stagger([el.head, el.addr, el.nav, el.tools, el.tabs, el.newrow, el.foot], 110, 32);
+  spring(el.side, [{ transform: 'translateX(-46px)' }, { transform: 'none' }], SPRING.soft);
+  ease(el.side, [{ opacity: 0 }, { opacity: 1 }], 260);
+  stagger([el.head, el.addr, el.nav, el.tools, el.tabs, el.newrow, el.foot], 60, 30);
+  if (!el.card.classList.contains('is-clear')) {
+    spring(el.card, [{ transform: 'translateY(30px) scale(.97)' }, { transform: 'none' }], SPRING.soft);
+    ease(el.card, [{ opacity: 0 }, { opacity: 1 }], 300);
+  }
 }
-
 // ---------------------------------------------------------------- sign-in ticket and the Browse frame
 
 function auth() {
@@ -464,6 +476,9 @@ function onHostMessage(e) {
     t.url = String(m.url || '');
     t.title = String(m.title || '');
     t.loading = !!m.loading;
+    t.blank = !!m.blank;
+    t.back = !!m.back;
+    t.forward = !!m.forward;
     t.ads = ads;
     t.audible = !!m.audible;
     if (changed) saveTabs();
@@ -491,7 +506,7 @@ function active() { return tabs.find((t) => t.id === activeId) || null; }
 
 function makeTab(s) {
   return {
-    id: 't' + nextId++, url: s.url || '', title: s.title || '', loading: false, ads: 0, opened: false,
+    id: 't' + nextId++, url: s.url || '', title: s.title || '', loading: false, blank: false, back: false, forward: false, ads: 0, opened: false,
     zoom: ZOOMS.includes(s.zoom) ? s.zoom : 1, muted: !!s.muted, audible: false
   };
 }
@@ -509,6 +524,8 @@ function newTab(url, activate, from) {
 function ensureOpened(t) {
   if (!t || t.opened || phase !== 'ready') return;
   t.opened = true;
+  t.back = t.forward = false;
+  t.loading = t.blank = !!t.url;
   send({ type: 'open', id: t.id, url: t.url || '', zoom: t.zoom, muted: t.muted });
 }
 
@@ -556,6 +573,7 @@ function navigate(text) {
   if (!url || phase !== 'ready') return;
   let t = active();
   if (!t) t = newTab('', true);
+  if (!t.url) t.blank = true; // from the start page: "Opening ..." until the website arrives
   t.url = url;
   t.title = '';
   t.loading = true;
@@ -564,6 +582,14 @@ function navigate(text) {
   send({ type: 'show', id: t.id });
   saveTabs();
   render();
+}
+
+// Back (-1) and Forward (1) in the open tab. host.js keeps the tab's list; the step before the
+// first website is the start page.
+function goBack(by) {
+  const t = active();
+  if (!t || !t.opened || phase !== 'ready' || !(by < 0 ? t.back : t.forward)) return;
+  send({ type: by < 0 ? 'back' : 'forward', id: t.id });
 }
 
 function setZoom(t, z) {
@@ -628,8 +654,8 @@ function onClick(e) {
     case 'exit': close(); break;
     case 'newtab': if (phase === 'ready') { bounce(svg); newTab('', true); setTimeout(() => el.startInput.focus(), 60); } break;
     case 'reopen': bounce(svg); reopenTab(); break;
-    case 'back': bounce(svg); if (t && t.opened) send({ type: 'back', id: t.id }); break;
-    case 'forward': bounce(svg); if (t && t.opened) send({ type: 'forward', id: t.id }); break;
+    case 'back': bounce(svg); goBack(-1); break;
+    case 'forward': bounce(svg); goBack(1); break;
     case 'reload':
       if (t && t.url) {
         t.loading = true;
@@ -663,7 +689,7 @@ function onClick(e) {
     case 'quick': {
       if (quickEdit) break;
       const s = shortcuts[Number(b.dataset.i)];
-      if (s) { bounce(b.querySelector('.br-qt-ico')); setTimeout(() => navigate(s.url), 120); }
+      if (s) navigate(s.url);
       break;
     }
     case 'quick-del': removeShortcut(Number(b.dataset.i), b); break;
@@ -691,7 +717,9 @@ function shieldPop() {
 
 function sideAnim(fromW) {
   const now = el.side.getBoundingClientRect().width;
-  if (Math.abs(now - fromW) > 1) spring(el.side, [{ width: fromW + 'px' }, { width: now + 'px' }], SPRING.snap);
+  if (Math.abs(now - fromW) <= 1) return;
+  const anim = spring(el.side, [{ width: fromW + 'px' }, { width: now + 'px' }], SPRING.snap);
+  if (anim) anim.finished.then(queueRender, queueRender);
 }
 
 function setSideWidth(w, animate) {
@@ -739,7 +767,7 @@ function startResize(e) {
   r.addEventListener('pointercancel', up);
 }
 
-// ---------------------------------------------------------------- Quick open (shortcut tiles on the start page)
+// ---------------------------------------------------------------- Quick open (cards on the start page)
 
 function hueOf(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 
@@ -759,34 +787,40 @@ function renderQuick(animate) {
   el.quickEditBtn.textContent = quickEdit ? 'Done' : 'Edit';
   el.quickGrid.innerHTML = shortcuts.map((s, i) => {
     const ic = quickIcon(s);
-    const name = s.name || hostOf(s.url);
-    return `<div class="br-qt" style="--d:${(i % 5) * -0.07}s">
-      <button class="br-qt-btn" type="button" data-act="quick" data-i="${i}" title="${esc(s.url)}"><span class="br-qt-ico" style="background:${esc(ic.bg)}">${ic.html}</span><span class="br-qt-name">${esc(name)}</span></button>
-      <button class="br-qt-del" type="button" data-act="quick-del" data-i="${i}" aria-label="Remove ${esc(name)}">${ico('minus')}</button>
+    const host = hostOf(s.url);
+    const name = s.name || host;
+    return `<div class="card br-qc" style="--c1:${esc(ic.bg)};--d:${(i % 5) * -0.07}s">
+      <button class="card-hit" type="button" data-act="quick" data-i="${i}" title="${esc(s.url)}" aria-label="Open ${esc(name)}"></button>
+      <div class="card-art"><span class="cover br-art">${ic.html}</span><span class="card-shine" aria-hidden="true"></span><button class="card-play" type="button" tabindex="-1" data-act="quick" data-i="${i}" aria-label="Open ${esc(name)}">${ico('go')}<span>Open</span></button></div>
+      <div class="card-body"><h3 class="card-title">${esc(name)}</h3><p class="card-meta"><span>${esc(host)}</span></p></div>
+      <button class="br-del" type="button" data-act="quick-del" data-i="${i}" aria-label="Remove ${esc(name)}">${ico('minus')}</button>
     </div>`;
-  }).join('') + (shortcuts.length < MAX_SHORTCUTS ? `<div class="br-qt"><button class="br-qt-btn is-add" type="button" data-act="quick-add"><span class="br-qt-ico">${ico('plus')}</span><span class="br-qt-name">Add</span></button></div>` : '');
+  }).join('') + (shortcuts.length < MAX_SHORTCUTS ? `<div class="card br-add" style="--c1:#6b6b78">
+      <button class="card-hit" type="button" data-act="quick-add" aria-label="Add a website to Quick open"></button>
+      <div class="card-art">${ico('plus')}</div>
+      <div class="card-body"><h3 class="card-title">Add</h3><p class="card-meta"><span>Any website</span></p></div>
+    </div>` : '');
   if (animate) {
-    el.quickGrid.querySelectorAll('.br-qt').forEach((t, i) => {
-      spring(t, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], SPRING.pop, { delay: 120 + i * 35, fill: 'backwards' });
+    el.quickGrid.querySelectorAll('.card').forEach((t, i) => {
+      ease(t, [{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }], 460, EASE_OUT, { delay: 130 + i * 40, fill: 'backwards' });
     });
   }
 }
-
 function toggleQuickEdit() {
   quickEdit = !quickEdit;
   renderQuick(false);
-  if (quickEdit) el.quickGrid.querySelectorAll('.br-qt-del').forEach((d, i) => spring(d, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], SPRING.pop, { delay: i * 25, fill: 'backwards' }));
+  if (quickEdit) el.quickGrid.querySelectorAll('.br-del').forEach((d, i) => spring(d, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], SPRING.pop, { delay: i * 25, fill: 'backwards' }));
 }
 
 function removeShortcut(i, btn) {
-  const tile = btn && btn.closest('.br-qt');
+  const tile = btn && btn.closest('.br-qc');
   const done = () => {
     shortcuts.splice(i, 1);
     saveShortcuts();
     renderQuick(false);
   };
   if (!tile) { done(); return; }
-  const a = ease(tile, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.3)', opacity: 0 }], 200, EASE_IN, { fill: 'forwards' });
+  const a = ease(tile, [{ scale: 1, opacity: 1 }, { scale: .6, opacity: 0 }], 200, EASE_IN, { fill: 'forwards' });
   (a ? a.finished : Promise.resolve()).then(done, done);
 }
 
@@ -799,9 +833,8 @@ function buildShortcutForm() {
       <label class="br-label" for="br-sc-name">Name (optional)</label>
       <input class="br-input" id="br-sc-name" name="name" type="text" maxlength="40" placeholder="My site">
       <p class="br-sc-err" hidden></p>
-      <button class="br-btn" type="submit">${ico('plus')}Add</button>
-      <p class="br-muted br-small">Tip: the page you're on now can be added with this too.</p>
-    </form>
+      <button class="btn btn-primary" type="submit">Add</button>
+          </form>
   </div>`;
   const t = active();
   const urlIn = el.panel.querySelector('[name="url"]');
@@ -826,8 +859,8 @@ function addShortcut(form) {
   saveShortcuts();
   closePanel();
   renderQuick(false);
-  const last = el.quickGrid.querySelectorAll('.br-qt')[shortcuts.length - 1];
-  if (last) spring(last, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], SPRING.pop);
+  const last = el.quickGrid.querySelectorAll('.br-qc')[shortcuts.length - 1];
+  if (last) spring(last, [{ scale: .5, opacity: 0 }, { scale: 1, opacity: 1 }], SPRING.pop);
   if (api) api.toast('Added to Quick open.');
 }
 
@@ -838,7 +871,7 @@ function peek(on) {
   if (root.classList.contains('is-peek') === on) return;
   root.classList.toggle('is-peek', on);
   if (on) {
-    spring(el.side, [{ width: '72px' }, { width: '268px' }], SPRING.snap);
+    spring(el.side, [{ width: '72px' }, { width: '280px' }], SPRING.snap);
     stagger([el.addr, el.nav, el.tools], 20, 25);
   }
 }
@@ -852,7 +885,8 @@ function setPref(key, value) {
   applyPrefs();
   if (key === 'compact' && !narrow()) {
     const now = el.side.getBoundingClientRect().width;
-    spring(el.side, [{ width: old + 'px' }, { width: now + 'px' }], SPRING.snap);
+    const anim = spring(el.side, [{ width: old + 'px' }, { width: now + 'px' }], SPRING.snap);
+    if (anim) anim.finished.then(queueRender, queueRender); // the pill behind the open tab lines up again
     stagger(el.tabs.querySelectorAll('.br-tab'), 40, 20);
   }
   if (key === 'darkSites') send({ type: 'dark', on: !!value });
@@ -864,14 +898,14 @@ function applyPrefs() {
   root.classList.toggle('is-compact', !!prefs.compact);
   const w = Math.max(SIDE_MIN, Math.min(SIDE_MAX, Number(prefs.sideWidth) || SIDE_DEFAULT));
   root.style.setProperty('--side-w', w + 'px');
-  el.start.dataset.wall = WALLPAPERS.some((w) => w.id === prefs.wallpaper) ? prefs.wallpaper : 'dots';
+  el.start.dataset.wall = WALLPAPERS.some((w) => w.id === prefs.wallpaper) ? prefs.wallpaper : 'hub';
   applyTheme();
 }
 
 function pickEngine(b) {
   prefs.engine = b.dataset.engine;
   savePrefs();
-  updatePrefs(true);
+  updatePrefs();
   render();
 }
 
@@ -934,22 +968,24 @@ function togglePanel(kind) {
   if (kind === 'prefs') buildPrefs();
   else if (kind === 'shortcut') buildShortcutForm();
   else { ownerData = null; renderOwner(); loadOwner(); }
+  root.classList.add('has-panel');
   render();
-  const sheet = narrow();
   ease(el.scrim, [{ opacity: 0 }, { opacity: 1 }], 260);
-  spring(el.panel, [{ transform: sheet ? 'translateY(104%)' : 'translateX(104%)' }, { transform: 'none' }], SPRING.sheet);
-  stagger(el.panel.querySelectorAll('.br-panel-in > *'), 80, 30);
+  if (narrow()) spring(el.panel, [{ transform: 'translateY(104%)' }, { transform: 'none' }], SPRING.sheet);
+  else {
+    spring(el.panel, [{ transform: 'translateY(26px) scale(.92)' }, { transform: 'none' }], SPRING.sheet);
+    ease(el.panel, [{ opacity: 0 }, { opacity: 1 }], 200);
+  }
 }
 
 function closePanel(instant) {
   if (!panel) return;
   panel = null;
   render();
-  const hide = () => { if (!panel) { el.panel.hidden = true; el.scrim.hidden = true; el.panel.innerHTML = ''; } };
+  const hide = () => { if (!panel) { el.panel.hidden = true; el.scrim.hidden = true; el.panel.innerHTML = ''; root.classList.remove('has-panel'); } };
   if (instant || REDUCE.matches) { hide(); return; }
-  const sheet = narrow();
   ease(el.scrim, [{ opacity: 1 }, { opacity: 0 }], 200, EASE_IN, { fill: 'forwards' });
-  const a = ease(el.panel, [{ transform: 'none' }, { transform: sheet ? 'translateY(104%)' : 'translateX(104%)' }], 230, EASE_IN, { fill: 'forwards' });
+  const a = ease(el.panel, narrow() ? [{ transform: 'none' }, { transform: 'translateY(104%)' }] : [{ transform: 'none', opacity: 1 }, { transform: 'translateY(14px) scale(.95)', opacity: 0 }], 200, EASE_IN, { fill: 'forwards' });
   (a ? a.finished : Promise.resolve()).then(() => { el.panel.getAnimations().forEach((x) => x.cancel()); el.scrim.getAnimations().forEach((x) => x.cancel()); hide(); }, hide);
 }
 
@@ -963,14 +999,12 @@ function buildPrefs() {
     <section class="br-sec">
       <p class="br-label">Search engine</p>
       <div class="br-engines" role="radiogroup" aria-label="Search engine">
-        <span class="br-engine-sel" aria-hidden="true"></span>
-        ${ENGINES.map((x) => `<button class="br-engine" type="button" role="radio" data-act="engine" data-engine="${x.id}">
-          <span class="br-engine-dot">${ico('check')}</span><span class="br-engine-text">${esc(x.name)}<small>${esc(x.note)}</small></span></button>`).join('')}
+        ${ENGINES.map((x) => `<button class="br-engine" type="button" role="radio" data-act="engine" data-engine="${x.id}">${esc(x.name)}<small>${esc(x.note)}</small></button>`).join('')}
       </div>
       <p class="br-muted br-small">Typing words (not a web address) searches with this. Some search engines are fussy in Browse because every search comes from Hub CLP's server.</p>
     </section>
     <section class="br-sec">
-      <p class="br-label">Start page wallpaper</p>
+      <p class="br-label">Start page picture</p>
       <div class="br-walls">${WALLPAPERS.map((w) => `<button class="br-wall" type="button" data-act="wall" data-wall="${w.id}" aria-label="${esc(w.name)}"><span class="br-wall-sw" data-wall="${w.id}"></span><span>${esc(w.name)}</span></button>`).join('')}</div>
     </section>
     <section class="br-sec">
@@ -981,35 +1015,20 @@ function buildPrefs() {
     <section class="br-sec">
       <p class="br-label">Sidebar theme</p>
       <div class="br-themes"></div>
-      <button class="br-btn br-btn-quiet br-shop-btn" type="button" data-act="shop">${ico('bag')}Get more themes in the Shop</button>
+      <button class="btn" type="button" data-act="shop">${ico('bag')}Get more themes in the Shop</button>
     </section>
   </div>`;
   updatePrefs();
 }
 
-function updatePrefs(animateSel) {
+function updatePrefs() {
   if (panel !== 'prefs') return;
   const cur = engine().id;
-  const rows = el.panel.querySelectorAll('.br-engine');
-  let onRow = null;
-  rows.forEach((r) => {
+  el.panel.querySelectorAll('.br-engine').forEach((r) => {
     const on = r.dataset.engine === cur;
     r.classList.toggle('is-on', on);
     r.setAttribute('aria-checked', on ? 'true' : 'false');
-    if (on) onRow = r;
-  });
-  const sel = el.panel.querySelector('.br-engine-sel');
-  if (sel && onRow) {
-    const from = sel.style.transform;
-    const to = `translateY(${onRow.offsetTop}px)`;
-    sel.style.height = onRow.offsetHeight + 'px';
-    sel.style.transform = to;
-    if (animateSel && from && from !== to) {
-      spring(sel, [{ transform: from }, { transform: to }], SPRING.snap);
-      spring(onRow.querySelector('.br-engine-dot'), [{ transform: 'scale(.4)' }, { transform: 'scale(1)' }], SPRING.pop);
-    }
-  }
-  el.panel.querySelectorAll('.br-wall').forEach((w) => w.classList.toggle('is-on', w.dataset.wall === (prefs.wallpaper || 'dots')));
+  });  el.panel.querySelectorAll('.br-wall').forEach((w) => w.classList.toggle('is-on', w.dataset.wall === el.start.dataset.wall));
   el.panel.querySelectorAll('.br-switch').forEach((s) => s.setAttribute('aria-checked', prefs[s.dataset.pref] ? 'true' : 'false'));
   // sidebar themes: Default plus the ones you own
   const box = el.panel.querySelector('.br-themes');
@@ -1017,7 +1036,7 @@ function updatePrefs(animateSel) {
     const all = browseThemes();
     const owned = wallet && wallet.owned ? all.filter((x) => wallet.owned.includes(x.id)) : [];
     const cur2 = wallet && wallet.look ? wallet.look.browse || '' : '';
-    const html = [`<button class="br-theme${!cur2 ? ' is-on' : ''}" type="button" data-act="theme" data-theme=""><span class="br-theme-sw is-default"></span><span>Default</span></button>`]
+    const html = [`<button class="br-theme${!cur2 ? ' is-on' : ''}" type="button" data-act="theme" data-theme=""><span class="br-theme-sw is-default"><i></i></span><span>Default</span></button>`]
       .concat(owned.map((x) => `<button class="br-theme${cur2 === x.id ? ' is-on' : ''}" type="button" data-act="theme" data-theme="${esc(x.id)}"><span class="br-theme-sw${x.look.anim ? ' is-shift' : ''}" style="background:${esc(x.look.bg)}"><i style="background:${esc(x.look.accent || '#fff')}"></i></span><span>${esc(x.name)}</span></button>`))
       .join('') + (!chatMod ? '<p class="br-muted br-small">Loading your themes...</p>' : !owned.length ? '<p class="br-muted br-small">Buy a theme in the Shop with your coins and it shows up here.</p>' : '');
     if (box.innerHTML !== html) box.innerHTML = html;
@@ -1074,7 +1093,7 @@ function renderOwner() {
       <label class="br-label" for="br-blocked">Blocked sites</label>
       <textarea id="br-blocked" data-f="blocked" rows="5" spellcheck="false" placeholder="One site per line, for example example.com">${esc((ownerData.blocked || []).join('\n'))}</textarea>
       <p class="br-muted br-small">Blocking a site also blocks everything under it (blocking example.com blocks www.example.com). ${u.adsList ? u.adsList + ' ad and tracker sites are blocked as well.' : ''}</p>
-      <button class="br-btn" type="button" data-act="owner-save"${ownerBusy ? ' disabled' : ''}>Save</button>
+      <button class="btn btn-primary" type="button" data-act="owner-save"${ownerBusy ? ' disabled' : ''}>Save</button>
     </section>
     <section class="br-sec">
       <p class="br-label">Today</p>
@@ -1125,10 +1144,15 @@ function renderTabs() {
     while (next && next.classList && next.classList.contains('is-leaving')) next = next.nextSibling;
     if (next !== node) { el.tabs.insertBefore(node, prev.nextSibling); moved = true; }
     prev = node;
-    const letter = siteLetter(hostOf(t.url));
     const fav = node.children[0];
-    const favHtml = letter ? esc(letter) : ico('globe');
-    if (fav.dataset.v !== favHtml) { fav.innerHTML = favHtml; fav.dataset.v = favHtml; }
+    const site = hostOf(t.url);
+    if (fav.dataset.v !== site) {
+      const ic = site ? quickIcon({ url: t.url }) : null;
+      fav.innerHTML = ic ? ic.html : ico('globe');
+      fav.classList.toggle('is-site', !!ic);
+      fav.style.setProperty('--fav', ic ? ic.bg : '');
+      fav.dataset.v = site;
+    }
     fav.classList.toggle('is-loading', !!(t.loading && t.url));
     const name = tabLabel(t);
     if (node.children[1].textContent !== name) node.children[1].textContent = name;
@@ -1166,6 +1190,12 @@ function renderTabs() {
   const act = tabEls.get(activeId);
   if (!act) { el.sel.style.opacity = '0'; selBox = null; return; }
   const box = { x: act.offsetLeft, y: act.offsetTop, w: act.offsetWidth, h: act.offsetHeight };
+  if (seenTab !== activeId) { // bring the open tab into view (the list scrolls sideways on phones)
+    seenTab = activeId;
+    const s = el.tabs;
+    if (box.x < s.scrollLeft || box.x + box.w > s.scrollLeft + s.clientWidth) s.scrollTo({ left: box.x - 8, behavior: 'smooth' });
+    if (box.y < s.scrollTop || box.y + box.h > s.scrollTop + s.clientHeight) s.scrollTo({ top: box.y - 8, behavior: 'smooth' });
+  }
   el.sel.style.opacity = '1';
   el.sel.style.width = box.w + 'px';
   el.sel.style.height = box.h + 'px';
@@ -1185,12 +1215,14 @@ function render() {
   // address bar and buttons
   const ph = 'Search with ' + engine().name + ' or type a web address';
   if (el.addrInput.placeholder !== ph) { el.addrInput.placeholder = ph; el.startInput.placeholder = ph; }
-  if (document.activeElement !== el.addrInput) el.addrInput.value = t && t.url ? t.url : '';
+  if (document.activeElement !== el.addrInput) el.addrInput.value = t && t.url ? shortUrl(t.url) : '';
   const icoName = t && /^https:/i.test(t.url) ? 'lock' : 'search';
   if (el.addrIco.dataset.v !== icoName) { el.addrIco.innerHTML = ico(icoName); el.addrIco.dataset.v = icoName; }
   el.addrInput.disabled = !ready;
   const hasUrl = !!(t && t.url);
-  ['back', 'forward', 'reload', 'share'].forEach((k) => { el.btn[k].disabled = !ready || !hasUrl; });
+  ['reload', 'share'].forEach((k) => { el.btn[k].disabled = !ready || !hasUrl; });
+  el.btn.back.disabled = !ready || !(t && t.opened && t.back);
+  el.btn.forward.disabled = !ready || !(t && t.opened && t.forward);
   el.btn.full.disabled = !ready;
   el.btn.newtab.disabled = !ready;
   el.btn.reopen.disabled = !ready || !closed.length;
@@ -1216,29 +1248,48 @@ function render() {
   el.shieldText.textContent = t && t.ads ? t.ads + (t.ads === 1 ? ' ad blocked' : ' ads blocked') : 'Ad blocker on';
 
   // page area
-  el.loadbar.hidden = !(ready && t && t.loading && t.url);
+  const blank = !!(ready && hasUrl && t.blank && t.loading);
+  el.loadbar.hidden = !(ready && hasUrl && t.loading && !blank);
+  const site = blank ? hostOf(t.url) : '';
+  if (el.wait.dataset.v !== site) {
+    const ic = quickIcon({ url: t ? t.url : '' });
+    el.wait.innerHTML = site ? `<span class="br-wait-ico" style="--c1:${esc(ic.bg)}">${ic.html}</span><b>${esc(site)}</b><span>Opening the website...</span>` : '';
+    el.wait.dataset.v = site;
+  }
+  el.wait.hidden = !blank;
   const showStart = ready && (!t || !t.url);
   el.start.hidden = !showStart;
-  if (showStart && !startShown && opened) {
-    spring(el.start.querySelector('.br-start-logo'), [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], SPRING.pop);
-    stagger(el.start.querySelectorAll('h2, .br-start-form, .br-quick-head, .br-start-note'), 60, 45);
-    renderQuick(true);
+  el.card.classList.toggle('is-clear', showStart && el.start.dataset.wall === 'hub');
+  if (showStart) {
+    const on = engine().id;
+    el.chips.querySelectorAll('.br-chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.engine === on ? 'true' : 'false'));
+    const chip = el.chips.querySelector('[aria-pressed="true"]');
+    const pill = el.chips.querySelector('.br-chip-pill');
+    if (chip && chip.offsetWidth) {
+      if (!startShown) pill.style.transition = 'none';
+      pill.style.width = chip.offsetWidth + 'px';
+      pill.style.transform = `translate(${chip.offsetLeft}px, ${chip.offsetTop}px)`;
+      if (!startShown) { pill.getBoundingClientRect(); pill.style.transition = ''; }
+    }
   }
-  if (!showStart && quickEdit) { quickEdit = false; renderQuick(false); }
+  if (showStart && !startShown && opened) {
+    stagger(el.start.querySelectorAll('.large-title, .br-search, .br-chips, .br-quick-head'), 40, 45);
+    renderQuick(true);
+  }  if (!showStart && quickEdit) { quickEdit = false; renderQuick(false); }
   startShown = showStart;
-  el.host.classList.toggle('is-shown', ready && hasUrl);
+  el.host.classList.toggle('is-shown', ready && hasUrl && !blank);
 
   let msg = '';
   if (phase === 'signin') {
-    msg = `<div class="br-msg-in">${ico('chat')}<h3>Sign in to use Browse</h3><p>Browse is for people with a Hub CLP Chat account.</p><button class="br-btn" type="button" data-act="signin">Open Chat</button></div>`;
+    msg = `<div class="br-msg-in">${ico('chat')}<h3>Sign in to use Browse</h3><p>Browse is for people with a Hub CLP Chat account.</p><button class="btn btn-primary" type="button" data-act="signin">Open Chat</button></div>`;
   } else if (phase === 'connecting' || phase === 'idle') {
     msg = '<div class="br-msg-in"><span class="br-spinner"></span><p>Starting Browse...</p></div>';
   } else if (phase === 'off') {
-    msg = `<div class="br-msg-in">${ico('globe')}<h3>Browse is turned off</h3><p>The Owner has turned Browse off for now.</p><button class="br-btn br-btn-quiet" type="button" data-act="retry">Try again</button></div>`;
+    msg = `<div class="br-msg-in">${ico('globe')}<h3>Browse is turned off</h3><p>The Owner has turned Browse off for now.</p><button class="btn btn-tinted" type="button" data-act="retry">Try again</button></div>`;
   } else if (phase === 'unsupported') {
     msg = `<div class="br-msg-in">${ico('globe')}<h3>Browse can't run here</h3><p>This browser doesn't allow it. Try Chrome, Edge or Firefox.</p></div>`;
   } else if (phase === 'error') {
-    msg = `<div class="br-msg-in">${ico('globe')}<h3>Something went wrong</h3><p>${esc(phaseText || 'Browse could not start.')}</p><button class="br-btn" type="button" data-act="retry">Try again</button></div>`;
+    msg = `<div class="br-msg-in">${ico('globe')}<h3>Something went wrong</h3><p>${esc(phaseText || 'Browse could not start.')}</p><button class="btn btn-primary" type="button" data-act="retry">Try again</button></div>`;
   }
   if (msg !== shownMsg) {
     const wasHidden = el.msg.hidden;

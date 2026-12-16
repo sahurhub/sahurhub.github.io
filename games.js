@@ -36,14 +36,14 @@
 window.SAHURHUB_GAMES = [
   {
     id: "clpcraft",
-    title: "CLPCraft",
+    title: "CLP MC Server",
     category: "Sandbox",
-    tags: ["clp craft", "blocks", "building", "crafting", "exploration", "sandbox", "3d"],
+    tags: ["blocks", "building", "exploration", "sandbox", "3d"],
     description: "Explore a world of blocks, gather materials and build a place of your own.",
     icon: "cube",
     colors: ["#80ce46", "#137d78"],
     url: "games/clpcraft/",
-    cover: "covers/clpcraft.jpg",
+    cover: "covers/clp-mc-server.jpg",
     isNew: true
   },
   {

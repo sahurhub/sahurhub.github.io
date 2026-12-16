@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Touchline 26 • Football</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#080f18;color:#f6f6f0;overflow:hidden;font:500 1rem/1.3 'Segoe UI',Arial,sans-serif;user-select:none}html{font-size:clamp(11px,min(1.12vw,2.1vh),21px)}body{--lime:#cdf858;--dim:#afbac4;--line:#ffffff27;--ink:#0c131c;--pad:5vw}#world,#ui,#hud,.load{position:fixed;inset:0;width:100%;height:100%}#ui{z-index:3;pointer-events:none}#ui>*{pointer-events:auto}.load{display:grid;place-content:center;background:#0a1018;gap:1.2rem}.load b{font:italic 1000 4rem Arial;letter-spacing:-.24rem}.load span{text-align:center;font-size:.85rem;text-transform:uppercase;letter-spacing:.21em}em{font-style:inherit;color:var(--lime)}
+button,select,input{font:inherit;color:inherit;border:0;outline:none}button,select{cursor:pointer}button{background:none;font-weight:650;padding:0;transition:color .15s,background .15s,transform .15s}button:hover,button:focus-visible{color:var(--lime)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.start,.veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,11,18,.97) 0%,rgba(7,14,23,.89) 21%,rgba(7,14,23,.45) 44%,transparent 70%),linear-gradient(0deg,#060a11ce,transparent 30%),linear-gradient(180deg,#080e18a6,transparent 23%);display:flex;flex-direction:column;padding:4.6vh var(--pad);animation:in .32s ease-out}
+@keyframes in{from{opacity:.3;transform:translateY(.35rem)}to{opacity:1;transform:none}}
+header,footer,.row,.brand,.toptools,.tag,.mode,.actions,.fixture,.team,.details,.line,.key,.pick,.primary,.minor,.meta,.playerline,.bscore{display:flex;align-items:center}
+header,footer,.line,.pick,.key,.bscore{justify-content:space-between}
+.brand{font:italic 1000 1.72rem Arial;letter-spacing:-.105rem;gap:.24em}.brand svg{width:2.07rem;fill:var(--lime);margin-right:.18rem}
+.toptools{gap:1.42rem}.toptools button,.ghost,.meta,.tag,small,.eyebrow,.label,.kicker,.pill{font-size:.73rem;text-transform:uppercase;font-weight:750;letter-spacing:.126em}.toptools button{display:flex;align-items:center;gap:.65rem}.toptools svg{width:1.15rem;height:1.15rem}
+.menu{margin:auto 0;align-self:start;width:min(43vw,43rem)}.tag{gap:.7rem;color:var(--lime);margin:0 0 1rem .1rem}.tag:before{content:'';width:1.6rem;height:2px;background:currentColor}
+.mode{position:relative;justify-content:space-between;font:italic 950 min(4.28vw,6.6vh)/1 Arial,sans-serif;letter-spacing:-.06em;color:#d0d5dce3;text-align:left;width:100%;padding:.095em .06em .15em;text-transform:uppercase}
+.mode.active{color:var(--lime);transform:translateX(.09em)}.mode svg{width:.64em;opacity:0}.mode.active svg{opacity:1}.mode:hover{color:var(--lime)}.menu-note{font-size:.92rem;margin:1.45rem 0 0 .18rem;min-height:2.6em;max-width:27rem;color:#cdd3da}.fixture{gap:1rem}.team{gap:.72rem;font-weight:720}.shield{display:inline-flex;align-items:center;justify-content:center;width:2.34rem;height:2.56rem;clip-path:polygon(1% 0,99% 0,96% 65%,83% 82%,50% 100%,17% 82%,4% 65%);font:900 .78rem Arial;letter-spacing:-.04em;text-shadow:0 1px 3px #0004}.versus{font:italic 900 .93rem Arial;color:var(--dim)}.meta{gap:1.2rem;color:#c4cbd3}.meta span+span{border-left:1px solid #a0a9b5;padding-left:1.2rem}
+/* Screens are sized to fit the window: fit() in ui.js shrinks the text a little when a screen would need scrolling. */
+.veil{background:#07101bd9;backdrop-filter:blur(15px);overflow:hidden;animation-duration:.15s;padding-top:3vh;padding-bottom:3vh}.veil.tall{overflow-y:auto}
+.veil>header{margin-bottom:1.6vh}.veil>header .brand{font-size:1.32rem}.veil>header svg{width:1.6rem}
+h1,h2,h3,p{margin:0}h1,h2{font:italic 950 2.8rem/.99 Arial;letter-spacing:-.06em;text-transform:uppercase}h2{font-size:1.85rem}h3{font-size:1.21rem;letter-spacing:-.035em}p{color:#c2cbd5;line-height:1.45;font-size:.91rem}
+.content{margin:auto;width:min(100%,76rem);display:flex;flex-direction:column;gap:1.1rem;padding:.4rem 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}.cols.three{grid-template-columns:repeat(3,1fr)}.sheet{padding:1rem 1.35rem;background:#ffffff09;border-top:1px solid #ffffff38}.sheet h3,.sheet p{margin-bottom:.5rem}
+.pick,.key{gap:1rem;min-height:2.45rem;padding:.16rem 0;border-bottom:1px solid #ffffff17;font-size:.91rem}.pick:last-child,.key:last-child{border-bottom:0}.pick>span,.key span{color:#c3cbd1}
+select,input{border-radius:3px;font-weight:650;background:#ffffff0d;padding:.36rem .65rem;max-width:64%;min-width:43%;text-align:left}input[type=range]{accent-color:var(--lime);width:9rem;min-width:0}input[type=number]{width:5rem;min-width:0}option{background:#141d2b;color:white}.primary,.minor,.pill{padding:.72rem 1.44rem;gap:1.6rem;background:var(--lime);font-size:.94rem;font-weight:800;border-radius:3px;color:var(--ink);justify-content:center}.primary:hover,.primary:focus-visible{background:#e0ff92;color:#06100c;transform:translateY(-2px)}.minor,.pill{background:#ffffff10;color:white}.minor:hover,.pill:hover{background:#ffffff22}.pill{font-size:.7rem;padding:.49rem .76rem;letter-spacing:.06em}
+.actions{justify-content:flex-end;gap:.71rem;flex-wrap:wrap}.row{gap:.86rem;flex-wrap:wrap}.line{gap:1rem}.eyebrow,.label{color:var(--lime);margin-bottom:.45rem}.label{color:var(--dim);font-size:.7rem}.big{font:italic 950 2.65rem Arial;letter-spacing:-.05em}.opposite .shield{height:3.9rem;width:3.55rem;font-size:1.05rem}.opposite{flex-wrap:nowrap;min-height:4.2rem;margin-bottom:.3rem;gap:1.2rem}.opposite select{font-size:1.36rem;background:none;letter-spacing:-.04em;min-width:0;max-width:calc(100% - 5rem);width:100%;padding-left:0}.opposite select option{font-size:1rem}.kit{width:3.34rem;height:3.6rem;clip-path:polygon(28% 0,39% 0,43% 9%,57% 9%,61% 0,72% 0,100% 18%,88% 42%,78% 37%,80% 100%,20% 100%,22% 37%,12% 42%,0 18%);position:relative;font:bold 1.23rem Arial;display:grid;place-content:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}.scroll{padding-right:.2rem}.scroll.split{display:grid;grid-template-columns:1fr 1fr;column-gap:1.6rem}.scroll.split .key:nth-last-child(2):nth-child(odd){border-bottom:0}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:.84rem}td,th{padding:.2rem .49rem;border-bottom:1px solid #ffffff12}th{color:#b4bfce;font-size:.72rem;text-transform:uppercase}td:nth-child(2),th:nth-child(2){text-align:left}.activeRow{color:var(--lime);background:#cfff660d}
+.scoreBig{font:italic 900 3.6rem Arial;letter-spacing:-.07em}.bscore{font-size:1.48rem;font-weight:700;gap:1rem;margin:.2rem 0 .7rem}.bscore>div{flex:1}.bscore>div:last-child{justify-content:flex-end}.key button,kbd{border:1px solid #ffffff4a;border-bottom-width:2px;text-align:center;min-width:2em;display:inline-block;font:700 .77rem Arial;border-radius:.26rem;padding:.3em .52em;background:#ffffff0a}
+#hud{pointer-events:none;z-index:2;font:700 .89rem Arial;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #0006}
+#hud>div,#map{position:absolute}
+#score{display:flex;top:4vh;left:3vw;align-items:stretch;box-shadow:0 .18rem .6rem #0002;background:#0a1422ec;border-radius:.26rem;overflow:hidden;line-height:2.32rem;font-size:1rem}#score b,#score span,#score strong{padding:0 .95rem;letter-spacing:.035em}#score b{position:relative}#score strong{background:#edf3ec;color:#111822;text-shadow:none;font-weight:900}#score span{background:#20303e;color:#e2ebed;font-size:.86rem}#status{right:3vw;top:4.4vh;padding:.48rem .85rem;background:#0e1825aa;border-radius:.25rem;font-size:.8rem;letter-spacing:.05rem}
+/* HUD: score top left, controls bottom left, mini map bottom middle, chat bottom right (online). */
+#controls{bottom:4vh;left:3vw;background:#0a1320d9;padding:.62rem .9rem .5rem;border-radius:.29rem;width:15.4rem;font-size:.76rem}.playerline{gap:.7rem;font-size:1.02rem;padding-bottom:.42rem;margin-bottom:.3rem;border-bottom:1px solid #ffffff1f}.playerline b{color:var(--lime)}.playerline small{margin-left:auto;color:#cbd2da}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.12rem 0;color:#dfe5ea}.ctl kbd{font-size:.66rem;padding:.18em .45em;margin-left:.2rem}.ctl.dim{color:#8f9aa6;margin-top:.22rem}
+#charge i{display:block;height:100%;background:var(--lime)}
+#map{width:min(19vw,30vh);height:auto;bottom:3vh;left:50%;transform:translateX(-50%);opacity:.93}
+#aim{width:.46rem;height:.46rem;border:1px solid #0004;background:#ffffffd9;border-radius:50%;top:45.4%;left:50%;box-shadow:0 0 4px #0004}
+#charge{width:8.7rem;height:.51rem;background:#0a121eaf;top:66%;left:50%;transform:translateX(-50%);border:1px solid #162438}
+#notice,#prompt,#replay,#celeb{left:50%;transform:translateX(-50%);text-align:center}#notice{top:12vh;font:italic 1000 1.38rem Arial;text-transform:uppercase;letter-spacing:-.035em}#prompt{bottom:calc(4.5vh + min(12.5vw,19.7vh));background:#0a131fea;padding:.78rem 1.17rem;border-radius:.3rem;white-space:nowrap}#prompt:empty,#notice:empty,#replay:empty,#celeb:empty,#controls:empty{display:none}
+#replay{top:4vh;display:flex;align-items:center;gap:1rem;background:#0a1422e6;border-radius:.3rem;padding:.5rem 1.1rem;white-space:nowrap;border-left:4px solid var(--lime)}#replay b{font:italic 1000 1.5rem Arial;letter-spacing:-.04em;color:var(--lime)}#replay span{font-size:.9rem;text-transform:uppercase;letter-spacing:.08em}#replay small{color:#aeb8c3;font-size:.75rem}
+#celeb{top:20vh;display:flex;align-items:center;gap:.9rem;background:#0a1422e6;border-radius:.3rem;padding:.6rem 1.1rem;white-space:nowrap;font-size:.86rem}#celeb b{font:italic 1000 1.25rem Arial;color:var(--lime);text-transform:uppercase;letter-spacing:-.03em}#celeb span{display:flex;align-items:center;gap:.35rem}#celeb small{color:#cbd3db;font-size:.8rem}
+#arrow{background:#edf3ef;color:#122034;border-radius:1rem;font-size:.7rem;text-shadow:none;padding:.38rem .55rem;text-align:center;transform:translate(-50%,-50%)}#arrow i{display:inline-block;font-style:normal;margin-right:.3rem}
+/* Online chat (src/chat.js): a panel bottom right in the online menus, the newest lines bottom right in a match. */
+.gchat{position:fixed;z-index:40;display:flex;flex-direction:column;font:500 .84rem/1.35 'Segoe UI',Arial,sans-serif}.gchat.hidden{display:none}
+.gchat.menu{right:2vw;bottom:3vh;width:19rem;height:16rem;background:#0b1522f2;border-top:2px solid var(--lime);border-radius:.3rem;box-shadow:0 .4rem 1.4rem #0006}
+body.chat-menu .veil{padding-right:calc(21rem + 2vw)}
+.gchat.menu.collapsed{height:auto}.gchat.menu.collapsed .gchat-log,.gchat.menu.collapsed .gchat-form{display:none}
+.gchat-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem .6rem .4rem .8rem;cursor:pointer;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--lime);border-bottom:1px solid #ffffff1c}
+.gchat-toggle{width:1.6rem;height:1.4rem;line-height:1;background:#ffffff12;border-radius:.2rem}
+.gchat-log{flex:1;overflow-y:auto;padding:.4rem .7rem;overflow-wrap:anywhere;user-select:text}
+.gchat-line{margin:.12rem 0;color:#e6ebef}.gchat-line b{color:#9fd0ff}.gchat-line.me b{color:var(--lime)}.gchat-line.sys{color:#9aa6b2;font-style:italic}
+.gchat-form{display:flex;gap:.4rem;padding:.45rem;border-top:1px solid #ffffff1c}
+.gchat-input{flex:1;min-width:0;max-width:none;padding:.35rem .55rem;font-size:.84rem;background:#ffffff12;border:1px solid #ffffff2e;border-radius:.2rem;user-select:text}
+.gchat-send,.gchat-chan{flex:none;padding:.3rem .6rem;font-size:.7rem;font-weight:800;letter-spacing:.06em;border-radius:.2rem;color:var(--ink);background:var(--lime)}
+.gchat-chan{color:#fff;background:#2d6fd8}.gchat-chan.party{background:#18a862}.gchat-chan.ann{color:var(--ink);background:#ffb02e}
+.gchat-tag{display:inline-block;margin-right:.35rem;padding:0 .3rem;font:normal 800 .62rem Arial;letter-spacing:.05em;color:#fff;background:#18a862;border-radius:.15rem;vertical-align:.08rem}.gchat-tag.ann{color:var(--ink);background:#ffb02e}
+.gchat-line.party b{color:#7dffb4}.gchat-line.party.sys{color:#a9e8c4}.gchat-line.ann{font-weight:700}
+.gchat.to-party .gchat-input{border-color:#18a862}.gchat.to-ann .gchat-input{border-color:#ffb02e}
+/* in a match: no panel, the newest lines bottom right, fading when old */
+.gchat.match{right:3vw;bottom:4vh;width:min(24rem,30vw);pointer-events:none}
+.gchat.match .gchat-head,.gchat.match .gchat-send{display:none}
+.gchat.match .gchat-log{overflow:hidden;padding:0;text-shadow:0 1px 3px #000a}
+.gchat.match .gchat-line{display:table;margin:.2rem 0 .2rem auto;padding:.2rem .55rem;background:#0a1422c9;border-radius:.25rem;transition:opacity .6s}
+.gchat.match .gchat-line.gone{display:none}.gchat.match .gchat-line.faded{opacity:0}.gchat.match.typing .gchat-line.faded{opacity:1}
+.gchat.match .gchat-form{pointer-events:auto;padding:0;margin-top:.3rem;border:0;opacity:0}.gchat.match.typing .gchat-form{opacity:1}
+.gchat.match .gchat-input{background:#0a1422e6;border-color:#ffffffa0}
+.gchat.match .gchat-chan{display:none}.gchat.match.typing .gchat-chan{display:block}
+.gchat-line .vip{display:inline-block;font-weight:900;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,#ff3fd2,#a35cff,#2fc8ff,#ffd23f,#ff3fd2);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 2px #b45affF2) drop-shadow(0 0 6px #ff50d2a6);animation:vip-flow 3s linear infinite}
+@keyframes vip-flow{to{background-position:300% 0}}@media(prefers-reduced-motion:reduce){.gchat-line .vip{animation:none}}
+#toast{position:fixed;z-index:45;top:2.5vh;left:50%;transform:translate(-50%,-150%);opacity:0;background:#0b1522f2;border-left:4px solid var(--lime);border-radius:.3rem;padding:.6rem 1.1rem;font-size:.9rem;max-width:80vw;transition:transform .25s,opacity .25s;pointer-events:none}#toast.on{transform:translate(-50%,0);opacity:1}
+@media(max-width:800px){.gchat.menu{width:60vw;height:12rem}body.chat-menu .veil{padding-right:var(--pad);padding-bottom:14rem}.gchat.match{width:50vw}}
+@media(max-width:800px){.cols,.cols.three,.grid2{grid-template-columns:1fr}.menu{width:60vw}.mode{font-size:min(7.1vw,7.6vh)}.meta{display:none}.fixture{font-size:.86rem}.toptools{gap:.4rem}.toptools button{font-size:.59rem}.brand{font-size:1.37rem}.content{gap:.8rem}h1{font-size:2.2rem}#score{font-size:.78rem}.bscore{font-size:.92rem}.scoreBig{font-size:2.2rem}}
+
+</style><link rel="icon" href="data:,">
+<!--
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+</head>
+<body>
+<main id="ui"><div class="load"><b>TOUCHLINE <em>26</em></b><span>Preparing the pitch</span></div></main>
+<div id="hud" hidden>
+ <div id="score"></div><div id="status"></div><div id="aim"></div><div id="charge"><i></i></div>
+ <div id="prompt"></div><div id="notice"></div><div id="controls"></div><canvas width="430" height="282" id="map"></canvas>
+ <div id="arrow"></div><div id="replay"></div><div id="celeb"></div>
+</div>
+<script src="assets/three.js"></script>
+<script src="assets/athletes.js"></script>
+<script src="src/squads.js"></script>
+<script src="src/data.js"></script>
+<script src="src/players.js"></script>
+<script src="src/stadium.js"></script>
+<script src="src/view.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/match.js"></script>
+<script src="src/play.js"></script>
+<script src="src/modes.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/chat.js"></script>
+<script src="src/online.js"></script>
+<script src="src/app.js"></script>
+</body></html>

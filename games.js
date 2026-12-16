@@ -37,6 +37,21 @@
 */
 window.SAHURHUB_GAMES = [
   {
+    // Touchline 26. The files are in games/touchline-26/ in this repository. Offline modes save in the player's browser. Online uses
+    // Hub CLP Chat accounts: the server is touchline-79-72-86-205.nip.io (user service touchline, port 10028 on the Oracle box).
+    // All clubs, players and stadiums are made up. Source: Claude Work\touchline-26.
+    id: "touchline-26",
+    title: "Touchline 26",
+    category: "Sports",
+    tags: ["touchline", "touchline 26", "football", "soccer", "sport", "ball", "goal", "penalty", "free kick", "career", "season", "cup", "training", "5v5", "7v7", "11v11", "multiplayer", "online", "party", "friends", "replay", "celebration", "3d"],
+    description: "Football from right behind your player. Play a quick match, a player career, a season or a cup, on a full, 7-a-side or 5-a-side pitch. Go online with a party of friends or in a public match, pick your celebration when you score, and watch the replays.",
+    icon: "controller",
+    colors: ["#c9243a", "#0a1422"],
+    url: "games/touchline-26/",
+    cover: "covers/touchline-26.jpg",
+    isNew: true
+  },
+  {
     id: "clpcraft",
     title: "CLP MC Server",
     category: "Sandbox",

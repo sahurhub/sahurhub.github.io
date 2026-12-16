@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>clp</title>
-<!-- CLP MC Server: how to join. Opening this page downloads clpcraft.html (the game, in this folder). -->
+<!-- CLP MC Server: how to join. The Download button downloads clpcraft.html (the game, in this folder). -->
 <style>
   @font-face {
     font-family: "Archivo";
@@ -81,6 +81,8 @@
   .steps .addr-text code { display: block; margin: 2px 0 0; padding: 0; background: none; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .btn-accent { color: #10230a; background: var(--accent); }
   .btn-accent:hover { background: #9adf66; }
+  a.btn { text-decoration: none; }
+  .dl .btn { font-size: 15px; padding: 12px 20px; }
   .btn.is-done, .chip-btn.is-done { color: var(--text); background: rgba(255, 255, 255, 0.16); }
   .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; vertical-align: middle; }
   .chip code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -89,18 +91,18 @@
   .chip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .video-card { padding: clamp(12px, 2vh, 18px); display: flex; flex-direction: column; min-width: 0; }
-  .video { position: relative; width: 100%; max-height: calc(100vh - 2 * clamp(18px, 3.4vh, 40px) - 70px); aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 16px; overflow: hidden; background: #000; }
+  .video { position: relative; width: 100%; max-height: calc(100vh - 2 * clamp(18px, 3.4vh, 40px) - 120px); aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 16px; overflow: hidden; background: #000; }
   .video video, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
-  .video-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; color: var(--text-3); background: radial-gradient(70% 70% at 50% 45%, rgba(128, 206, 70, 0.12), transparent 70%), #0a120e; }
-  .video-empty .play { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px var(--edge); }
-  .video-empty .play svg { width: 26px; height: 26px; margin-left: 4px; }
-  .video-empty b { color: var(--text); font-size: 17px; font-weight: 750; }
-  .video-empty span { font-size: 14px; }
-
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 clamp(10px, 1.6vh, 14px); }
+  .tab { font: inherit; font-size: 14px; font-weight: 700; color: var(--text-2); background: rgba(255, 255, 255, 0.08); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; transition: background 0.2s; }
+  .tab:hover { background: rgba(255, 255, 255, 0.16); }
+  .tab[aria-pressed="true"] { color: #10230a; background: var(--accent); }
+  .tab:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .link { font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   /* Small or narrow windows: one column, and the page scrolls. */
   @media (max-width: 860px), (max-height: 520px) {
     body { overflow: auto; }
-    .page { height: auto; grid-template-columns: 1fr; align-items: start; }
+    .page { height: auto; grid-template-columns: minmax(0, 1fr); align-items: start; }
     .video { max-height: none; }
   }
   @media (prefers-reduced-motion: reduce) { .dl.is-going .dl-ico svg { animation: none; } }
@@ -112,15 +114,15 @@
     <section class="side">
       <div class="brand"><i></i>Hub CLP</div>
       <h1>CLP MC Server</h1>
-      <p class="lead">The game downloads to your computer, then you open it and join the Hub CLP server.</p>
+      <p class="lead">Download the game file, open it, then join the Hub CLP server.</p>
 
       <div class="card dl" id="dl" role="status" aria-live="polite">
         <div class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>
         <div class="dl-text">
-          <b id="dl-title">Starting your download</b>
+          <b id="dl-title">Get the game</b>
           <span id="dl-sub">clpcraft.html, about 70 MB</span>
         </div>
-        <button class="btn" id="dl-again" type="button">Download again</button>
+        <a class="btn btn-accent" id="dl-btn" href="clpcraft.html" download="clpcraft.html">Download</a>
       </div>
 
       <div class="card steps">
@@ -133,28 +135,25 @@
       </div>
     </section>
 
-    <section class="card video-card" aria-label="Tutorial video">
-      <h2>Tutorial</h2>
-      <div class="video" id="video">
-        <div class="video-empty">
-          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></div>
-          <b>Tutorial video</b>
-          <span>Coming soon</span>
-        </div>
-      </div>
+    <section class="card video-card" aria-label="Tutorial videos">
+      <h2>Tutorials</h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="video"><video id="player" controls playsinline preload="metadata"></video></div>
     </section>
   </main>
 
 <script>
   (function () {
-    var FILE = 'clpcraft.html';
     var ADDRESS = 'wss://mc.79-72-86-205.backname.io';
-    // The tutorial video: put the file in this folder and its name here, for example 'tutorial.mp4'.
-    var VIDEO = '';
+    // The videos, in this folder. Each one gets a button above the player; the first one shows to start with.
+    var VIDEOS = [
+      { name: 'How to join', file: 'tutorial.mp4' },
+      { name: 'Find the file again', file: 'find-file.mp4' }
+    ];
 
-    // The steps. Each one is a line of text; **bold**, `code` and {address} (the address with a Copy button) are allowed.
+    // The steps. Each one is a line of text; **bold**, `code`, {address} (the address with a Copy button) and {find} (opens the second video) are allowed.
     var STEPS = [
-      'Open **clpcraft.html** from your files. It is usually in your **Downloads** folder.',
+      'Press **Download**, then open **clpcraft.html** from your files. It is usually in your **Downloads** folder. Lost it? {find}',
       'Press **Edit Profile** and change your skin and username to whatever you want.',
       'When it has finished loading, press **Multiplayer**, then **Add Server**.',
       'In **Server Address**, type or paste {address}',
@@ -169,7 +168,8 @@
       return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; })
         .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
         .replace(/`(.+?)`/g, '<code>$1</code>')
-        .replace('{address}', '<span class="chip"><code>' + ADDRESS + '</code><button class="chip-btn" type="button" data-copy>Copy</button></span>');
+        .replace('{address}', '<span class="chip"><code>' + ADDRESS + '</code><button class="chip-btn" type="button" data-copy>Copy</button></span>')
+        .replace('{find}', '<button class="link" type="button" data-video="1">Watch how to find it</button>');
     }
     if (STEPS.length) list.innerHTML = STEPS.map(function (s) { return '<li>' + fmt(s) + '</li>'; }).join('');
     else list.outerHTML = '<p class="soon">The steps will be added here soon.</p>';
@@ -177,22 +177,14 @@
     var box = document.getElementById('dl');
     var title = document.getElementById('dl-title');
     var sub = document.getElementById('dl-sub');
-    function download() {
-      var a = document.createElement('a');
-      a.href = FILE;
-      a.download = FILE;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    // Nothing downloads until this button is pressed. It is a normal link, so the browser does the download.
+    document.getElementById('dl-btn').addEventListener('click', function () {
       box.classList.add('is-going');
       title.textContent = 'Your download has started';
       sub.textContent = 'Look for clpcraft.html in your downloads. It is about 70 MB, so it can take a minute.';
+      this.textContent = 'Download again';
       setTimeout(function () { box.classList.remove('is-going'); }, 6000);
-    }
-    document.getElementById('dl-again').addEventListener('click', download);
-    // Start it straight away, once the page has drawn.
-    setTimeout(download, 500);
-
+    });
     // Copy buttons for the server address
     function copyText(text) {
       function fallback() {
@@ -224,17 +216,32 @@
       });
     });
 
-    // The tutorial video, once there is one
-    if (VIDEO) {
-      var v = document.createElement('video');
-      v.src = VIDEO;
-      v.controls = true;
-      v.preload = 'metadata';
-      v.playsInline = true;
-      var holder = document.getElementById('video');
-      holder.innerHTML = '';
-      holder.appendChild(v);
+    // The videos: a button for each, all in the same player
+    var player = document.getElementById('player');
+    var tabs = document.getElementById('tabs');
+    function showVideo(n, play) {
+      if (player.getAttribute('src') !== VIDEOS[n].file) player.src = VIDEOS[n].file;
+      player.setAttribute('aria-label', VIDEOS[n].name);
+      Array.prototype.forEach.call(tabs.children, function (b, i) { b.setAttribute('aria-pressed', String(i === n)); });
+      if (play) {
+        player.scrollIntoView({ block: 'nearest' });
+        var p = player.play();
+        if (p) p.catch(function () {});
+      }
     }
+    VIDEOS.forEach(function (v, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab';
+      b.textContent = v.name;
+      b.setAttribute('data-video', i);
+      tabs.appendChild(b);
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-video]');
+      if (b) showVideo(Number(b.getAttribute('data-video')), true);
+    });
+    showVideo(0, false);
   })();
 </script>
 </body>

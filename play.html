@@ -20,7 +20,7 @@
 <body>
   <!-- Plays an opsec from games.js full screen while the address stays on Hub CLP.
        Only opsecs listed in games.js can be opened here: play.html?g=<id> -->
-  <script src="games.js?v=b908e3ba42"></script>
+  <script src="games.js?v=b205bca313"></script>
   <script src="stats.js?v=20261114d"></script>
   <script src="presence.js?v=20261213p"></script>
   <script src="launch.js?v=20261213a"></script>
@@ -28,13 +28,18 @@
     (function () {
       var id = new URLSearchParams(location.search).get('g');
       var list = Array.isArray(window.SAHURHUB_GAMES) ? window.SAHURHUB_GAMES : [];
-      var g = list.filter(function (x) { return x && x.id === id; })[0];
+      var g = list.filter(function (x) { return x && (x.id === id || (x.slug && x.slug === id)); })[0];
       var url = g && typeof g.url === 'string' ? g.url.trim() : '';
       if (!url || /^(javascript|data|vbscript):/i.test(url)) {
         document.body.innerHTML = '<div class="msg"><p>That opsec could not be found.</p><p><a href="./">Back to Hub CLP</a></p></div>';
         return;
       }
-      document.title = g.title + ' - Hub CLP';
+      if (g.slug && g.slug !== id) {
+        var link = new URL(location.href);
+        link.searchParams.set('g', g.slug);
+        history.replaceState(history.state, '', link.href);
+      }
+      document.title = g.tabTitle || (g.title + ' - Hub CLP');
       var frame = document.createElement('iframe');
       frame.src = new URL(url, location.href).href;
       frame.title = g.title;

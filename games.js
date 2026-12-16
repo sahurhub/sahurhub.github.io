@@ -5,6 +5,8 @@
 
   Each game is one { ... } block. Fields:
     id          short unique name, lowercase, no spaces (used to remember favorites)
+    slug        optional public play link name when it differs from the saved id
+    tabTitle    optional browser title while the game is open
     title       the name shown on the site
     category    one word or short phrase; category filter chips are made from these
     tags        extra words people might search for
@@ -42,7 +44,9 @@ window.SAHURHUB_GAMES = [
     description: "Explore a world of blocks, gather materials and build a place of your own.",
     icon: "cube",
     colors: ["#80ce46", "#137d78"],
-    url: "games/clpcraft/",
+    slug: "clp-mc-server",
+    tabTitle: "clp",
+    url: "games/clp-mc-server/",
     cover: "covers/clp-mc-server.jpg",
     isNew: true
   },

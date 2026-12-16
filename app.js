@@ -226,6 +226,8 @@
       var colors = Array.isArray(g.colors) ? g.colors : [];
       var game = {
         id: String(g.id),
+        slug: String(g.slug || g.id),
+        tabTitle: String(g.tabTitle || ''),
         title: String(g.title),
         category: String(g.category || 'Other'),
         tags: Array.isArray(g.tags) ? g.tags.map(String) : [],
@@ -2720,7 +2722,7 @@
     if (mode === 'site') {
       // Every opsec plays inside play.html, so the address stays on Hub CLP
       // and Stats can count the time.
-      location.href = 'play.html?g=' + encodeURIComponent(g.id);
+      location.href = 'play.html?g=' + encodeURIComponent(g.slug || g.id);
       return;
     }
     if (mode === 'blank') { openInBlank(url, g.id); return; }
@@ -2744,6 +2746,7 @@
       // Built element by element: document.write would change the tab's
       // address from about:blank to Hub CLP's.
       var d = w.document;
+      if (BY_ID[gameId] && BY_ID[gameId].tabTitle) d.title = BY_ID[gameId].tabTitle;
       var viewport = d.createElement('meta');
       viewport.name = 'viewport';
       viewport.content = 'width=device-width, initial-scale=1';
